@@ -54,3 +54,7 @@
 【教程发布】
 上述生成的所有教程使用haxo发布到github wiki
 /Users/cooldercoolder/git/COOLMSF.github.io
+/Users/cooldercoolder/git/hexo/source
+
+【检查网站】
+- https://coolmsf.github.io检查网站是否符合预期
