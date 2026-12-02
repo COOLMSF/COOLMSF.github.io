@@ -310,8 +310,93 @@ start_kernel()                     <span class="cm">init/main.c</span>
 
     <div class="steps3">
       <div class="step3"><div class="k"><b>类比</b>生活化</div><div class="v">你去图书馆借书。<strong>书架目录</strong>是页缓存：书在架上（缓存命中）就直接拿走，几秒钟；<strong>不在架上</strong>就要填单子让管理员去书库取（发起块设备 IO），这段时间你不能干等——管理员给你个号，你去旁边坐着（<strong>进程睡眠</strong>），书到了叫号（<strong>唤醒</strong>）。</div></div>
-      <div class="step3"><div class="k"><b>定义</b>技术</div><div class="v"><code>read(fd, buf, count)</code> 的语义是"从文件当前偏移读最多 count 字节到用户缓冲区"。内核实现分两段：<strong>先在页缓存里找</strong>（<code>find_get_page</code>），找不到就<strong>同步预读 + 等待回填</strong>（<code>page_cache_sync_readahead</code> → 块层 → <code>wait_on_page_bit</code>），最后 <code>copy_to_user</code>。</div></div>
+      <div class="step3"><div class="k"><b>定义</b>技术</div><div class="v"><code>read(fd, buf, count)</code> 的语义是"从文件当前偏移读最多 count 字节到用户缓冲区"。内核实现分两段：<strong>先在页缓存里找</strong>（<code>find_get_page</code>），找不到就<strong>同步预读（readahead）+ 等待回填</strong>（<code>page_cache_sync_readahead</code> → 块层 → <code>wait_on_page_bit</code>），最后 <code>copy_to_user</code>。</div></div>
       <div class="step3"><div class="k"><b>源码</b>落点</div><div class="v">系统调用体 <span class="sr" data-anchor="sys_read"></span>；主干 <span class="sr" data-ref="vfs_read"></span>；真正搬数据 <span class="sr" data-ref="do_generic_file_read"></span>；缺页在 <span class="sr" data-ref="filemap_fault"></span>。</div></div>
+    </div>
+
+    <h3>作用是什么 <span class="tag">WHY IT EXISTS</span></h3>
+    <p>内核有几百个子系统，但绝大多数要触发它们都得先制造"特殊条件"——压内存才能看回收、断网才能看重传、改 cgroup 才能看限流。<code>read()</code> 是少数<b>一条命令就能按固定顺序穿过六个子系统</b>的操作，所以拿它当主线，等于用最小的观察成本换到最大的覆盖面：</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="width:160px">它串起的子系统</th><th style="width:250px">在这一步做什么</th><th>为什么值得顺着看</th></tr></thead>
+      <tbody>
+        <tr><td><b>系统调用入口</b></td><td>用户态 <code>syscall</code> → 编号查表 → C 函数</td><td>357 个系统调用的入口形态完全一致，学会一个等于学会全部</td></tr>
+        <tr><td><b>VFS 间接层</b></td><td>统一的 <code>file_operations</code> 转发到具体文件系统</td><td>理解"为什么 ext4 / xfs / nfs 用同一套 API"的答案在这里</td></tr>
+        <tr><td><b>页缓存</b></td><td>按 <code>(inode, 页偏移)</code> 在 radix tree 里查页</td><td>命中就是快路径，所有"读文件很快"的说法都落在这张树上</td></tr>
+        <tr><td><b>预读与缺页</b></td><td>未命中时批量提交读请求、进程睡下去等回填</td><td>这是"第一次读慢、第二次读快"的唯一原因</td></tr>
+        <tr><td><b>块层与 IO 调度</b></td><td>bio 合并排序后交给设备</td><td>顺序读为什么能接近带宽、随机读为什么是寻道瓶颈</td></tr>
+        <tr><td><b>进程睡眠与唤醒</b></td><td><code>wait_on_page_bit</code> 睡，IO 完成中断里醒</td><td>这是"阻塞"这个词在源码里的真实形态，不是抽象概念</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>关键文件 · 结构体 · 函数 <span class="tag">SOURCE MAP</span></h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="width:230px">符号</th><th style="width:230px">位置</th><th>在这条链路上负责什么</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">sys_read</td><td><span class="sr" data-anchor="sys_read"></span></td><td><code>read</code> 的系统调用体，参数从用户态寄存器取。<span class="badge s">源码</span></td></tr>
+        <tr><td class="mono">vfs_read</td><td><span class="sr" data-ref="vfs_read"></span></td><td>VFS 层入口：检查 <code>FMODE_READ</code>、范围合法性，再转给具体实现。<span class="badge s">源码</span></td></tr>
+        <tr><td class="mono">generic_file_aio_read</td><td><span class="sr" data-ref="generic_file_aio_read"></span></td><td>绝大多数"普通文件"共用的读实现，也是 <code>aio</code> 与同步 <code>read</code> 的汇合点。<span class="badge s">源码</span></td></tr>
+        <tr><td class="mono">do_generic_file_read</td><td><span class="sr" data-ref="do_generic_file_read"></span></td><td>真正干活的主循环：找页 → 等页 → 拷出，直到凑够 <code>count</code> 字节。<span class="badge s">源码</span></td></tr>
+        <tr><td class="mono">find_get_page</td><td><span class="sr" data-ref="find_get_page"></span></td><td>在 <code>address_space</code> 的 radix tree 上按页号查页，命中即快路径。<span class="badge s">源码</span></td></tr>
+        <tr><td class="mono">page_cache_sync_readahead</td><td><span class="sr" data-ref="page_cache_sync_readahead"></span></td><td>未命中时发同步预读：不只读你这一页，按访问模式多读几页。<span class="badge s">源码</span></td></tr>
+        <tr><td class="mono">add_to_page_cache_lru</td><td><span class="sr" data-ref="add_to_page_cache_lru"></span></td><td>回填的页挂进 radix tree，从此可以被别的进程复用。<span class="badge s">源码</span></td></tr>
+        <tr><td class="mono">ext4_readpages</td><td><span class="sr" data-ref="ext4_readpages"></span></td><td>把"要读这几页"翻译成磁盘块号，批量提交 bio。<span class="badge s">源码</span></td></tr>
+        <tr><td class="mono">__schedule</td><td><span class="sr" data-ref="__schedule"></span></td><td>等页没等到时，进程在这里让出 CPU 睡下去。<span class="badge s">源码</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>沿途传递的四个核心数据结构，也是后面各章反复出现的：<span class="sr" data-ref="file"></span>（一次打开的文件，带当前位置 <code>f_pos</code>）→ <span class="sr" data-ref="address_space"></span>（同一 inode 的页缓存（page cache）索引，基数树（radix tree）挂在它身上）→ <code>struct page</code>（一页 4KB 的实际载体）→ <span class="sr" data-ref="inode"></span>（文件元数据，<code>i_size</code> 决定"读到文件尾"的边界）。</p>
+
+    <h3>调用链全貌：一张时序图 <span class="tag">SEQUENCE</span></h3>
+    <p>分步动画适合逐帧看，但要先建立"谁在等谁"的整体感，看这张图更有效。<b>实线</b>是快路径（页缓存命中，全程不碰磁盘），<b>虚线</b>是慢路径（必须读盘，用户进程中途会睡下去）。</p>
+    <div class="seq">
+      <svg viewBox="0 0 680 352" role="img" aria-label="read 系统调用的快慢路径时序图">
+        <defs>
+          <marker id="sq1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+          <marker id="sq2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker>
+        </defs>
+        <!-- 参与者 -->
+        <g font-size="11" font-weight="700" text-anchor="middle">
+          <rect x="20" y="12" width="104" height="30" rx="6" fill="var(--bg-sunken)" stroke="var(--border)"/><text x="72" y="31" fill="var(--fg)">用户进程</text>
+          <rect x="176" y="12" width="104" height="30" rx="6" fill="var(--bg-sunken)" stroke="var(--border)"/><text x="228" y="31" fill="var(--fg)">VFS 层</text>
+          <rect x="332" y="12" width="104" height="30" rx="6" fill="var(--bg-sunken)" stroke="var(--border)"/><text x="384" y="31" fill="var(--fg)">页缓存</text>
+          <rect x="488" y="12" width="172" height="30" rx="6" fill="var(--bg-sunken)" stroke="var(--border)"/><text x="574" y="31" fill="var(--fg)">ext4 / 块层 / 磁盘</text>
+        </g>
+        <g stroke="var(--border)" stroke-width="1" stroke-dasharray="3 4">
+          <line x1="72" y1="42" x2="72" y2="336"/><line x1="228" y1="42" x2="228" y2="336"/>
+          <line x1="384" y1="42" x2="384" y2="336"/><line x1="574" y1="42" x2="574" y2="336"/>
+        </g>
+        <!-- 消息 -->
+        <g font-size="10.5" fill="var(--fg-soft)">
+          <line x1="72" y1="74" x2="224" y2="74" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#sq1)"/>
+          <text x="80" y="69" font-family="ui-monospace,monospace">read(fd, buf, count)</text>
+
+          <line x1="228" y1="106" x2="380" y2="106" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#sq1)"/>
+          <text x="240" y="101">find_get_page(按页号查 radix tree)</text>
+
+          <line x1="380" y1="138" x2="232" y2="138" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#sq1)"/>
+          <text x="240" y="133" fill="var(--ok)">命中 → 直接拿到 page</text>
+
+          <line x1="72" y1="170" x2="224" y2="170" stroke="var(--ok)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#sq1)"/>
+          <text x="86" y="165" fill="var(--ok)">copy_to_user → 返回到用户态（快路径结束）</text>
+
+          <line x1="384" y1="206" x2="570" y2="206" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#sq2)"/>
+          <text x="396" y="201" fill="var(--warn)">未命中 → 预读 + 提交 bio 读盘</text>
+
+          <line x1="574" y1="238" x2="388" y2="238" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#sq2)"/>
+          <text x="396" y="233" fill="var(--warn)">IO 完成（中断上下文）→ SetPageUptodate</text>
+
+          <line x1="384" y1="270" x2="232" y2="270" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#sq2)"/>
+          <text x="240" y="265" fill="var(--warn)">唤醒在 wait_on_page_bit 上睡的进程</text>
+        </g>
+        <!-- 睡眠区 -->
+        <rect x="20" y="182" width="104" height="112" rx="5" fill="var(--warn)" opacity=".12" stroke="var(--warn)" stroke-dasharray="3 3"/>
+        <text x="72" y="204" font-size="10" fill="var(--warn)" text-anchor="middle" font-weight="700">进程睡眠</text>
+        <text x="72" y="222" font-size="9.5" fill="var(--fg-mute)" text-anchor="middle">__schedule</text>
+        <text x="72" y="238" font-size="9.5" fill="var(--fg-mute)" text-anchor="middle">不占 CPU</text>
+        <text x="72" y="256" font-size="9" fill="var(--fg-mute)" text-anchor="middle">TASK_</text>
+        <text x="72" y="269" font-size="8.6" fill="var(--fg-mute)" text-anchor="middle">UNINTERRUPTIBLE</text>
+        <text x="72" y="285" font-size="9" fill="var(--fg-mute)" text-anchor="middle">（D 状态）</text>
+        <text x="20" y="330" font-size="10" fill="var(--fg-mute)">关键：慢路径里"等 IO"的这段时间，进程是睡着的——这就是 0% CPU 但 top 里 D 状态的那一格。</text>
+      </svg>
     </div>
 
     <h3>分步动画 <span class="tag">可切换快 / 慢路径</span></h3>
@@ -420,6 +505,30 @@ start_kernel()                     <span class="cm">init/main.c</span>
       </tbody>
     </table></div>
 
+    <h3>数据流：一次 buffered write 的完整链路 <span class="tag">DATA FLOW</span></h3>
+    <p>写路径比读路径多一层<b>时间解耦</b>：<code>write()</code> 只负责把数据放进页缓存就返回，真正的落盘由后台回写线程在另一个时刻完成。所以这条链路要分"前半段（同步、在你的进程里）"和"后半段（异步、在回写线程里）"来看。</p>
+    <div class="steps3">
+      <div class="step3"><div class="k"><b>输入</b>用户侧</div><div class="v">用户缓冲区指针 <code>buf</code>、字节数 <code>count</code>、文件当前偏移 <code>f_pos</code>，以及目标 inode（由 <span class="sr" data-ref="file"></span> 指向 <span class="sr" data-ref="inode"></span>）。</div></div>
+      <div class="step3"><div class="k"><b>处理</b>内核侧</div><div class="v">先拷进页缓存并标脏（内存操作，快）→ 攒够水位才唤醒回写线程 → 回写时才真正分配磁盘块、写日志、发 bio（磁盘操作，慢）。<b>快的和慢的被彻底拆开了</b>。</div></div>
+      <div class="step3"><div class="k"><b>输出</b>两个不同时刻</div><div class="v"><code>write()</code> 的返回值只代表<b>"已进入页缓存"</b>；"已在磁盘上"是回写线程完成后的事实，用户态只能靠 <span class="sr" data-ref="vfs_fsync_range"></span>（即 <code>fsync()</code>）去等它。</div></div>
+    </div>
+    <ol class="flow">
+      <li><b>vfs_write</b> <span class="sr" data-ref="vfs_write"></span> —— 检查 <code>FMODE_WRITE</code>、参数范围，然后往具体文件系统转。这是所有写操作的统一入口。</li>
+      <li><b>ext4_file_write</b> <span class="sr" data-ref="ext4_file_write"></span> —— ext4 的写实现。注意 3.10 里它叫这个名字，4.x 之后才改成 <code>ext4_file_write_iter</code>（本仓库搜不到后者）。</li>
+      <li><b>ext4_da_write_begin</b> <span class="sr" data-ref="ext4_da_write_begin"></span> —— <b>延迟分配（delayed allocation）的落点</b>：此刻<b>不分配磁盘块</b>，只在页缓存里准备好一页。</li>
+      <li><b>拷数据 + 标脏</b> —— 用户数据 <code>copy_from_user</code> 进页缓存页，再置脏位。到这里 <code>write()</code> 就可以返回了，磁盘完全没参与。</li>
+      <li><b>balance_dirty_pages_ratelimited</b> <span class="sr" data-ref="balance_dirty_pages_ratelimited"></span> —— 每写一点就检查脏页水位。超过 <code>dirty_ratio</code> 时<b>当前进程被限速</b>，这就是"写大文件时周期性卡顿"的来源。</li>
+      <li><b>wb_writeback</b> <span class="sr" data-ref="wb_writeback"></span> —— 后台回写线程按 bdi 逐个醒来。超过 <code>dirty_background_ratio</code> 就启动，这一步开始才真正碰磁盘。</li>
+      <li><b>ext4_writepages</b> <span class="sr" data-ref="ext4_writepages"></span> —— 把一批脏页合并成尽量连续的大 IO 提交，这是"顺序写比随机写快得多"的机制来源。</li>
+      <li><b>ext4_map_blocks</b> <span class="sr" data-ref="ext4_map_blocks"></span> —— <b>到这一步才真正分配 extent</b>。因为攒了一批再分，文件系统能挑连续的空闲块，碎片和 extent 树节点都更少。</li>
+      <li><b>jbd2_journal_commit_transaction</b> <span class="sr" data-anchor="jbd2_commit"></span> —— 元数据变更先写进日志区再写原位。崩溃后重放日志即可恢复一致状态，不用全盘 fsck。</li>
+      <li><b>submit_bh</b> <span class="sr" data-anchor="submit_bh"></span> —— 交给块层，由 IO 调度器合并、排序后发给设备。到这里内核侧的活儿就结束了，剩下等硬件中断。</li>
+    </ol>
+    <div class="note">
+      <span class="lbl">这条链路最重要的边界</span>
+      前半段（第 1–5 步）在<b>你的进程上下文</b>里同步执行，很快；后半段（第 6–10 步）在 <code>wb_writeback</code> 内核线程里异步执行，你完全看不见。所以「<code>write</code> 成功」与「数据安全」之间隔着一整条链路，<code>fsync()</code> 是唯一的桥。
+    </div>
+
     <h4>写一次文件，页缓存里发生了什么</h4>
     <div class="seq">
       <svg viewBox="0 0 680 190" role="img" aria-label="buffered write 到回写的时间线">
@@ -498,6 +607,13 @@ start_kernel()                     <span class="cm">init/main.c</span>
       </tbody>
     </table></div>
 
+    <h3>数据流：一个包从网卡到 socket 缓冲区 <span class="tag">DATA FLOW</span></h3>
+    <p>网络接收和 <code>read()</code> 是同一个套路的两个变体：都是"先看缓存里有不有，没有就去拿，拿的过程要睡"。区别只是<b>数据到达是被动的</b>——不是进程去要，而是网卡中断把数据推进来。</p>
+    <div class="steps3">
+      <div class="step3"><div class="k"><b>输入</b>硬件侧</div><div class="v">网卡 DMA 把帧写进预先分配的接收环形缓冲区（ring buffer），然后发一个硬中断。此时数据已经在内存里，但内核还不知道它属于谁。</div></div>
+      <div class="step3"><div class="k"><b>处理</b>三段拆分</div><div class="v"><b>硬中断</b>只做最少的事：关中断、登记 NAPI、触发软中断，然后立刻返回；<b>软中断</b>里批量收包（<span class="sr" data-ref="napi_gro_receive"></span> 合并同流小包）；<b>协议栈</b>逐层剥离 IP 头、TCP 头，最后按四元组找到 socket。</div></div>
+      <div class="step3"><div class="k"><b>输出</b>交给谁</div><div class="v">数据被挂到 socket 的接收队列 <code>sk_receive_queue</code>，并唤醒正阻塞在 <span class="sr" data-ref="tcp_recvmsg"></span> 或 <code>epoll_wait</code> 上的进程。如果没人等，数据就安静地躺在队列里，直到超过接收窗口。</div></div>
+    </div>
     <h4>接收路径时序（对照 read 路径看）</h4>
     <div class="seq">
       <svg viewBox="0 0 680 250" role="img" aria-label="网络接收路径时序">
@@ -605,7 +721,13 @@ start_kernel()                     <span class="cm">init/main.c</span>
       </tbody>
     </table></div>
 
-    <h4>一次调度切换的内部顺序</h4>
+    <h3>数据流：一次调度切换的内部顺序 <span class="tag">DATA FLOW</span></h3>
+    <p>调度器是内核里最"热"的代码路径——每秒可能跑上万次，所以它每一步都在省：只锁一个 CPU 的运行队列、只在必要时才算负载、把记账推迟到不能推的时候。</p>
+    <div class="steps3">
+      <div class="step3"><div class="k"><b>输入</b>三种触发</div><div class="v">① 时间片用尽（<span class="sr" data-ref="task_tick_fair"></span> 里发现 <code>vruntime</code> 落后太多）；② 进程自己让出（等 IO、<code>sleep</code>、拿不到锁）；③ 被更高优先级抢占（唤醒时 <span class="sr" data-ref="check_preempt_tick"></span> 判定要抢占）。</div></div>
+      <div class="step3"><div class="k"><b>处理</b>关抢占后一次做完</div><div class="v"><code>__schedule</code> 先 <code>preempt_disable()</code>，再拿本 CPU 的 <code>rq-&gt;lock</code>（只锁一个核，这是可扩展性的关键），摘掉旧任务、给旧任务记账、按调度类优先级挑下一个、最后 <code>context_switch</code> 切页表和栈。</div></div>
+      <div class="step3"><div class="k"><b>输出</b>栈已经换了</div><div class="v">函数返回时，CPU 跑在<b>另一个任务的栈上</b>。旧任务的锁不是自己放的——由新任务在 <span class="sr" data-ref="finish_task_switch"></span> 里代放。这就是内核里最反直觉的"跨栈"写法。</div></div>
+    </div>
     <pre><code><span class="cm">// kernel/sched/core.c:3474  __schedule()</span>
 preempt_disable()                 <span class="cm">// 关抢占，防止中途被切</span>
 raw_spin_lock_irq(&amp;rq-&gt;lock)      <span class="cm">// 拿本 CPU 运行队列锁（只锁一个 CPU）</span>
@@ -678,7 +800,13 @@ context_switch(rq, prev, next)    <span class="cm">// 切页表 + 切栈；返�
       </tbody>
     </table></div>
 
-    <h4>软中断一轮的完整判断</h4>
+    <h3>数据流：从硬中断到软中断处理完 <span class="tag">DATA FLOW</span></h3>
+    <p>中断处理被刻意切成两半，是为了<b>不让任何一个设备把 CPU 独占太久</b>：上半部（hardirq）只做"必须立刻做"的，下半部（softirq）可延后、可批量、可分给线程。</p>
+    <div class="steps3">
+      <div class="step3"><div class="k"><b>输入</b>一个中断信号</div><div class="v">设备拉中断线 → CPU 停下当前任务，跳到中断描述符表（IDT）里注册的入口 → <span class="sr" data-ref="do_IRQ"></span>。此刻中断是关着的，所以上半部必须短。</div></div>
+      <div class="step3"><div class="k"><b>处理</b>登记而非干活</div><div class="v">上半部只做两件事：清设备的中断标志、把"该干的活"记到位图里（<span class="sr" data-ref="raise_softirq_irqoff"></span>）。真正的处理推迟到中断返回前——<span class="sr" data-ref="irq_exit"></span> 里发现有待处理软中断，才调 <span class="sr" data-ref="invoke_softirq"></span>。</div></div>
+      <div class="step3"><div class="k"><b>输出</b>两种结局</div><div class="v">活少：在中断返回路径上顺手做完，用户完全无感；活多：超过 <code>MAX_SOFTIRQ_RESTART</code>（10 轮）就把剩余工作交给 <span class="sr" data-ref="run_ksoftirqd"></span> 线程排队——这就是 <code>ksoftirqd/N</code> 占满一个核的原因。</div></div>
+    </div>
     <pre><code><span class="cm">// kernel/softirq.c:205  __do_softirq()</span>
 pending = local_softirq_pending();      <span class="cm">// 读本 CPU 的位图</span>
 restart:
@@ -820,7 +948,13 @@ restart:
       </tbody>
     </table></div>
 
-    <h4>写一个参数，路径上发生了什么</h4>
+    <h3>数据流：写一个 sysctl 参数，路径上发生了什么 <span class="tag">DATA FLOW</span></h3>
+    <p>运维最常做的一件事——<code>echo 1 &gt; /proc/sys/...</code>——其实是一次<b>普通的 write 系统调用</b>，只不过目标文件落在内核的伪文件系统（pseudo filesystem）procfs 上。它没有磁盘，读到的是内核变量，写进去的也直接就是内核变量。</p>
+    <div class="steps3">
+      <div class="step3"><div class="k"><b>输入</b>一行字符串</div><div class="v"><code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward</code>。内核收到的只是"文件 + 字符串 <code>"1\n"</code>"，完全不知道这是一个开关。</div></div>
+      <div class="step3"><div class="k"><b>处理</b>查表 + 解析 + 校验</div><div class="v">VFS 按路径找到 procfs 的 inode → <span class="sr" data-ref="proc_sys_call_handler"></span> 检查 <code>mode</code>（0644）与权限 → 调表项里登记的 <code>table-&gt;proc_handler()</code>，通常是 <span class="sr" data-ref="proc_dointvec"></span>：字符串转整数，并用 <code>extra1</code>/<code>extra2</code> 做边界检查，越界返回 <code>EINVAL</code>。</div></div>
+      <div class="step3"><div class="k"><b>输出</b>变量就地被改</div><div class="v">值被写进 <code>table-&gt;data</code> 指向的内核全局变量，<b>对所有后续判断立即生效</b>，不需要重启、不需要重载模块。这就是系统控制接口（sysctl，system control）的全部机制：一张 <span class="sr" data-ref="register_sysctl_table"></span> 注册的表 + 一个统一的写入口。</div></div>
+    </div>
     <pre><code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward
   │
   ├─ VFS: 解析路径 → 找到 procfs 的 inode → file-&gt;f_op-&gt;write
@@ -875,12 +1009,12 @@ restart:
     <div class="tbl-wrap"><table>
       <thead><tr><th style="width:250px">文件 / 命令</th><th style="width:180px">位置</th><th>作用</th></tr></thead>
       <tbody>
-        <tr><td class="mono">Makefile</td><td><code>Makefile</code>（顶层）</td><td>版本号（<code>VERSION/PATCHLEVEL/SUBLEVEL</code> + <code>RHEL_*</code>）、编译目标、<code>make help</code> 入口。</td></tr>
-        <tr><td class="mono">Kconfig</td><td><code>Kconfig</code> + 各目录 <code>Kconfig*</code></td><td>声明配置项、依赖、默认值。本站解析的 27 个关键项就来自这些文件。</td></tr>
-        <tr><td class="mono">make menuconfig</td><td><code>scripts/kconfig/</code></td><td>生成/修改 <code>.config</code>。文档见 <code>Documentation/kbuild/kconfig-language.txt</code>。</td></tr>
+        <tr><td class="mono">Makefile</td><td><span class="sr" data-anchor="top_version"></span></td><td>版本号（<code>VERSION/PATCHLEVEL/SUBLEVEL</code> + <code>RHEL_*</code>）、编译目标、<code>make help</code> 入口。本站的版本结论就是从这三个变量读出来的。<span class="badge s">源码</span></td></tr>
+        <tr><td class="mono">Kconfig</td><td><code>Kconfig</code> + 各目录 <code>Kconfig*</code></td><td>声明配置项、依赖、默认值。本站解析的 27 个关键项就来自这些文件。<span class="badge s">源码</span></td></tr>
+        <tr><td class="mono">make menuconfig</td><td><code>scripts/kconfig/</code> <span class="sr" data-anchor="kconfig_lang"></span></td><td>生成/修改 <code>.config</code>。语法规范见 <code>Documentation/kbuild/kconfig-language.txt</code>（配置语言，Kconfig language）。<span class="badge c">文档</span></td></tr>
         <tr><td class="mono">make -jN</td><td><code>Documentation/kbuild/makefiles.txt</code></td><td>递归构建，产物：<code>vmlinux</code>（未压缩）、<code>arch/x86/boot/bzImage</code>、<code>.ko</code> 模块。</td></tr>
         <tr><td class="mono">System.map</td><td>构建产物</td><td>符号 → 地址映射。用于把 oops 里的地址翻译成函数名。</td></tr>
-        <tr><td class="mono">ftrace</td><td><code>Documentation/trace/ftrace.txt</code></td><td>函数级追踪：<code>function</code>、<code>function_graph</code>。开销低到可以在生产短时开启。</td></tr>
+        <tr><td class="mono">ftrace</td><td><span class="sr" data-anchor="ftrace_doc"></span></td><td>函数级追踪（function tracer）：<code>function</code>、<code>function_graph</code>。开销低到可以在生产短时开启。<span class="badge c">文档</span></td></tr>
         <tr><td class="mono">kprobe</td><td><code>Documentation/trace/kprobetrace.txt</code></td><td>在任意函数/偏移插探针，取寄存器与局部变量。</td></tr>
         <tr><td class="mono">kdump / crash</td><td><code>Documentation/kdump/kdump.txt</code></td><td>崩溃时用第二个内核（capture kernel）把内存 dump 出来，事后用 <code>crash</code> 分析。</td></tr>
         <tr><td class="mono">sysrq</td><td><code>Documentation/sysrq.txt</code></td><td><code>echo t &gt; /proc/sysrq-trigger</code> 打印所有任务栈；<code>c</code> 触发 crash。</td></tr>

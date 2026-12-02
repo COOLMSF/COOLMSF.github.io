@@ -499,6 +499,23 @@ mark { background: var(--warn-soft); color: var(--warn); padding: 0 2px; border-
 .seq { overflow-x: auto; margin: 14px 0; }
 .seq svg { display: block; }
 
+/* ---------- 编号调用链 ---------- */
+.flow { counter-reset: fstep; list-style: none; margin: 14px 0 4px; padding: 0; }
+.flow li {
+  counter-increment: fstep; position: relative;
+  padding: 9px 12px 9px 42px; margin-bottom: 6px;
+  background: var(--bg-sunken); border: 1px solid var(--border-soft);
+  border-radius: 8px; font-size: 13.5px; line-height: 1.65; color: var(--fg-soft);
+}
+.flow li::before {
+  content: counter(fstep); position: absolute; left: 11px; top: 9px;
+  width: 20px; height: 20px; line-height: 20px; text-align: center;
+  border-radius: 50%; background: var(--accent); color: #fff;
+  font-size: 11px; font-weight: 700;
+}
+.flow li b { color: var(--fg); }
+.flow li .sr { margin-left: 2px; }
+
 /* ---------- 移动端 ---------- */
 .menu-btn { display: none; }
 @media (max-width: 860px) {
