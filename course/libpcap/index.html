@@ -57,7 +57,7 @@
   </div>
 
   <h2>全景架构图</h2>
-  <p class="lead">libpcap 的本质是<b>四层加两条旁路</b>：上层 API 只认 <code>pcap_t</code>，真正的干活方式由 40 多个函数指针决定；内核负责过滤和缓冲，用户态负责解析和交付。点任意方块进入对应章节。</p>
+  <p class="lead">libpcap 的本质是<b>四层加两条旁路</b>：上层 API 只认 <code>pcap_t</code>，真正的干活方式由 27 个函数指针决定；内核负责过滤和缓冲，用户态负责解析和交付。点任意方块进入对应章节。</p>
 
   <div class="arch-box">
     <svg viewBox="0 0 900 560" role="img" aria-label="libpcap 分层架构图">
@@ -120,7 +120,7 @@
       <!-- 第 3 层：ops -->
       <a href="arch.html"><g class="svg-node api" tabindex="0">
         <rect x="34" y="234" width="832" height="46" rx="7"/>
-        <text class="t" x="48" y="253">struct pcap（pcap_t）· 65 个字段 + ~40 个函数指针</text>
+        <text class="t" x="48" y="253">struct pcap（pcap_t）· 65 个字段 + 27 个函数指针</text>
         <text class="s" x="48" y="270">read_op · setfilter_op · stats_op · cleanup_op · breakloop_op · oneshot_callback …</text>
       </g></a>
 

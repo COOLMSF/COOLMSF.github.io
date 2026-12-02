@@ -52,7 +52,7 @@
     <table>
       <thead><tr><th style="width:210px">文件 / 结构</th><th style="width:90px">行数</th><th>职责</th></tr></thead>
       <tbody>
-        <tr><td class="mono">pcap-int.h · struct pcap</td><td>—</td><td>唯一的会话对象。65 个字段，含 ~40 个函数指针 <span class="cite">pcap-int.h:196</span></td></tr>
+        <tr><td class="mono">pcap-int.h · struct pcap</td><td>—</td><td>唯一的会话对象。65 个字段，其中 27 个是函数指针 <span class="cite">pcap-int.h:220</span></td></tr>
         <tr><td class="mono">pcap.c</td><td>5,076</td><td>平台无关的 API 外壳：分发、校验、错误码</td></tr>
         <tr><td class="mono">pcap-linux.c</td><td>5,898</td><td>Linux 后端：socket、环形缓冲、过滤器下推</td></tr>
         <tr><td class="mono">pcap-linux.c · struct pcap_linux</td><td>23 字段</td><td>Linux 私有状态，挂在 <code>p-&gt;priv</code> 上 <span class="cite">pcap-linux.c:186</span></td></tr>
@@ -180,7 +180,7 @@
   <h2>六个必答问题</h2>
   <div class="six">
     <div class="c"><h4>作用</h4><p>把 25 种平台抓包机制抽象成一个句柄 + 一套 API，让上层程序不必写 <code>#ifdef</code>。</p></div>
-    <div class="c"><h4>关键结构</h4><p><code>struct pcap</code>（<span class="cite">pcap-int.h:196</span>）、<code>struct pcap_linux</code>（<span class="cite">pcap-linux.c:186</span>）、ops 函数指针表。</p></div>
+    <div class="c"><h4>关键结构</h4><p><code>struct pcap</code>（<span class="cite">pcap-int.h:220</span>）、<code>struct pcap_linux</code>（<span class="cite">pcap-linux.c:186</span>）、ops 函数指针表。</p></div>
     <div class="c"><h4>关键参数</h4><p>无「架构级」参数；真正影响架构的是编译期的后端开关，如 <code>ENABLE_REMOTE</code>、<code>DISABLE_DPDK</code> <span class="cite">CMakeLists.txt:498-515</span>。</p></div>
     <div class="c"><h4>调用链</h4><p><code>pcap_create</code> → 后端 <code>create_op</code> → <code>pcapint_create_common</code> → 设默认值 → 返回句柄。</p></div>
     <div class="c"><h4>为什么这样设计</h4><p>C 无虚函数，用函数指针表模拟；单块分配保证生命周期一致；热字段前置提升缓存命中 <span class="cite note">pcap-int.h:216-218</span>。</p></div>
