@@ -6494,6 +6494,15 @@
    ]
   }
  ],
+ "handlerChain": {
+  "assignments": 38,
+  "latency": 11,
+  "filters": 27,
+  "ifBlocks": 7,
+  "elseBlocks": 3,
+  "first": 1081,
+  "last": 1174
+ },
  "quotes": [
   {
    "file": "staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher.go",

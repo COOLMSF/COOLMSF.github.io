@@ -445,6 +445,8 @@
   };
 
   function initAnim() {
+    const sp = parseInt(new URLSearchParams(location.search).get("step") || "0", 10);
+    if (sp > 0 && sp <= D.steps.length) anim.i = sp - 1;
     // 事件委托，因为动画区是后插入的
     document.addEventListener("click", (e) => {
       const t = e.target;

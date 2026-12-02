@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """参数手册 / 术语表 / 自检清单 / 结构体导读。"""
-from refs import ref, line_ref, flag, dflt, gate
+from refs import ref, line_ref, flag, dflt, gate, FACTS
+
+HC = FACTS["handlerChain"]
 
 # 筛选标准（三个维度，每项 1-3 分）：
 #   影响大 I：改错会让集群不可用或大面积异常
@@ -113,7 +115,7 @@ GLOSSARY = [
 
 CHECKLIST = [
     {"i": "六个组件的入口与职责划分", "c": "源码支撑", "loc": "cmd/*/main.go + app/server.go", "n": "入口均为三行胶水，已逐一读取。"},
-    {"i": "过滤器链的层数与顺序", "c": "源码支撑", "loc": "staging/src/k8s.io/apiserver/pkg/server/config.go:1078", "n": "脚本统计 38 次 handler 赋值，其中 12 次是延迟埋点、26 次是真实过滤器、8 处条件分支。"},
+    {"i": "过滤器链的层数与顺序", "c": "源码支撑", "loc": "staging/src/k8s.io/apiserver/pkg/server/config.go:1078", "n": "脚本统计 %d 次 handler 赋值：%d 次纯延迟埋点、%d 次过滤器包裹；%d 个 if / %d 个 else 分支（3 组二选一 + 5 处条件启用），运行时实际 19–24 层。" % (HC["assignments"], HC["latency"], HC["filters"], HC["ifBlocks"], HC["elseBlocks"])},
     {"i": "创建请求的 17 步链路", "c": "源码支撑", "loc": "data/chains.json + 各处 ref", "n": "每跳都打开文件确认过函数体，不是根据调用图推测。"},
     {"i": "创建时 resourceVersion 非 0 会被拒绝", "c": "源码支撑", "loc": "staging/src/k8s.io/apiserver/pkg/storage/etcd3/store.go:293", "n": "代码显式返回 ErrResourceVersionSetOnCreate。"},
     {"i": "dry-run 只读不写", "c": "源码支撑", "loc": "staging/src/k8s.io/apiserver/pkg/registry/generic/registry/dryrun.go:39", "n": "dryRun 分支走 Storage.Get 而不是写入。"},

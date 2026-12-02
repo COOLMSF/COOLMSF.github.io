@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """模块 1-3 的内容（架构 / 主流程 / 存储）。所有 loc 均由 refs 生成并校验。"""
-from refs import ref, line_ref, flag, dflt, gate, loc
+from refs import ref, line_ref, flag, dflt, gate, loc, FACTS
+
+HC = FACTS["handlerChain"]
 
 CFG = "staging/src/k8s.io/apiserver/pkg/server/config.go"
 STORE = "staging/src/k8s.io/apiserver/pkg/storage/etcd3/store.go"
@@ -68,9 +70,9 @@ STEPS = [
      "loc": ref("cmd/kubectl/kubectl.go", "main"), "io": "pod.yaml → POST /api/v1/namespaces/demo/pods",
      "why": "kubectl 不做任何「这个 Pod 能不能创建」的判断，它只是序列化 + 发请求。所有判断都在服务端，这样 kubectl 版本和集群版本可以不一致。",
      "fast": False},
-    {"n": 2, "phase": "请求", "actor": "apiserver", "title": "26 层过滤器依次过一遍",
+    {"n": 2, "phase": "请求", "actor": "apiserver", "title": "过滤器链：%d 次包裹，运行时约 19–24 层" % HC["filters"],
      "loc": ref(CFG, "DefaultBuildHandlerChain"), "io": "TCP 连接 → 带 user.Info 与 RequestInfo 的 context",
-     "why": "每一层只干一件事（埋点、panic 恢复、请求信息解析、认证、审计、限流、鉴权），可任意组合、可单独开关。",
+     "why": "脚本统计：该函数内共 %d 次 handler 赋值，其中 %d 次是纯延迟埋点、%d 次是真正的过滤器；%d 个 if 与 %d 个 else 分支意味着有 3 组二选一 + 5 处按配置启用，所以运行时实际层数是浮动的。每一层只干一件事，可单独开关。" % (HC["assignments"], HC["latency"], HC["filters"], HC["ifBlocks"], HC["elseBlocks"]),
      "fast": True, "fastNote": "健康探针（system:probes）命中 exempt 优先级，不等 seat 直接过。"},
     {"n": 3, "phase": "请求", "actor": "apiserver", "title": "认证：你是谁",
      "loc": line_ref(CFG, 1132, "WithAuthentication"), "io": "Authorization: Bearer … → user.Info",

@@ -298,6 +298,24 @@ def scan_structs():
             out.append({"type": name, "file": path, "line": start + 1, "fields": fields})
     return out
 
+
+def scan_handler_chain():
+    """统计 DefaultBuildHandlerChain 的包裹次数、埋点次数、条件分支数。"""
+    path = "staging/src/k8s.io/apiserver/pkg/server/config.go"
+    lines = open(os.path.join(REPO, path), encoding="utf-8").read().split("\n")
+    start = next(i for i, l in enumerate(lines) if l.startswith("func DefaultBuildHandlerChain"))
+    end = next(i for i, l in enumerate(lines) if i > start and l == "}")
+    body = lines[start:end]
+    assigns = [(start + i + 1, l.strip()) for i, l in enumerate(body) if re.match(r"\s*handler = ", l)]
+    latency = [a for a in assigns if "filterlatency." in a[1]]
+    filters = [a for a in assigns if "filterlatency." not in a[1]]
+    ifs = [start + i + 1 for i, l in enumerate(body)
+           if re.match(r"\s*if .*\{", l) and "utilfeature" in l or re.match(r"\s*if c\.[A-Za-z]+ ", l)]
+    cond = [start + i + 1 for i, l in enumerate(body) if re.match(r"\s*}\s*else\s*\{", l)]
+    return {"assignments": len(assigns), "latency": len(latency), "filters": len(filters),
+            "ifBlocks": len(ifs), "elseBlocks": len(cond),
+            "first": assigns[0][0], "last": assigns[-1][0]}
+
 def scan_quotes():
     out = []
     for path, pat in QUOTES:
@@ -349,6 +367,7 @@ def main():
         "defaults": scan_defaults(),
         "featureGates": scan_feature_gates(),
         "structs": scan_structs(),
+        "handlerChain": scan_handler_chain(),
         "quotes": scan_quotes(),
     }
     dst = os.path.join(OUT, "facts.json")
