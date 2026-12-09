@@ -949,35 +949,35 @@
      "text": "def flash_attn_func("
     },
     "scale_default": {
-     "line": 1022,
+     "line": 1161,
      "text": "softmax_scale=None,"
     },
     "causal_default": {
-     "line": 1023,
+     "line": 1162,
      "text": "causal=False,"
     },
     "window_default": {
-     "line": 1024,
+     "line": 1163,
      "text": "window_size=(-1, -1),  # -1 means infinite context window"
     },
     "softcap_default": {
-     "line": 1025,
-     "text": "softcap=0.0,  # <=0.0 means deactivate"
+     "line": 1164,
+     "text": "softcap=0.0, # 0.0 means deactivated"
     },
     "scale_fallback": {
-     "line": 657,
+     "line": 849,
      "text": "softmax_scale = q.shape[-1] ** (-0.5)"
     },
     "doc_scale": {
-     "line": 1044,
+     "line": 1197,
      "text": "Default to 1 / sqrt(headdim)."
     },
     "doc_causal_align": {
-     "line": 1099,
+     "line": 1175,
      "text": "If causal=True, the causal mask is aligned to the bottom right corner of the attention matrix."
     },
     "doc_mqa": {
-     "line": 1094,
+     "line": 1170,
      "text": "Supports multi-query and grouped-query attention (MQA/GQA) by passing in KV with fewer heads"
     }
    },
@@ -1029,6 +1029,40 @@
     "scale_exp2_fn": {
      "line": 67,
      "text": "__forceinline__ __device__ void scale_apply_exp2(Tensor<Engine0, Layout0> &tensor, Tensor<Engine1, Layout1> const &max, const float scale) {"
+    }
+   },
+   "csrc/flash_attn/src/flash_fwd_kernel.h": {
+    "rowblock_fn": {
+     "line": 57,
+     "text": "inline __device__ void compute_attn_1rowblock(const Params &params, const int bidb, const int bidh, const int m_block) {"
+    },
+    "nblock_loop": {
+     "line": 387,
+     "text": "for (; n_block >= n_block_min; --n_block) {"
+    },
+    "apply_mask": {
+     "line": 337,
+     "text": "mask.template apply_mask<Is_causal, Is_even_MN>("
+    },
+    "rescale_first": {
+     "line": 352,
+     "text": "? softmax.template softmax_rescale_o</*Is_first=*/true,  /*Check_inf=*/Is_causal || Is_local>(acc_s, acc_o, params.scale_softmax_log2)"
+    },
+    "rescale_next": {
+     "line": 353,
+     "text": ": softmax.template softmax_rescale_o</*Is_first=*/false, /*Check_inf=*/Is_causal || Is_local>(acc_s, acc_o, params.scale_softmax_log2);"
+    },
+    "gemm_rs_pv": {
+     "line": 376,
+     "text": "FLASH_NAMESPACE::gemm_rs(acc_o, tOrP, tOrVt, tOsVt, tiled_mma, smem_tiled_copy_V, smem_thr_copy_V);"
+    },
+    "normalize": {
+     "line": 442,
+     "text": "Tensor lse = softmax.template normalize_softmax_lse<Is_dropout>(acc_o, params.scale_softmax, params.rp_dropout);"
+    },
+    "prefetch_k": {
+     "line": 344,
+     "text": "FLASH_NAMESPACE::copy</*Is_even_MN=*/true, Is_even_K>(gmem_tiled_copy_QKV, tKgK(_, _, _, n_block - 1), tKsK, tKVcKV, tKVpKV);"
     }
    }
   }

@@ -814,5 +814,5 @@ data = {
 
 # homeHTML 里的 __ARCH__ 占位符由 app.js 的 renderHome 用 archSVG() 填充
 with open(OUT, "w", encoding="utf-8") as f:
-    f.write("window.__COURSE__ = " + json.dumps(data, ensure_ascii=False) + ";\n")
+    f.write("window.LINALG_TOKEN = " + json.dumps(data, ensure_ascii=False) + ";\n")
 print("OK", OUT)

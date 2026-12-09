@@ -223,14 +223,14 @@ def scan_flash():
     sm = "csrc/flash_attn/src/softmax.h"
     spec_py = {
         "func_def": ("def flash_attn_func(",),
-        "scale_default": ("softmax_scale=None,",),
-        "causal_default": ("causal=False,",),
-        "window_default": ("window_size=(-1, -1),",),
-        "softcap_default": ("softcap=0.0,",),
-        "scale_fallback": ("softmax_scale = q.shape[-1] ** (-0.5)",),
-        "doc_scale": ("Default to 1 / sqrt(headdim)",),
-        "doc_causal_align": ("causal mask is aligned to the bottom right",),
-        "doc_mqa": ("Supports multi-query and grouped-query attention",),
+        "scale_default": ("softmax_scale=None,", 3),
+        "causal_default": ("causal=False,", 3),
+        "window_default": ("window_size=(-1, -1),", 3),
+        "softcap_default": ("softcap=0.0, # 0.0 means deactivated",),
+        "scale_fallback": ("softmax_scale = q.shape[-1] ** (-0.5)", 3),
+        "doc_scale": ("Default to 1 / sqrt(headdim)", 3),
+        "doc_causal_align": ("causal mask is aligned to the bottom right", 2),
+        "doc_mqa": ("Supports multi-query and grouped-query attention", 2),
     }
     spec_sm = {
         "rescale_fn": ("void softmax_rescale_o(",),
@@ -246,11 +246,23 @@ def scan_flash():
         "lse": ("lse(mi) = (sum == 0.f || sum != sum)",),
         "scale_exp2_fn": ("void scale_apply_exp2(",),
     }
+    fk = "csrc/flash_attn/src/flash_fwd_kernel.h"
+    spec_fk = {
+        "rowblock_fn": ("inline __device__ void compute_attn_1rowblock(",),
+        "nblock_loop": ("for (; n_block >= n_block_min; --n_block) {",),
+        "apply_mask": ("mask.template apply_mask<Is_causal, Is_even_MN>(",),
+        "rescale_first": ("softmax.template softmax_rescale_o</*Is_first=*/true",),
+        "rescale_next": ("softmax.template softmax_rescale_o</*Is_first=*/false",),
+        "gemm_rs_pv": ("FLASH_NAMESPACE::gemm_rs(acc_o, tOrP, tOrVt",),
+        "normalize": ("Tensor lse = softmax.template normalize_softmax_lse<Is_dropout>(",),
+        "prefetch_k": ("FLASH_NAMESPACE::copy</*Is_even_MN=*/true, Is_even_K>(gmem_tiled_copy_QKV, tKgK(_, _, _, n_block - 1)",),
+    }
     return {
         "commit": git_info(repo),
         "anchors": {
             py: anchors_from_spec(repo, py, spec_py),
             sm: anchors_from_spec(repo, sm, spec_sm),
+            fk: anchors_from_spec(repo, fk, spec_fk),
         },
     }
 
@@ -271,12 +283,12 @@ def scan_quants():
         "qk4_0": ("#define QK4_0 32",),
         "qk8_0": ("#define QK8_0 32",),
         "q4_0_struct": ("} block_q4_0;",),
-        "q4_0_d": ("ggml_half d;           // delta",),
+        "q4_0_d": ("ggml_half d;           // delta", 2),
         "q4_0_qs": ("uint8_t qs[QK4_0 / 2];",),
         "q4_0_assert": ("static_assert(sizeof(block_q4_0)",),
         "q8_0_struct": ("} block_q8_0;",),
         "q4_k_comment_bpw": ("// Effectively 4.5 bits per weight",),
-        "q4_k_comment_affine": ("// weight is represented as x = a * q + b",),
+        "q4_k_comment_affine": ("// weight is represented as x = a * q + b", 2),
         "q4_k_struct": ("} block_q4_K;",),
         "q4_k_scales": ("uint8_t scales[K_SCALE_SIZE];",),
         "q4_k_qs": ("uint8_t qs[QK_K/2];",),

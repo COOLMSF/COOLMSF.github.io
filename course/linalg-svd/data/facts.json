@@ -104,7 +104,7 @@
      "text": "} block_q4_0;"
     },
     "q4_0_d": {
-     "line": 182,
+     "line": 196,
      "text": "ggml_half d;           // delta"
     },
     "q4_0_qs": {
@@ -124,7 +124,7 @@
      "text": "// Effectively 4.5 bits per weight"
     },
     "q4_k_comment_affine": {
-     "line": 295,
+     "line": 325,
      "text": "// weight is represented as x = a * q + b"
     },
     "q4_k_struct": {
