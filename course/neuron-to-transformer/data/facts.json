@@ -1,0 +1,1732 @@
+{
+ "repos": {
+  "micrograd": {
+   "meta": {
+    "commit": "7bc720e",
+    "date": "2026-08-02"
+   },
+   "py_files": [
+    {
+     "path": "setup.py",
+     "lines": 22
+    },
+    {
+     "path": "test/test_engine.py",
+     "lines": 67
+    },
+    {
+     "path": "micrograd/nn.py",
+     "lines": 60
+    },
+    {
+     "path": "micrograd/__init__.py",
+     "lines": 0
+    },
+    {
+     "path": "micrograd/engine.py",
+     "lines": 94
+    }
+   ],
+   "py_lines": 243,
+   "engine_classes": [
+    {
+     "name": "Value",
+     "line": 2,
+     "end": 94,
+     "doc": "stores a single scalar value and its gradient ",
+     "methods": [
+      {
+       "name": "__init__",
+       "line": 5,
+       "args": [
+        {
+         "name": "data",
+         "default": null
+        },
+        {
+         "name": "_children",
+         "default": "()"
+        },
+        {
+         "name": "_op",
+         "default": "''"
+        }
+       ]
+      },
+      {
+       "name": "__add__",
+       "line": 13,
+       "args": [
+        {
+         "name": "other",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "__mul__",
+       "line": 24,
+       "args": [
+        {
+         "name": "other",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "__pow__",
+       "line": 35,
+       "args": [
+        {
+         "name": "other",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "relu",
+       "line": 45,
+       "args": []
+      },
+      {
+       "name": "backward",
+       "line": 54,
+       "args": []
+      },
+      {
+       "name": "__neg__",
+       "line": 72,
+       "args": []
+      },
+      {
+       "name": "__radd__",
+       "line": 75,
+       "args": [
+        {
+         "name": "other",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "__sub__",
+       "line": 78,
+       "args": [
+        {
+         "name": "other",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "__rsub__",
+       "line": 81,
+       "args": [
+        {
+         "name": "other",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "__rmul__",
+       "line": 84,
+       "args": [
+        {
+         "name": "other",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "__truediv__",
+       "line": 87,
+       "args": [
+        {
+         "name": "other",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "__rtruediv__",
+       "line": 90,
+       "args": [
+        {
+         "name": "other",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "__repr__",
+       "line": 93,
+       "args": []
+      }
+     ],
+     "init_members": [
+      {
+       "name": "data",
+       "rhs": "data",
+       "line": 6,
+       "comment": ""
+      },
+      {
+       "name": "grad",
+       "rhs": "0",
+       "line": 7,
+       "comment": ""
+      },
+      {
+       "name": "_backward",
+       "rhs": "lambda: None",
+       "line": 9,
+       "comment": ""
+      },
+      {
+       "name": "_prev",
+       "rhs": "set(_children)",
+       "line": 10,
+       "comment": ""
+      },
+      {
+       "name": "_op",
+       "rhs": "_op",
+       "line": 11,
+       "comment": "the op that produced this node, for graphviz / debugging / etc"
+      }
+     ]
+    }
+   ],
+   "nn_classes": [
+    {
+     "name": "Module",
+     "line": 4,
+     "end": 11,
+     "doc": "",
+     "methods": [
+      {
+       "name": "zero_grad",
+       "line": 6,
+       "args": []
+      },
+      {
+       "name": "parameters",
+       "line": 10,
+       "args": []
+      }
+     ],
+     "init_members": []
+    },
+    {
+     "name": "Neuron",
+     "line": 13,
+     "end": 28,
+     "doc": "",
+     "methods": [
+      {
+       "name": "__init__",
+       "line": 15,
+       "args": [
+        {
+         "name": "nin",
+         "default": null
+        },
+        {
+         "name": "nonlin",
+         "default": "True"
+        }
+       ]
+      },
+      {
+       "name": "__call__",
+       "line": 20,
+       "args": [
+        {
+         "name": "x",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "parameters",
+       "line": 24,
+       "args": []
+      },
+      {
+       "name": "__repr__",
+       "line": 27,
+       "args": []
+      }
+     ],
+     "init_members": [
+      {
+       "name": "w",
+       "rhs": "[Value(random.uniform(-1, 1)) for _ in range(nin)]",
+       "line": 16,
+       "comment": ""
+      },
+      {
+       "name": "b",
+       "rhs": "Value(0)",
+       "line": 17,
+       "comment": ""
+      },
+      {
+       "name": "nonlin",
+       "rhs": "nonlin",
+       "line": 18,
+       "comment": ""
+      }
+     ]
+    },
+    {
+     "name": "Layer",
+     "line": 30,
+     "end": 43,
+     "doc": "",
+     "methods": [
+      {
+       "name": "__init__",
+       "line": 32,
+       "args": [
+        {
+         "name": "nin",
+         "default": null
+        },
+        {
+         "name": "nout",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "__call__",
+       "line": 35,
+       "args": [
+        {
+         "name": "x",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "parameters",
+       "line": 39,
+       "args": []
+      },
+      {
+       "name": "__repr__",
+       "line": 42,
+       "args": []
+      }
+     ],
+     "init_members": [
+      {
+       "name": "neurons",
+       "rhs": "[Neuron(nin, **kwargs) for _ in range(nout)]",
+       "line": 33,
+       "comment": ""
+      }
+     ]
+    },
+    {
+     "name": "MLP",
+     "line": 45,
+     "end": 60,
+     "doc": "",
+     "methods": [
+      {
+       "name": "__init__",
+       "line": 47,
+       "args": [
+        {
+         "name": "nin",
+         "default": null
+        },
+        {
+         "name": "nouts",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "__call__",
+       "line": 51,
+       "args": [
+        {
+         "name": "x",
+         "default": null
+        }
+       ]
+      },
+      {
+       "name": "parameters",
+       "line": 56,
+       "args": []
+      },
+      {
+       "name": "__repr__",
+       "line": 59,
+       "args": []
+      }
+     ],
+     "init_members": [
+      {
+       "name": "layers",
+       "rhs": "[Layer(sz[i], sz[i + 1], nonlin=i != len(nouts) - 1) for i in range(len(nouts))]",
+       "line": 49,
+       "comment": ""
+      }
+     ]
+    }
+   ],
+   "demo_params": [
+    {
+     "name": "MLP 结构",
+     "expr": "2, [16, 16, 1]",
+     "cell": 5,
+     "line_in_cell": 2,
+     "text": "model = MLP(2, [16, 16, 1]) # 2-layer neural network"
+    },
+    {
+     "name": "L2 正则 alpha",
+     "expr": "1e-4",
+     "cell": 6,
+     "line_in_cell": 19,
+     "text": "    alpha = 1e-4"
+    },
+    {
+     "name": "训练步数",
+     "expr": "100",
+     "cell": 7,
+     "line_in_cell": 2,
+     "text": "for k in range(100):"
+    },
+    {
+     "name": "学习率调度",
+     "expr": "1.0 - 0.9*k/100",
+     "cell": 7,
+     "line_in_cell": 12,
+     "text": "    learning_rate = 1.0 - 0.9*k/100"
+    }
+   ],
+   "anchors": {
+    "engine.py": {
+     "value_class": {
+      "line": 2,
+      "text": "class Value:"
+     },
+     "init": {
+      "line": 5,
+      "text": "def __init__(self, data, _children=(), _op=''):"
+     },
+     "grad_zero": {
+      "line": 7,
+      "text": "self.grad = 0"
+     },
+     "prev": {
+      "line": 10,
+      "text": "self._prev = set(_children)"
+     },
+     "add": {
+      "line": 13,
+      "text": "def __add__(self, other):"
+     },
+     "add_backward": {
+      "line": 18,
+      "text": "self.grad += out.grad"
+     },
+     "mul": {
+      "line": 24,
+      "text": "def __mul__(self, other):"
+     },
+     "mul_backward": {
+      "line": 29,
+      "text": "self.grad += other.data * out.grad"
+     },
+     "pow": {
+      "line": 35,
+      "text": "def __pow__(self, other):"
+     },
+     "relu": {
+      "line": 45,
+      "text": "def relu(self):"
+     },
+     "relu_backward": {
+      "line": 49,
+      "text": "self.grad += (out.data > 0) * out.grad"
+     },
+     "backward": {
+      "line": 54,
+      "text": "def backward(self):"
+     },
+     "topo": {
+      "line": 59,
+      "text": "def build_topo(v):"
+     },
+     "seed_grad": {
+      "line": 68,
+      "text": "self.grad = 1"
+     },
+     "reversed": {
+      "line": 69,
+      "text": "for v in reversed(topo):"
+     },
+     "truediv": {
+      "line": 87,
+      "text": "def __truediv__(self, other): # self / other"
+     }
+    },
+    "nn.py": {
+     "module": {
+      "line": 4,
+      "text": "class Module:"
+     },
+     "zero_grad": {
+      "line": 6,
+      "text": "def zero_grad(self):"
+     },
+     "neuron": {
+      "line": 13,
+      "text": "class Neuron(Module):"
+     },
+     "w_init": {
+      "line": 16,
+      "text": "self.w = [Value(random.uniform(-1,1)) for _ in range(nin)]"
+     },
+     "b_init": {
+      "line": 17,
+      "text": "self.b = Value(0)"
+     },
+     "neuron_call": {
+      "line": 21,
+      "text": "act = sum((wi*xi for wi,xi in zip(self.w, x)), self.b)"
+     },
+     "neuron_relu": {
+      "line": 22,
+      "text": "return act.relu() if self.nonlin else act"
+     },
+     "layer": {
+      "line": 30,
+      "text": "class Layer(Module):"
+     },
+     "layer_single": {
+      "line": 37,
+      "text": "return out[0] if len(out) == 1 else out"
+     },
+     "mlp": {
+      "line": 45,
+      "text": "class MLP(Module):"
+     },
+     "mlp_layers": {
+      "line": 49,
+      "text": "self.layers = [Layer(sz[i], sz[i+1], nonlin=i!=len(nouts)-1) for i in range(len(nouts))]"
+     },
+     "mlp_call": {
+      "line": 52,
+      "text": "for layer in self.layers:"
+     }
+    },
+    "test/test_engine.py": {
+     "sanity": {
+      "line": 4,
+      "text": "def test_sanity_check():"
+     },
+     "torch_compare": {
+      "line": 1,
+      "text": "import torch"
+     },
+     "assert_grad": {
+      "line": 26,
+      "text": "assert xmg.grad == xpt.grad.item()"
+     },
+     "more_ops": {
+      "line": 28,
+      "text": "def test_more_ops():"
+     }
+    }
+   }
+  },
+  "cnn-explainer": {
+   "meta": {
+    "commit": "d0971f9",
+    "date": "2023-08-27"
+   },
+   "cnn_js_functions": [
+    {
+     "kind": "class",
+     "name": "Node",
+     "line": 11,
+     "signature": "",
+     "defaults": []
+    },
+    {
+     "kind": "class",
+     "name": "Link",
+     "line": 34,
+     "signature": "",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "constructNNFromJSON",
+     "line": 42,
+     "signature": "(nnJSON, inputImageArray)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "constructNN",
+     "line": 136,
+     "signature": "(inputImageFile)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "init2DArray",
+     "line": 164,
+     "signature": "(height, width, fill)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "matrixDot",
+     "line": 179,
+     "signature": "(mat1, mat2)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "matrixAdd",
+     "line": 198,
+     "signature": "(mat1, mat2)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "matrixSlice",
+     "line": 221,
+     "signature": "(mat, xs, xe, ys, ye)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "matrixMax",
+     "line": 229,
+     "signature": "(mat)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "imageDataTo3DArray",
+     "line": 246,
+     "signature": "(imageData)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "getInputImageArray",
+     "line": 274,
+     "signature": "(imgFile)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "singleConv",
+     "line": 306,
+     "signature": "(input, kernel, stride=1, padding=0)",
+     "defaults": [
+      {
+       "name": "stride",
+       "default": "1"
+      },
+      {
+       "name": "padding",
+       "default": "0"
+      }
+     ]
+    },
+    {
+     "kind": "function",
+     "name": "convolute",
+     "line": 337,
+     "signature": "(curLayer)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "singleRelu",
+     "line": 366,
+     "signature": "(mat)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "relu",
+     "line": 386,
+     "signature": "(curLayer)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "singleMaxPooling",
+     "line": 405,
+     "signature": "(mat, kernelWidth=2, stride=2, padding='VALID')",
+     "defaults": [
+      {
+       "name": "kernelWidth",
+       "default": "2"
+      },
+      {
+       "name": "stride",
+       "default": "2"
+      },
+      {
+       "name": "padding",
+       "default": "'VALID'"
+      }
+     ]
+    },
+    {
+     "kind": "function",
+     "name": "maxPooling",
+     "line": 434,
+     "signature": "(curLayer)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "flatten",
+     "line": 450,
+     "signature": "(curLayer)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "fullyConnect",
+     "line": 463,
+     "signature": "(curLayer)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "tempMain",
+     "line": 468,
+     "signature": "()",
+     "defaults": []
+    },
+    {
+     "kind": "constructor",
+     "name": "constructor",
+     "line": 21,
+     "signature": "(layerName, index, type, bias, output)",
+     "defaults": []
+    },
+    {
+     "kind": "constructor",
+     "name": "constructor",
+     "line": 35,
+     "signature": "(source, dest, weight)",
+     "defaults": []
+    }
+   ],
+   "cnntf_js_functions": [
+    {
+     "kind": "class",
+     "name": "Node",
+     "line": 16,
+     "signature": "",
+     "defaults": []
+    },
+    {
+     "kind": "class",
+     "name": "Link",
+     "line": 39,
+     "signature": "",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "constructCNNFromOutputs",
+     "line": 63,
+     "signature": "(allOutputs, model, inputImageTensor)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "constructCNN",
+     "line": 239,
+     "signature": "(inputImageFile, model)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "cropCentralSquare",
+     "line": 281,
+     "signature": "(arr)",
+     "defaults": []
+    },
+    {
+     "kind": "function",
+     "name": "imageDataTo3DTensor",
+     "line": 311,
+     "signature": "(imageData, width, height, normalize=true)",
+     "defaults": [
+      {
+       "name": "normalize",
+       "default": "true"
+      }
+     ]
+    },
+    {
+     "kind": "function",
+     "name": "getInputImageArray",
+     "line": 349,
+     "signature": "(imgFile, normalize=true)",
+     "defaults": [
+      {
+       "name": "normalize",
+       "default": "true"
+      }
+     ]
+    },
+    {
+     "kind": "function",
+     "name": "loadTrainedModel",
+     "line": 420,
+     "signature": "(modelFile)",
+     "defaults": []
+    },
+    {
+     "kind": "constructor",
+     "name": "constructor",
+     "line": 26,
+     "signature": "(layerName, index, type, bias, output)",
+     "defaults": []
+    },
+    {
+     "kind": "constructor",
+     "name": "constructor",
+     "line": 48,
+     "signature": "(source, dest, weight)",
+     "defaults": []
+    }
+   ],
+   "node_members": [
+    {
+     "name": "layerName",
+     "rhs": "layerName",
+     "line": 22
+    },
+    {
+     "name": "index",
+     "rhs": "index",
+     "line": 23
+    },
+    {
+     "name": "type",
+     "rhs": "type",
+     "line": 24
+    },
+    {
+     "name": "bias",
+     "rhs": "bias",
+     "line": 25
+    },
+    {
+     "name": "output",
+     "rhs": "output",
+     "line": 26
+    },
+    {
+     "name": "inputLinks",
+     "rhs": "[]",
+     "line": 29
+    },
+    {
+     "name": "outputLinks",
+     "rhs": "[]",
+     "line": 30
+    }
+   ],
+   "link_members": [
+    {
+     "name": "source",
+     "rhs": "source",
+     "line": 36
+    },
+    {
+     "name": "dest",
+     "rhs": "dest",
+     "line": 37
+    },
+    {
+     "name": "weight",
+     "rhs": "weight",
+     "line": 38
+    }
+   ],
+   "vgg_globals": [
+    {
+     "name": "WIDTH",
+     "default_expr": "64",
+     "line": 252,
+     "comment": ""
+    },
+    {
+     "name": "HEIGHT",
+     "default_expr": "64",
+     "line": 253,
+     "comment": ""
+    },
+    {
+     "name": "EPOCHS",
+     "default_expr": "1000",
+     "line": 254,
+     "comment": ""
+    },
+    {
+     "name": "PATIENCE",
+     "default_expr": "50",
+     "line": 255,
+     "comment": ""
+    },
+    {
+     "name": "LR",
+     "default_expr": "0.001",
+     "line": 256,
+     "comment": ""
+    },
+    {
+     "name": "NUM_CLASS",
+     "default_expr": "10",
+     "line": 257,
+     "comment": ""
+    },
+    {
+     "name": "BATCH_SIZE",
+     "default_expr": "32",
+     "line": 258,
+     "comment": ""
+    },
+    {
+     "name": "tiny_class_dict",
+     "default_expr": "load(open('./data/class_dict_10.json', 'r'))",
+     "line": 261,
+     "comment": ""
+    },
+    {
+     "name": "tiny_val_class_dict",
+     "default_expr": "load(open('./data/val_class_dict_10.json', 'r'))",
+     "line": 262,
+     "comment": ""
+    },
+    {
+     "name": "training_images",
+     "default_expr": "'./data/class_10_train/*/images/*.JPEG'",
+     "line": 264,
+     "comment": ""
+    },
+    {
+     "name": "vali_images",
+     "default_expr": "'./data/class_10_val/val_images/*.JPEG'",
+     "line": 265,
+     "comment": ""
+    },
+    {
+     "name": "test_images",
+     "default_expr": "'./data/class_10_val/test_images/*.JPEG'",
+     "line": 266,
+     "comment": ""
+    },
+    {
+     "name": "train_path_dataset",
+     "default_expr": "tf.data.Dataset.list_files(training_images)",
+     "line": 269,
+     "comment": ""
+    },
+    {
+     "name": "train_labeld_dataset",
+     "default_expr": "train_path_dataset.map(lambda path: tf.py_function(process_path_train, [path], [tf.float32, tf.float32]))",
+     "line": 271,
+     "comment": ""
+    },
+    {
+     "name": "vali_path_dataset",
+     "default_expr": "tf.data.Dataset.list_files(vali_images)",
+     "line": 280,
+     "comment": ""
+    },
+    {
+     "name": "vali_labeld_dataset",
+     "default_expr": "vali_path_dataset.map(lambda path: tf.py_function(process_path_test, [path], [tf.float32, tf.float32]))",
+     "line": 282,
+     "comment": ""
+    },
+    {
+     "name": "test_path_dataset",
+     "default_expr": "tf.data.Dataset.list_files(test_images)",
+     "line": 291,
+     "comment": ""
+    },
+    {
+     "name": "test_labeld_dataset",
+     "default_expr": "test_path_dataset.map(lambda path: tf.py_function(process_path_test, [path], [tf.float32, tf.float32]))",
+     "line": 293,
+     "comment": ""
+    },
+    {
+     "name": "train_dataset",
+     "default_expr": "prepare_for_training(train_labeld_dataset, batch_size=BATCH_SIZE)",
+     "line": 301,
+     "comment": ""
+    },
+    {
+     "name": "vali_dataset",
+     "default_expr": "prepare_for_training(vali_labeld_dataset, batch_size=BATCH_SIZE)",
+     "line": 303,
+     "comment": ""
+    },
+    {
+     "name": "test_dataset",
+     "default_expr": "prepare_for_training(test_labeld_dataset, batch_size=BATCH_SIZE)",
+     "line": 305,
+     "comment": ""
+    },
+    {
+     "name": "filters",
+     "default_expr": "10",
+     "line": 312,
+     "comment": ""
+    },
+    {
+     "name": "tiny_vgg",
+     "default_expr": "Sequential([Conv2D(filters, (3, 3), input_shape=(64, 64, 3), name='conv_1_1'), Activation('relu', name='relu_1_1'), Conv2D(filters, (3, 3), name='conv_1_2'), Activation('relu', name='relu_1_2'), MaxPool2D((2, 2), name='max_pool_1'), Conv2D(filters, (3, 3), name='conv_2_1'), Activation('relu', name='relu_2_1'), Conv2D(filters, (3, 3), name='conv_2_2'), Activation('relu', name='relu_2_2'), MaxPool2D((2, 2), name='max_pool_2'), Flatten(name='flatten'), Dense(NUM_CLASS, activation='softmax', name='output')])",
+     "line": 313,
+     "comment": ""
+    },
+    {
+     "name": "loss_object",
+     "default_expr": "tf.keras.losses.CategoricalCrossentropy()",
+     "line": 331,
+     "comment": ""
+    },
+    {
+     "name": "optimizer",
+     "default_expr": "tf.keras.optimizers.SGD(learning_rate=LR)",
+     "line": 333,
+     "comment": ""
+    },
+    {
+     "name": "train_mean_loss",
+     "default_expr": "tf.keras.metrics.Mean(name='train_mean_loss')",
+     "line": 335,
+     "comment": ""
+    },
+    {
+     "name": "train_accuracy",
+     "default_expr": "tf.keras.metrics.CategoricalAccuracy(name='train_accuracy')",
+     "line": 336,
+     "comment": ""
+    },
+    {
+     "name": "vali_mean_loss",
+     "default_expr": "tf.keras.metrics.Mean(name='vali_mean_loss')",
+     "line": 338,
+     "comment": ""
+    },
+    {
+     "name": "vali_accuracy",
+     "default_expr": "tf.keras.metrics.CategoricalAccuracy(name='vali_accuracy')",
+     "line": 339,
+     "comment": ""
+    },
+    {
+     "name": "no_improvement_epochs",
+     "default_expr": "0",
+     "line": 342,
+     "comment": ""
+    },
+    {
+     "name": "best_vali_loss",
+     "default_expr": "np.inf",
+     "line": 343,
+     "comment": ""
+    },
+    {
+     "name": "start_time",
+     "default_expr": "time()",
+     "line": 344,
+     "comment": ""
+    },
+    {
+     "name": "tiny_vgg",
+     "default_expr": "tf.keras.models.load_model('trained_vgg_best.h5')",
+     "line": 387,
+     "comment": ""
+    },
+    {
+     "name": "test_mean_loss",
+     "default_expr": "tf.keras.metrics.Mean(name='test_mean_loss')",
+     "line": 390,
+     "comment": ""
+    },
+    {
+     "name": "test_accuracy",
+     "default_expr": "tf.keras.metrics.CategoricalAccuracy(name='test_accuracy')",
+     "line": 391,
+     "comment": ""
+    },
+    {
+     "name": "template",
+     "default_expr": "'\\ntest loss: {:.4f}, test accuracy: {:.4f}'",
+     "line": 396,
+     "comment": ""
+    }
+   ],
+   "layers": [
+    {
+     "index": 0,
+     "name": "conv_1_1",
+     "input_shape": [
+      64,
+      64,
+      3
+     ],
+     "output_shape": [
+      62,
+      62,
+      10
+     ],
+     "num_neurons": 10,
+     "kernel_shape": [
+      3,
+      3,
+      3
+     ],
+     "bias_example": 0.05529399216175079,
+     "num_kernels": 10
+    },
+    {
+     "index": 1,
+     "name": "relu_1_1",
+     "input_shape": [
+      62,
+      62,
+      10
+     ],
+     "output_shape": [
+      62,
+      62,
+      10
+     ],
+     "num_neurons": 10
+    },
+    {
+     "index": 2,
+     "name": "conv_1_2",
+     "input_shape": [
+      62,
+      62,
+      10
+     ],
+     "output_shape": [
+      60,
+      60,
+      10
+     ],
+     "num_neurons": 10,
+     "kernel_shape": [
+      10,
+      3,
+      3
+     ],
+     "bias_example": -0.015000003390014172,
+     "num_kernels": 10
+    },
+    {
+     "index": 3,
+     "name": "relu_1_2",
+     "input_shape": [
+      60,
+      60,
+      10
+     ],
+     "output_shape": [
+      60,
+      60,
+      10
+     ],
+     "num_neurons": 10
+    },
+    {
+     "index": 4,
+     "name": "max_pool_1",
+     "input_shape": [
+      60,
+      60,
+      10
+     ],
+     "output_shape": [
+      30,
+      30,
+      10
+     ],
+     "num_neurons": 10
+    },
+    {
+     "index": 5,
+     "name": "conv_2_1",
+     "input_shape": [
+      30,
+      30,
+      10
+     ],
+     "output_shape": [
+      28,
+      28,
+      10
+     ],
+     "num_neurons": 10,
+     "kernel_shape": [
+      10,
+      3,
+      3
+     ],
+     "bias_example": 0.23078683018684387,
+     "num_kernels": 10
+    },
+    {
+     "index": 6,
+     "name": "relu_2_1",
+     "input_shape": [
+      28,
+      28,
+      10
+     ],
+     "output_shape": [
+      28,
+      28,
+      10
+     ],
+     "num_neurons": 10
+    },
+    {
+     "index": 7,
+     "name": "conv_2_2",
+     "input_shape": [
+      28,
+      28,
+      10
+     ],
+     "output_shape": [
+      26,
+      26,
+      10
+     ],
+     "num_neurons": 10,
+     "kernel_shape": [
+      10,
+      3,
+      3
+     ],
+     "bias_example": -0.06928090751171112,
+     "num_kernels": 10
+    },
+    {
+     "index": 8,
+     "name": "relu_2_2",
+     "input_shape": [
+      26,
+      26,
+      10
+     ],
+     "output_shape": [
+      26,
+      26,
+      10
+     ],
+     "num_neurons": 10
+    },
+    {
+     "index": 9,
+     "name": "max_pool_2",
+     "input_shape": [
+      26,
+      26,
+      10
+     ],
+     "output_shape": [
+      13,
+      13,
+      10
+     ],
+     "num_neurons": 10
+    },
+    {
+     "index": 10,
+     "name": "conv_3_1",
+     "input_shape": [
+      13,
+      13,
+      10
+     ],
+     "output_shape": [
+      11,
+      11,
+      10
+     ],
+     "num_neurons": 10,
+     "kernel_shape": [
+      10,
+      3,
+      3
+     ],
+     "bias_example": 0.0007923436933197081,
+     "num_kernels": 10
+    },
+    {
+     "index": 11,
+     "name": "relu_3_1",
+     "input_shape": [
+      11,
+      11,
+      10
+     ],
+     "output_shape": [
+      11,
+      11,
+      10
+     ],
+     "num_neurons": 10
+    },
+    {
+     "index": 12,
+     "name": "conv_3_2",
+     "input_shape": [
+      11,
+      11,
+      10
+     ],
+     "output_shape": [
+      9,
+      9,
+      10
+     ],
+     "num_neurons": 10,
+     "kernel_shape": [
+      10,
+      3,
+      3
+     ],
+     "bias_example": -0.10277897119522095,
+     "num_kernels": 10
+    },
+    {
+     "index": 13,
+     "name": "relu_3_2",
+     "input_shape": [
+      9,
+      9,
+      10
+     ],
+     "output_shape": [
+      9,
+      9,
+      10
+     ],
+     "num_neurons": 10
+    },
+    {
+     "index": 14,
+     "name": "max_pool_3",
+     "input_shape": [
+      9,
+      9,
+      10
+     ],
+     "output_shape": [
+      4,
+      4,
+      10
+     ],
+     "num_neurons": 10
+    },
+    {
+     "index": 15,
+     "name": "flatten",
+     "input_shape": [
+      4,
+      4,
+      10
+     ],
+     "output_shape": [
+      160
+     ],
+     "num_neurons": 160
+    },
+    {
+     "index": 16,
+     "name": "output",
+     "input_shape": [
+      160
+     ],
+     "output_shape": [
+      10
+     ],
+     "num_neurons": 10,
+     "kernel_shape": [
+      160
+     ],
+     "bias_example": -0.2513352632522583,
+     "num_kernels": 10
+    }
+   ],
+   "total_params_nn10": 6440,
+   "anchors": {
+    "src/utils/cnn.js": {
+     "node_class": {
+      "line": 11,
+      "text": "class Node {"
+     },
+     "link_class": {
+      "line": 34,
+      "text": "class Link {"
+     },
+     "construct_json": {
+      "line": 42,
+      "text": "const constructNNFromJSON = (nnJSON, inputImageArray) => {"
+     },
+     "single_conv": {
+      "line": 306,
+      "text": "export const singleConv = (input, kernel, stride=1, padding=0) => {"
+     },
+     "conv_todo_padding": {
+      "line": 307,
+      "text": "// TODO: implement padding"
+     },
+     "conv_step": {
+      "line": 315,
+      "text": "let stepSize = (input.length - kernel.length) / stride + 1;"
+     },
+     "conv_window": {
+      "line": 322,
+      "text": "let curWindow = matrixSlice(input, r * stride, r * stride + kernel.length,"
+     },
+     "conv_dot": {
+      "line": 324,
+      "text": "let dot = matrixDot(curWindow, kernel);"
+     },
+     "convolute": {
+      "line": 337,
+      "text": "const convolute = (curLayer) => {"
+     },
+     "conv_accum": {
+      "line": 351,
+      "text": "newOutput = matrixAdd(newOutput, curConvResult);"
+     },
+     "conv_bias": {
+      "line": 355,
+      "text": "let biasMatrix = init2DArray(newOutput.length, newOutput.length, node.bias);"
+     },
+     "single_relu": {
+      "line": 366,
+      "text": "const singleRelu = (mat) => {"
+     },
+     "relu_max": {
+      "line": 375,
+      "text": "result[i][j] = Math.max(0, mat[i][j]);"
+     },
+     "single_pool": {
+      "line": 405,
+      "text": "export const singleMaxPooling = (mat, kernelWidth=2, stride=2, padding='VALID') => {"
+     },
+     "pool_assert_k2": {
+      "line": 406,
+      "text": "console.assert(kernelWidth === 2, 'Only supports kernen = [2,2]');"
+     },
+     "pool_valid": {
+      "line": 413,
+      "text": "if (mat.length % 2 === 1 && padding === 'VALID') {"
+     },
+     "pool_max": {
+      "line": 424,
+      "text": "result[r][c] = matrixMax(curWindow);"
+     },
+     "flatten": {
+      "line": 450,
+      "text": "const flatten = (curLayer) => {"
+     },
+     "flatten_order": {
+      "line": 113,
+      "text": "// The flatten() in tf2.keras has order: channel -> row -> column"
+     },
+     "fc_todo": {
+      "line": 463,
+      "text": "const fullyConnect = (curLayer) => {"
+     },
+     "matrix_add_bug": {
+      "line": 202,
+      "text": "let result = init2DArray(mat1.length, mat1.length, 0);"
+     },
+     "temp_main": {
+      "line": 468,
+      "text": "export const tempMain = async () => {"
+     }
+    },
+    "src/utils/cnn-tf.js": {
+     "input_size": {
+      "line": 4,
+      "text": "const networkInputSize = 64;"
+     },
+     "construct_outputs": {
+      "line": 63,
+      "text": "const constructCNNFromOutputs = (allOutputs, model, inputImageTensor) => {"
+     },
+     "construct_cnn": {
+      "line": 239,
+      "text": "export const constructCNN = async (inputImageFile, model) => {"
+     },
+     "layer_apply": {
+      "line": 253,
+      "text": "let curTensor = model.layers[l].apply(preTensor);"
+     },
+     "transpose_chw": {
+      "line": 260,
+      "text": "output = output.transpose([2, 0, 1]);"
+     },
+     "normalize": {
+      "line": 328,
+      "text": "curEntry /= 255;"
+     },
+     "load_model": {
+      "line": 420,
+      "text": "export const loadTrainedModel = (modelFile) => {"
+     },
+     "crop": {
+      "line": 281,
+      "text": "const cropCentralSquare = (arr) => {"
+     }
+    },
+    "tiny-vgg/tiny-vgg.py": {
+     "tinyvgg_class": {
+      "line": 171,
+      "text": "class TinyVGG(Model):"
+     },
+     "docstring_17": {
+      "line": 176,
+      "text": "> [conv-relu-conv-relu-pool]x3-fc-softmax, for a total of 17 layers and"
+     },
+     "call_missing": {
+      "line": 209,
+      "text": "x = self.conv_3_1(x)"
+     },
+     "sequential": {
+      "line": 313,
+      "text": "tiny_vgg = Sequential(["
+     },
+     "conv1": {
+      "line": 314,
+      "text": "Conv2D(filters, (3, 3), input_shape=(64, 64, 3), name='conv_1_1'),"
+     },
+     "dense_out": {
+      "line": 327,
+      "text": "Dense(NUM_CLASS, activation='softmax', name='output')"
+     },
+     "loss": {
+      "line": 331,
+      "text": "loss_object = tf.keras.losses.CategoricalCrossentropy()"
+     },
+     "sgd": {
+      "line": 333,
+      "text": "optimizer = tf.keras.optimizers.SGD(learning_rate=LR)"
+     },
+     "adam_commented": {
+      "line": 332,
+      "text": "# optimizer = tf.keras.optimizers.Adam(learning_rate=LR)"
+     },
+     "gradient_tape": {
+      "line": 221,
+      "text": "with tf.GradientTape() as tape:"
+     },
+     "apply_grads": {
+      "line": 228,
+      "text": "optimizer.apply_gradients(zip(gradients, tiny_vgg.trainable_variables))"
+     },
+     "early_stop": {
+      "line": 373,
+      "text": "if no_improvement_epochs >= PATIENCE:"
+     },
+     "save_best": {
+      "line": 369,
+      "text": "tiny_vgg.save('trained_vgg_best.h5')"
+     },
+     "shuffle": {
+      "line": 148,
+      "text": "dataset = dataset.shuffle(buffer_size=shuffle_buffer_size)"
+     },
+     "prefetch": {
+      "line": 152,
+      "text": "dataset = dataset.prefetch(buffer_size=tf.data.experimental.AUTOTUNE)"
+     }
+    },
+    "src/config.js": {
+     "class_lists": {
+      "line": 30,
+      "text": "classLists: ['lifeboat', 'ladybug', 'pizza', 'bell pepper', 'school bus',"
+     },
+     "num_layers": {
+      "line": 18,
+      "text": "numLayers : 12,"
+     }
+    }
+   }
+  },
+  "nanoGPT": {
+   "meta": {
+    "commit": "3adf61e",
+    "date": "2025-11-12"
+   },
+   "gptconfig_fields": [
+    {
+     "name": "block_size",
+     "type": "int",
+     "default_expr": "1024",
+     "line": 110,
+     "comment": ""
+    },
+    {
+     "name": "vocab_size",
+     "type": "int",
+     "default_expr": "50304",
+     "line": 111,
+     "comment": "GPT-2 vocab_size of 50257, padded up to nearest multiple of 64 for efficiency"
+    },
+    {
+     "name": "n_layer",
+     "type": "int",
+     "default_expr": "12",
+     "line": 112,
+     "comment": ""
+    },
+    {
+     "name": "n_head",
+     "type": "int",
+     "default_expr": "12",
+     "line": 113,
+     "comment": ""
+    },
+    {
+     "name": "n_embd",
+     "type": "int",
+     "default_expr": "768",
+     "line": 114,
+     "comment": ""
+    },
+    {
+     "name": "dropout",
+     "type": "float",
+     "default_expr": "0.0",
+     "line": 115,
+     "comment": ""
+    },
+    {
+     "name": "bias",
+     "type": "bool",
+     "default_expr": "True",
+     "line": 116,
+     "comment": "True: bias in Linears and LayerNorms, like GPT-2. False: a bit better and faster"
+    }
+   ],
+   "anchors": {
+    "model.py": {
+     "csa_class": {
+      "line": 29,
+      "text": "class CausalSelfAttention(nn.Module):"
+     },
+     "c_attn": {
+      "line": 35,
+      "text": "self.c_attn = nn.Linear(config.n_embd, 3 * config.n_embd, bias=config.bias)"
+     },
+     "flash_check": {
+      "line": 45,
+      "text": "self.flash = hasattr(torch.nn.functional, 'scaled_dot_product_attention')"
+     },
+     "tril": {
+      "line": 49,
+      "text": "self.register_buffer(\"bias\", torch.tril(torch.ones(config.block_size, config.block_size))"
+     },
+     "qkv_split": {
+      "line": 56,
+      "text": "q, k, v  = self.c_attn(x).split(self.n_embd, dim=2)"
+     },
+     "view_heads": {
+      "line": 57,
+      "text": "k = k.view(B, T, self.n_head, C // self.n_head).transpose(1, 2) # (B, nh, T, hs)"
+     },
+     "sdpa": {
+      "line": 64,
+      "text": "y = torch.nn.functional.scaled_dot_product_attention(q, k, v, attn_mask=None, dropout_p=self.dropout if self.training else 0, is_causal=True)"
+     },
+     "manual_att": {
+      "line": 67,
+      "text": "att = (q @ k.transpose(-2, -1)) * (1.0 / math.sqrt(k.size(-1)))"
+     },
+     "mask_fill": {
+      "line": 68,
+      "text": "att = att.masked_fill(self.bias[:,:,:T,:T] == 0, float('-inf'))"
+     },
+     "softmax": {
+      "line": 69,
+      "text": "att = F.softmax(att, dim=-1)"
+     },
+     "agg": {
+      "line": 71,
+      "text": "y = att @ v # (B, nh, T, T) x (B, nh, T, hs) -> (B, nh, T, hs)"
+     },
+     "mlp_class": {
+      "line": 78,
+      "text": "class MLP(nn.Module):"
+     },
+     "gelu": {
+      "line": 89,
+      "text": "x = self.gelu(x)"
+     },
+     "block_class": {
+      "line": 94,
+      "text": "class Block(nn.Module):"
+     },
+     "resid_attn": {
+      "line": 104,
+      "text": "x = x + self.attn(self.ln_1(x))"
+     },
+     "resid_mlp": {
+      "line": 105,
+      "text": "x = x + self.mlp(self.ln_2(x))"
+     },
+     "gpt_class": {
+      "line": 118,
+      "text": "class GPT(nn.Module):"
+     },
+     "wte": {
+      "line": 127,
+      "text": "wte = nn.Embedding(config.vocab_size, config.n_embd),"
+     },
+     "wpe": {
+      "line": 128,
+      "text": "wpe = nn.Embedding(config.block_size, config.n_embd),"
+     },
+     "tie": {
+      "line": 138,
+      "text": "self.transformer.wte.weight = self.lm_head.weight # https://paperswithcode.com/method/weight-tying"
+     },
+     "config_class": {
+      "line": 109,
+      "text": "class GPTConfig:"
+     }
+    }
+   }
+  }
+ }
+}
