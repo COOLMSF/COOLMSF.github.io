@@ -594,7 +594,7 @@ data = {
     "graphLab": {"nodes": rd["nodes"], "jacobian_rows": rd["jacobian_rows"]},
     "meta": {"title": "雅可比与反向传播", "slug": "linalg-jacobian", "commit": mg["commit"], "date": mg["date"],
              "stepCount": len(steps), "paramCount": len(params), "glossaryCount": len(glossary),
-             "anchorCount": sum(len(v) for v in FACTS["ggml"]["anchors"].values()) + sum(len(v["anchors"]) for k, v in FACTS["micrograd"].items() if isinstance(v, dict) and "anchors" in v)},
+             "anchorCount": sum(len(v) for v in FACTS["ggml"]["anchors"].values()) + sum(len(v["anchors"]) for k, v in FACTS["micrograd"].items() if k.endswith(".py")) + sum(len(v) for k, v in FACTS["micrograd"].items() if k.endswith(".ipynb"))},
     "sections": SECTIONS, "homeHTML": homeHTML, "arch": arch,
     "modules": modules, "steps": steps,
     "pathLabels": ["完整路径", "关键路径"],
