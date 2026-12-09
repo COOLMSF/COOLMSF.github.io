@@ -1,0 +1,1506 @@
+{
+ "skeleton": {
+  "repo": "mit 6.5840-golabs-2026 (git://g.csail.mit.edu)",
+  "root": "/Users/cooldercoolder/git/mapreduce-6824",
+  "files": [
+   {
+    "file": "src/mr/coordinator.go",
+    "funcs": [
+     {
+      "name": "Example",
+      "recv_type": "Coordinator",
+      "line": 20
+     },
+     {
+      "name": "server",
+      "recv_type": "Coordinator",
+      "line": 27
+     },
+     {
+      "name": "Done",
+      "recv_type": "Coordinator",
+      "line": 40
+     },
+     {
+      "name": "MakeCoordinator",
+      "recv_type": null,
+      "line": 52
+     }
+    ],
+    "types": [
+     {
+      "name": "Coordinator",
+      "kind": "struct",
+      "line": 10
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "src/mr/worker.go",
+    "funcs": [
+     {
+      "name": "ihash",
+      "recv_type": null,
+      "line": 18
+     },
+     {
+      "name": "Worker",
+      "recv_type": null,
+      "line": 28
+     },
+     {
+      "name": "CallExample",
+      "recv_type": null,
+      "line": 43
+     },
+     {
+      "name": "call",
+      "recv_type": null,
+      "line": 70
+     }
+    ],
+    "types": [
+     {
+      "name": "KeyValue",
+      "kind": "struct",
+      "line": 11
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "src/mr/rpc.go",
+    "funcs": [],
+    "types": [
+     {
+      "name": "ExampleArgs",
+      "kind": "struct",
+      "line": 14
+     },
+     {
+      "name": "ExampleReply",
+      "kind": "struct",
+      "line": 18
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "src/mr/util.go",
+    "funcs": [
+     {
+      "name": "startWorker",
+      "recv_type": null,
+      "line": 18
+     },
+     {
+      "name": "runMRchan",
+      "recv_type": null,
+      "line": 36
+     },
+     {
+      "name": "runMR",
+      "recv_type": null,
+      "line": 59
+     },
+     {
+      "name": "RandString",
+      "recv_type": null,
+      "line": 64
+     },
+     {
+      "name": "coordinatorSock",
+      "recv_type": null,
+      "line": 73
+     },
+     {
+      "name": "mkCorrectOutput",
+      "recv_type": null,
+      "line": 81
+     },
+     {
+      "name": "mergeOutput",
+      "recv_type": null,
+      "line": 104
+     },
+     {
+      "name": "findFiles",
+      "recv_type": null,
+      "line": 122
+     },
+     {
+      "name": "findFilesPre",
+      "recv_type": null,
+      "line": 137
+     },
+     {
+      "name": "mkOut",
+      "recv_type": null,
+      "line": 145
+     },
+     {
+      "name": "cleanup",
+      "recv_type": null,
+      "line": 150
+     },
+     {
+      "name": "runCmp",
+      "recv_type": null,
+      "line": 158
+     },
+     {
+      "name": "countPatternFile",
+      "recv_type": null,
+      "line": 167
+     },
+     {
+      "name": "countPattern",
+      "recv_type": null,
+      "line": 180
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": [
+     {
+      "value": "1 * time.Second",
+      "line": 45
+     }
+    ]
+   },
+   {
+    "file": "src/mr/mr_test.go",
+    "funcs": [
+     {
+      "name": "TestWc",
+      "recv_type": null,
+      "line": 9
+     },
+     {
+      "name": "TestIndexer",
+      "recv_type": null,
+      "line": 25
+     },
+     {
+      "name": "TestMapParallel",
+      "recv_type": null,
+      "line": 42
+     },
+     {
+      "name": "TestReduceParallel",
+      "recv_type": null,
+      "line": 62
+     },
+     {
+      "name": "TestJobCount",
+      "recv_type": null,
+      "line": 79
+     },
+     {
+      "name": "TestEarlyExit",
+      "recv_type": null,
+      "line": 97
+     },
+     {
+      "name": "TestCrashWorker",
+      "recv_type": null,
+      "line": 130
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [
+     {
+      "elem": "int",
+      "buffer": "0(无缓冲)",
+      "line": 107
+     },
+     {
+      "elem": "bool",
+      "buffer": "0(无缓冲)",
+      "line": 108
+     },
+     {
+      "elem": "int",
+      "buffer": "0(无缓冲)",
+      "line": 141
+     }
+    ],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "src/main/mrsequential.go",
+    "funcs": [
+     {
+      "name": "Len",
+      "recv_type": "ByKey",
+      "line": 21
+     },
+     {
+      "name": "Swap",
+      "recv_type": "ByKey",
+      "line": 22
+     },
+     {
+      "name": "Less",
+      "recv_type": "ByKey",
+      "line": 23
+     },
+     {
+      "name": "main",
+      "recv_type": null,
+      "line": 25
+     },
+     {
+      "name": "loadPlugin",
+      "recv_type": null,
+      "line": 91
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "src/main/mrcoordinator.go",
+    "funcs": [
+     {
+      "name": "main",
+      "recv_type": null,
+      "line": 17
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": [
+     {
+      "value": "time.Second",
+      "line": 25
+     },
+     {
+      "value": "time.Second",
+      "line": 28
+     }
+    ]
+   },
+   {
+    "file": "src/main/mrworker.go",
+    "funcs": [
+     {
+      "name": "main",
+      "recv_type": null,
+      "line": 19
+     },
+     {
+      "name": "loadPlugin",
+      "recv_type": null,
+      "line": 32
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "src/mrapps/wc.go",
+    "funcs": [
+     {
+      "name": "Map",
+      "recv_type": null,
+      "line": 19
+     },
+     {
+      "name": "Reduce",
+      "recv_type": null,
+      "line": 37
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "src/mrapps/crash.go",
+    "funcs": [
+     {
+      "name": "maybeCrash",
+      "recv_type": null,
+      "line": 20
+     },
+     {
+      "name": "Map",
+      "recv_type": null,
+      "line": 34
+     },
+     {
+      "name": "Reduce",
+      "recv_type": null,
+      "line": 45
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": [
+     {
+      "value": "time.Duration(ms.Int64(",
+      "line": 30
+     }
+    ]
+   },
+   {
+    "file": "src/mrapps/indexer.go",
+    "funcs": [
+     {
+      "name": "Map",
+      "recv_type": null,
+      "line": 20
+     },
+     {
+      "name": "Reduce",
+      "recv_type": null,
+      "line": 36
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "src/mrapps/mtiming.go",
+    "funcs": [
+     {
+      "name": "nparallel",
+      "recv_type": null,
+      "line": 19
+     },
+     {
+      "name": "Map",
+      "recv_type": null,
+      "line": 64
+     },
+     {
+      "name": "Reduce",
+      "recv_type": null,
+      "line": 81
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": [
+     {
+      "value": "1 * time.Second",
+      "line": 54
+     }
+    ]
+   },
+   {
+    "file": "src/mrapps/rtiming.go",
+    "funcs": [
+     {
+      "name": "nparallel",
+      "recv_type": null,
+      "line": 17
+     },
+     {
+      "name": "Map",
+      "recv_type": null,
+      "line": 62
+     },
+     {
+      "name": "Reduce",
+      "recv_type": null,
+      "line": 78
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": [
+     {
+      "value": "1 * time.Second",
+      "line": 52
+     }
+    ]
+   },
+   {
+    "file": "src/mrapps/jobcount.go",
+    "funcs": [
+     {
+      "name": "Map",
+      "recv_type": null,
+      "line": 22
+     },
+     {
+      "name": "Reduce",
+      "recv_type": null,
+      "line": 34
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": [
+     {
+      "value": "time.Duration(2000+rand.Intn(3000",
+      "line": 30
+     }
+    ]
+   },
+   {
+    "file": "src/mrapps/early_exit.go",
+    "funcs": [
+     {
+      "name": "Map",
+      "recv_type": null,
+      "line": 19
+     },
+     {
+      "name": "Reduce",
+      "recv_type": null,
+      "line": 28
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": [
+     {
+      "value": "time.Duration(3 * time.Second",
+      "line": 32
+     }
+    ]
+   },
+   {
+    "file": "src/mrapps/nocrash.go",
+    "funcs": [
+     {
+      "name": "maybeCrash",
+      "recv_type": null,
+      "line": 17
+     },
+     {
+      "name": "Map",
+      "recv_type": null,
+      "line": 26
+     },
+     {
+      "name": "Reduce",
+      "recv_type": null,
+      "line": 37
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   }
+  ],
+  "line_counts": {
+   "src/mr/coordinator.go": 60,
+   "src/mr/worker.go": 83,
+   "src/mr/rpc.go": 23,
+   "src/mr/util.go": 186,
+   "src/mr/mr_test.go": 157,
+   "src/main/mrsequential.go": 108,
+   "src/main/mrcoordinator.go": 29,
+   "src/main/mrworker.go": 49,
+   "src/mrapps/wc.go": 40,
+   "src/mrapps/crash.go": 55,
+   "src/mrapps/indexer.go": 39,
+   "src/mrapps/mtiming.go": 91,
+   "src/mrapps/rtiming.go": 84,
+   "src/mrapps/jobcount.go": 46,
+   "src/mrapps/early_exit.go": 36,
+   "src/mrapps/nocrash.go": 47
+  },
+  "baseline": "513cac0 2026-02-13 update"
+ },
+ "full": {
+  "repo": "BWbwchen/MapReduce",
+  "root": "/Users/cooldercoolder/git/mapreduce-bw",
+  "files": [
+   {
+    "file": "master/master.go",
+    "funcs": [
+     {
+      "name": "NewMaster",
+      "recv_type": null,
+      "line": 28
+     },
+     {
+      "name": "WorkerRegister",
+      "recv_type": "Master",
+      "line": 43
+     },
+     {
+      "name": "UpdateIMDInfo",
+      "recv_type": "Master",
+      "line": 55
+     },
+     {
+      "name": "serviceDiscovey",
+      "recv_type": "Master",
+      "line": 69
+     },
+     {
+      "name": "waitForEnoughWorker",
+      "recv_type": "Master",
+      "line": 83
+     },
+     {
+      "name": "getWorkerNum",
+      "recv_type": "Master",
+      "line": 92
+     },
+     {
+      "name": "distributeWork",
+      "recv_type": "Master",
+      "line": 100
+     },
+     {
+      "name": "availableWorkers",
+      "recv_type": "Master",
+      "line": 126
+     },
+     {
+      "name": "lineNums",
+      "recv_type": null,
+      "line": 158
+     },
+     {
+      "name": "orDone",
+      "recv_type": null,
+      "line": 175
+     },
+     {
+      "name": "distributeMapTask",
+      "recv_type": "Master",
+      "line": 203
+     },
+     {
+      "name": "distributeReduceTask",
+      "recv_type": "Master",
+      "line": 261
+     },
+     {
+      "name": "endWorkers",
+      "recv_type": "Master",
+      "line": 313
+     }
+    ],
+    "types": [
+     {
+      "name": "Master",
+      "kind": "struct",
+      "line": 14
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [
+     {
+      "elem": "bool",
+      "buffer": "1",
+      "line": 36
+     },
+     {
+      "elem": "string",
+      "buffer": "100",
+      "line": 37
+     },
+     {
+      "elem": "string",
+      "buffer": "0(无缓冲)",
+      "line": 177
+     },
+     {
+      "elem": "string",
+      "buffer": "100",
+      "line": 208
+     },
+     {
+      "elem": "MapTaskInfo",
+      "buffer": "100",
+      "line": 210
+     },
+     {
+      "elem": "string",
+      "buffer": "100",
+      "line": 266
+     }
+    ],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "master/mainInterface.go",
+    "funcs": [
+     {
+      "name": "init",
+      "recv_type": null,
+      "line": 23
+     },
+     {
+      "name": "StartMaster",
+      "recv_type": null,
+      "line": 27
+     }
+    ],
+    "types": [],
+    "consts": [
+     {
+      "name": "TASK_IDLE",
+      "value": "iota",
+      "line": 12
+     },
+     {
+      "name": "WORKER_IDLE",
+      "value": "iota",
+      "line": 18
+     }
+    ],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "master/mapTaskInfo.go",
+    "funcs": [
+     {
+      "name": "addFile",
+      "recv_type": "MapTaskInfo",
+      "line": 21
+     },
+     {
+      "name": "newMapTask",
+      "recv_type": null,
+      "line": 30
+     },
+     {
+      "name": "newMapTasks",
+      "recv_type": null,
+      "line": 37
+     },
+     {
+      "name": "toRPC",
+      "recv_type": "MapTaskInfo",
+      "line": 45
+     },
+     {
+      "name": "setState",
+      "recv_type": "MapTaskInfo",
+      "line": 59
+     }
+    ],
+    "types": [
+     {
+      "name": "MapTaskInfo",
+      "kind": "struct",
+      "line": 9
+     },
+     {
+      "name": "FileInfo",
+      "kind": "struct",
+      "line": 15
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "master/reduceTaskInfo.go",
+    "funcs": [
+     {
+      "name": "newReduceTask",
+      "recv_type": null,
+      "line": 19
+     },
+     {
+      "name": "newReduceTasks",
+      "recv_type": null,
+      "line": 26
+     },
+     {
+      "name": "toRPC",
+      "recv_type": "ReduceTaskInfo",
+      "line": 34
+     },
+     {
+      "name": "SetState",
+      "recv_type": "ReduceTaskInfo",
+      "line": 47
+     }
+    ],
+    "types": [
+     {
+      "name": "ReduceTaskInfo",
+      "kind": "struct",
+      "line": 8
+     },
+     {
+      "name": "IMDInfo",
+      "kind": "struct",
+      "line": 14
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "master/workerInfo.go",
+    "funcs": [
+     {
+      "name": "newWorker",
+      "recv_type": null,
+      "line": 12
+     },
+     {
+      "name": "getIP",
+      "recv_type": "WorkerInfo",
+      "line": 20
+     },
+     {
+      "name": "Health",
+      "recv_type": "WorkerInfo",
+      "line": 27
+     },
+     {
+      "name": "SetState",
+      "recv_type": "WorkerInfo",
+      "line": 34
+     },
+     {
+      "name": "Broken",
+      "recv_type": "WorkerInfo",
+      "line": 40
+     }
+    ],
+    "types": [
+     {
+      "name": "WorkerInfo",
+      "kind": "struct",
+      "line": 5
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "master/workerhealth.go",
+    "funcs": [
+     {
+      "name": "PeriodicHealthCheck",
+      "recv_type": "Master",
+      "line": 12
+     },
+     {
+      "name": "checkWorkersHealth",
+      "recv_type": "Master",
+      "line": 22
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [
+     {
+      "interval": "1 * time.Second",
+      "line": 13
+     }
+    ],
+    "sleeps": []
+   },
+   {
+    "file": "master/rpcClient.go",
+    "funcs": [
+     {
+      "name": "Connect",
+      "recv_type": "workerClient",
+      "line": 23
+     },
+     {
+      "name": "Map",
+      "recv_type": "workerClient",
+      "line": 33
+     },
+     {
+      "name": "Reduce",
+      "recv_type": "workerClient",
+      "line": 58
+     },
+     {
+      "name": "End",
+      "recv_type": "workerClient",
+      "line": 83
+     },
+     {
+      "name": "Health",
+      "recv_type": "workerClient",
+      "line": 109
+     }
+    ],
+    "types": [
+     {
+      "name": "RpcClient",
+      "kind": "interface",
+      "line": 13
+     },
+     {
+      "name": "workerClient",
+      "kind": "struct",
+      "line": 21
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [
+     {
+      "value": "20*time.Second",
+      "line": 40
+     },
+     {
+      "value": "20*time.Second",
+      "line": 65
+     },
+     {
+      "value": "time.Second",
+      "line": 90
+     },
+     {
+      "value": "5*time.Millisecond",
+      "line": 116
+     }
+    ],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "worker/worker.go",
+    "funcs": [
+     {
+      "name": "newWorker",
+      "recv_type": null,
+      "line": 35
+     },
+     {
+      "name": "Map",
+      "recv_type": "Worker",
+      "line": 50
+     },
+     {
+      "name": "partialContent",
+      "recv_type": null,
+      "line": 113
+     },
+     {
+      "name": "writeIMDToLocalFile",
+      "recv_type": null,
+      "line": 138
+     },
+     {
+      "name": "writeIMDToLocalFileParallel",
+      "recv_type": null,
+      "line": 169
+     },
+     {
+      "name": "Reduce",
+      "recv_type": "Worker",
+      "line": 190
+     },
+     {
+      "name": "GetIMDData",
+      "recv_type": "Worker",
+      "line": 236
+     },
+     {
+      "name": "generateIMDKV",
+      "recv_type": null,
+      "line": 243
+     },
+     {
+      "name": "End",
+      "recv_type": "Worker",
+      "line": 254
+     },
+     {
+      "name": "setID",
+      "recv_type": "Worker",
+      "line": 260
+     },
+     {
+      "name": "Health",
+      "recv_type": "Worker",
+      "line": 264
+     },
+     {
+      "name": "setWorkerState",
+      "recv_type": "Worker",
+      "line": 274
+     }
+    ],
+    "types": [
+     {
+      "name": "Worker",
+      "kind": "struct",
+      "line": 20
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [
+     {
+      "elem": "bool",
+      "buffer": "0(无缓冲)",
+      "line": 41
+     },
+     {
+      "elem": "int",
+      "buffer": "100",
+      "line": 56
+     },
+     {
+      "elem": "string",
+      "buffer": "20",
+      "line": 141
+     },
+     {
+      "elem": "bool",
+      "buffer": "2",
+      "line": 142
+     }
+    ],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "worker/mainInterface.go",
+    "funcs": [
+     {
+      "name": "Init",
+      "recv_type": null,
+      "line": 16
+     },
+     {
+      "name": "StartWorker",
+      "recv_type": null,
+      "line": 21
+     },
+     {
+      "name": "loadPlugin",
+      "recv_type": null,
+      "line": 53
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": [
+     {
+      "value": "500 * time.Millisecond",
+      "line": 47
+     }
+    ]
+   },
+   {
+    "file": "worker/rpcClient.go",
+    "funcs": [
+     {
+      "name": "Connect",
+      "recv_type": null,
+      "line": 26
+     },
+     {
+      "name": "WorkerRegister",
+      "recv_type": "masterClient",
+      "line": 34
+     },
+     {
+      "name": "UpdateIMDInfo",
+      "recv_type": "masterClient",
+      "line": 60
+     },
+     {
+      "name": "GetIMDData",
+      "recv_type": "masterClient",
+      "line": 84
+     }
+    ],
+    "types": [
+     {
+      "name": "RpcClient",
+      "kind": "interface",
+      "line": 14
+     },
+     {
+      "name": "masterClient",
+      "kind": "struct",
+      "line": 21
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [
+     {
+      "value": "2*time.Second",
+      "line": 35
+     },
+     {
+      "value": "time.Second",
+      "line": 61
+     },
+     {
+      "value": "time.Second",
+      "line": 89
+     }
+    ],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "worker/kv.go",
+    "funcs": [
+     {
+      "name": "newKV",
+      "recv_type": null,
+      "line": 8
+     },
+     {
+      "name": "Len",
+      "recv_type": "byKey",
+      "line": 17
+     },
+     {
+      "name": "Swap",
+      "recv_type": "byKey",
+      "line": 18
+     },
+     {
+      "name": "Less",
+      "recv_type": "byKey",
+      "line": 19
+     }
+    ],
+    "types": [
+     {
+      "name": "KV",
+      "kind": "struct",
+      "line": 3
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "worker/emit.go",
+    "funcs": [
+     {
+      "name": "newMrContext",
+      "recv_type": null,
+      "line": 7
+     },
+     {
+      "name": "EmitIntermediate",
+      "recv_type": "MrContext",
+      "line": 13
+     },
+     {
+      "name": "Emit",
+      "recv_type": "MrContext",
+      "line": 17
+     }
+    ],
+    "types": [
+     {
+      "name": "MrContext",
+      "kind": "struct",
+      "line": 3
+     }
+    ],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [
+     {
+      "elem": "KV",
+      "buffer": "100",
+      "line": 9
+     }
+    ],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "util.go",
+    "funcs": [
+     {
+      "name": "ParseArg",
+      "recv_type": null,
+      "line": 15
+     },
+     {
+      "name": "startSingleMachineWorker",
+      "recv_type": null,
+      "line": 68
+     },
+     {
+      "name": "startMaster",
+      "recv_type": null,
+      "line": 90
+     },
+     {
+      "name": "startWorker",
+      "recv_type": null,
+      "line": 109
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [
+     {
+      "flag": "input",
+      "short": "i",
+      "kind": "StringSlice",
+      "default": "[]string{}",
+      "usage": "Input files",
+      "line": 52
+     },
+     {
+      "flag": "plugin",
+      "short": "p",
+      "kind": "String",
+      "default": "\"\"",
+      "usage": "Plugin .so file",
+      "line": 54
+     },
+     {
+      "flag": "reduce",
+      "short": "r",
+      "kind": "Int64",
+      "default": "1",
+      "usage": "Number of Reducers",
+      "line": 56
+     },
+     {
+      "flag": "worker",
+      "short": "w",
+      "kind": "Int64",
+      "default": "4",
+      "usage": "Number of Workers(for master node)\\nID of worker(for worker node)",
+      "line": 57
+     },
+     {
+      "flag": "port",
+      "short": "",
+      "kind": "Int64",
+      "default": "10000",
+      "usage": "Port number",
+      "line": 58
+     },
+     {
+      "flag": "inRAM",
+      "short": "m",
+      "kind": "Bool",
+      "default": "true",
+      "usage": "Whether write the intermediate file in RAM",
+      "line": 59
+     }
+    ],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "singleMachine.go",
+    "funcs": [
+     {
+      "name": "StartSingleMachineJob",
+      "recv_type": null,
+      "line": 10
+     },
+     {
+      "name": "singleMachineJob",
+      "recv_type": null,
+      "line": 17
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "cmd/main.go",
+    "funcs": [
+     {
+      "name": "main",
+      "recv_type": null,
+      "line": 7
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "mrapps/wc.go",
+    "funcs": [
+     {
+      "name": "Map",
+      "recv_type": null,
+      "line": 24
+     },
+     {
+      "name": "Reduce",
+      "recv_type": null,
+      "line": 41
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   },
+   {
+    "file": "mrapps/merge.go",
+    "funcs": [
+     {
+      "name": "Map",
+      "recv_type": null,
+      "line": 17
+     },
+     {
+      "name": "Reduce",
+      "recv_type": null,
+      "line": 29
+     }
+    ],
+    "types": [],
+    "consts": [],
+    "flags": [],
+    "timeouts": [],
+    "chans": [],
+    "tickers": [],
+    "sleeps": []
+   }
+  ],
+  "line_counts": {
+   "master/master.go": 319,
+   "master/mainInterface.go": 54,
+   "master/mapTaskInfo.go": 61,
+   "master/reduceTaskInfo.go": 49,
+   "master/workerInfo.go": 42,
+   "master/workerhealth.go": 48,
+   "master/rpcClient.go": 134,
+   "worker/worker.go": 278,
+   "worker/mainInterface.go": 73,
+   "worker/rpcClient.go": 114,
+   "worker/kv.go": 19,
+   "worker/emit.go": 19,
+   "util.go": 123,
+   "singleMachine.go": 33,
+   "cmd/main.go": 9,
+   "mrapps/wc.go": 44,
+   "mrapps/merge.go": 37
+  },
+  "baseline": "tarball snapshot (GitHub master, commit b3b9f77 2023-11-07 via API)"
+ },
+ "special_facts": {
+  "crash_prob": [
+   {
+    "line": 21,
+    "text": "max := big.NewInt(1000)"
+   },
+   {
+    "line": 23,
+    "text": "if rr.Int64() < 330 {"
+   },
+   {
+    "line": 26,
+    "text": "} else if rr.Int64() < 660 {"
+   },
+   {
+    "line": 28,
+    "text": "maxms := big.NewInt(10 * 1000)"
+   },
+   {
+    "line": 29,
+    "text": "ms, _ := crand.Int(crand.Reader, maxms)"
+   }
+  ],
+  "nReduce_hardcode": [
+   {
+    "line": 23,
+    "text": "m := mr.MakeCoordinator(os.Args[1], os.Args[2:], 10)"
+   }
+  ],
+  "ihash": [
+   {
+    "line": 6,
+    "text": "import \"hash/fnv\""
+   },
+   {
+    "line": 16,
+    "text": "// use ihash(key) % NReduce to choose the reduce"
+   },
+   {
+    "line": 18,
+    "text": "func ihash(key string) int {"
+   },
+   {
+    "line": 19,
+    "text": "h := fnv.New32a()"
+   },
+   {
+    "line": 21,
+    "text": "return int(h.Sum32() & 0x7fffffff)"
+   }
+  ],
+  "round_robin_partition": [
+   {
+    "line": 81,
+    "text": "i = (i + 1) % wr.nReduce"
+   }
+  ],
+  "dev_shm": [
+   {
+    "line": 175,
+    "text": "fname = fmt.Sprintf(\"/dev/shm/imd-%v-%v.txt\", uuid, taskId)"
+   },
+   {
+    "line": 177,
+    "text": "fname = fmt.Sprintf(\"output/imd-%v-%v.txt\", uuid, taskId)"
+   }
+  ],
+  "health_dead_comment": [
+   {
+    "line": 9,
+    "text": "// If there are 3 continuous unknow, we thought that that worker is dead."
+   }
+  ],
+  "worker_port": [
+   {
+    "line": 82,
+    "text": "worker.StartWorker(pluginFile, nReducer, fmt.Sprintf(\":1000%v\", i0+1), storeInRAM)"
+   },
+   {
+    "line": 118,
+    "text": "worker.StartWorker(pluginFile, nReducer, fmt.Sprintf(\":1000%v\", id+1), storeInRAM)"
+   }
+  ],
+  "map_call_timeout": [
+   {
+    "line": 40,
+    "text": "ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)"
+   },
+   {
+    "line": 65,
+    "text": "ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)"
+   },
+   {
+    "line": 116,
+    "text": "ctx, cancel := context.WithTimeout(context.Background(), 5*time.Millisecond)"
+   }
+  ]
+ }
+}

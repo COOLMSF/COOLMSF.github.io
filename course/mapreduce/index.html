@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MapReduce 源码课 · 从词频统计读懂分布式计算的 Map→Shuffle→Reduce</title>
+<meta name="description" content="面向会 C/Linux 的小白：MIT 6.5840 骨架 + BWbwchen 完整实现双仓库对照，交互式理解 MapReduce 架构、主流程、容错与参数。">
+<style>
+:root{
+  --bg:#f7f8fa; --bg2:#ffffff; --bg3:#eef1f5; --fg:#1a2233; --fg2:#5a6478;
+  --line:#dde3ec; --acc:#2563eb; --acc2:#7c3aed; --ok:#059669; --warn:#d97706; --bad:#dc2626;
+  --code-bg:#f1f5f9; --chip:#e0e7ff; --chip-fg:#3730a3;
+  --map:#2563eb; --shuffle:#d97706; --reduce:#059669; --crash:#dc2626;
+  --shadow:0 1px 3px rgba(16,24,40,.08);
+}
+[data-theme="dark"]{
+  --bg:#0f1420; --bg2:#171e2e; --bg3:#1f2839; --fg:#e6eaf2; --fg2:#9aa5bb;
+  --line:#2a3550; --acc:#60a5fa; --acc2:#a78bfa; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --code-bg:#111827; --chip:#312e81; --chip-fg:#c7d2fe;
+  --map:#60a5fa; --shuffle:#fbbf24; --reduce:#34d399; --crash:#f87171;
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+a{color:var(--acc);text-decoration:none}
+code,pre{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.86em}
+code{background:var(--code-bg);padding:.1em .4em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre code{background:none;padding:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar{display:flex;align-items:center;gap:14px;padding:10px 20px;max-width:1080px;margin:0 auto}
+.logo{font-weight:800;font-size:16px;white-space:nowrap}
+.logo em{color:var(--acc);font-style:normal}
+nav.mainnav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav.mainnav::-webkit-scrollbar{display:none}
+nav.mainnav button{background:none;border:none;color:var(--fg2);padding:7px 11px;border-radius:8px;cursor:pointer;font-size:13.5px;white-space:nowrap;font-family:inherit}
+nav.mainnav button:hover{background:var(--bg3);color:var(--fg)}
+nav.mainnav button.on{background:var(--chip);color:var(--chip-fg);font-weight:600}
+#themeBtn{background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;color:var(--fg)}
+section.page{display:none;padding:26px 0 80px}
+section.page.on{display:block}
+h1{font-size:26px;line-height:1.35;margin:12px 0 6px}
+h2{font-size:20px;margin:34px 0 12px;padding-left:10px;border-left:4px solid var(--acc)}
+h3{font-size:16.5px;margin:22px 0 8px}
+p{margin:8px 0}
+.sub{color:var(--fg2);font-size:14px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}h1{font-size:21px}}
+.tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:20px;margin:0 3px 2px 0;vertical-align:middle}
+.tag.src{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok);border:1px solid var(--ok)}
+.tag.cmt{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn);border:1px solid var(--warn)}
+.tag.inf{background:color-mix(in srgb,var(--acc2) 15%,transparent);color:var(--acc2);border:1px solid var(--acc2)}
+.tag.unk{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);border:1px solid var(--bad)}
+.loc{font-size:11.5px;color:var(--fg2);background:var(--code-bg);border-radius:4px;padding:0 5px;white-space:nowrap}
+.analogy{border-left:4px solid var(--acc2);background:color-mix(in srgb,var(--acc2) 6%,var(--bg2));padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+.analogy b{color:var(--acc2)}
+.pitfall{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 5%,var(--bg2));padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg3);font-weight:600;white-space:nowrap}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--bg3) 40%,var(--bg2))}
+.tbl-scroll{overflow-x:auto}
+button.btn{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:14px;font-family:inherit}
+button.btn:disabled{opacity:.4;cursor:default}
+button.btn.ghost{background:var(--bg3);color:var(--fg);border:1px solid var(--line)}
+.flowbox{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.flowctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.stepinfo{margin-top:12px;min-height:120px}
+.stepinfo h3{margin:0 0 6px}
+.steptag{font-size:12px;color:var(--fg2)}
+svg text{font-family:inherit}
+.arch svg{width:100%;height:auto}
+.node-click{cursor:pointer}
+.node-click:hover rect,.node-click:hover circle{filter:brightness(1.12)}
+#archDetail{margin-top:12px}
+select,input[type=search]{background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;font-family:inherit}
+input[type=search]{min-width:220px;flex:1}
+.filterrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.chipbtn{background:var(--bg3);border:1px solid var(--line);color:var(--fg2);border-radius:20px;padding:4px 12px;cursor:pointer;font-size:12.5px;font-family:inherit}
+.chipbtn.on{background:var(--chip);color:var(--chip-fg);border-color:var(--acc);font-weight:600}
+details.struct{background:var(--bg2);border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+details.struct summary{padding:10px 14px;cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+details.struct summary::-webkit-details-marker{display:none}
+details.struct[open] summary{border-bottom:1px solid var(--line);background:var(--bg3)}
+details.struct .inner{padding:4px 14px 12px}
+.term{border-bottom:1px dashed var(--acc);cursor:help}
+.glossary-item{padding:10px 0;border-bottom:1px solid var(--line)}
+.glossary-item b{font-size:15px}
+.glossary-item .en{color:var(--fg2);font-size:13px;margin-left:6px}
+.baseline{font-size:12.5px;color:var(--fg2)}
+.checkitem{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.checkitem .tag{flex-shrink:0;margin-top:3px}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--fg2);font-size:12.5px;text-align:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--fg2);margin:8px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.hero-badges span{background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:12.5px;color:var(--fg2)}
+.modnav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.six{margin:8px 0}
+.six dt{font-weight:700;font-size:13.5px;color:var(--acc);margin-top:8px}
+.six dd{margin:2px 0 4px 0}
+@media(max-width:760px){.topbar{flex-wrap:wrap}.flowctl{gap:6px}button.btn{padding:7px 12px;font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topbar">
+    <div class="logo">Map<em>Reduce</em> 源码课</div>
+    <nav class="mainnav" id="nav"></nav>
+    <button id="themeBtn" title="深浅色切换">🌙</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 首页 ============ -->
+<section class="page on" id="page-home">
+  <h1>一份词频统计作业，如何变成一群机器的流水线？</h1>
+  <p class="sub">面向「会 C 和 Linux 命令行，但没接触过 MapReduce、分布式容错、RPC、分区哈希、Go plugin」的读者。先建立心智模型，再看代码细节。</p>
+  <div class="hero-badges">
+    <span>双仓库对照</span><span>行号脚本提取</span><span>三级可信度标注</span><span>交互式主流程动画</span>
+  </div>
+  <div class="card baseline" id="baselineCard"></div>
+
+  <div class="analogy"><b>生活化类比：</b>图书馆要统计十万本书里每个词出现多少次。一个人从头数到尾太慢——馆长（Coordinator）把书分成几摞发给多个馆员（Worker），每人把自己那摞的词写在卡片上（<b>Map</b>）；卡片按首字母分箱转运（<b>Shuffle</b>）；负责 A~F 的汇总员把同一个词的所有卡片合并计数（<b>Reduce</b>）。有馆员中途请假？馆长把那一摞书换个人重数——因为数词是<b>幂等</b>的，重数一遍不会数错。</div>
+
+  <h2>全景架构图（点击节点看源码落点）</h2>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--map)"></span>Map 阶段</span>
+    <span><span class="dot" style="background:var(--shuffle)"></span>Shuffle/中间数据</span>
+    <span><span class="dot" style="background:var(--reduce)"></span>Reduce 阶段</span>
+    <span><span class="dot" style="background:var(--crash)"></span>容错路径</span>
+  </div>
+  <div class="flowbox arch" id="archSvgBox"></div>
+  <div class="card" id="archDetail"><p class="sub">点击上图任意节点，这里会显示：它是什么、关键文件/函数、以及为什么需要它。</p></div>
+
+  <h2>两个仓库，两种读法</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>📐 MIT 6.5840 骨架 <span class="tag src">源码</span></h3>
+      <p>官方实验框架：<code>Coordinator</code>/<code>Worker</code> 主体是留白的作业，但<b>顺序版参考实现</b> <code>mrsequential.go</code> 完整可读，测试与故障注入插件齐全。适合理解「协议契约与验收标准」。</p>
+      <p class="loc">src/mr/ · src/main/mrsequential.go · src/mrapps/</p>
+    </div>
+    <div class="card">
+      <h3>🔧 BWbwchen/MapReduce 完整实现 <span class="tag src">源码</span></h3>
+      <p>受同一实验启发的可运行框架（gRPC + protobuf）：master 派活、worker 执行、崩溃重派全链路都有真实现。适合理解「工程上怎么写出来」，也保留了几个有教学价值的偏差。</p>
+      <p class="loc">master/master.go · worker/worker.go · util.go</p>
+    </div>
+  </div>
+
+  <h2>学习路径</h2>
+  <table>
+    <tr><th>顺序</th><th>去哪</th><th>回答什么问题</th></tr>
+    <tr><td>1</td><td><a href="#" data-goto="flow">主流程动画</a></td><td>一个词从文本到计数结果，经过哪 12 步？</td></tr>
+    <tr><td>2</td><td><a href="#" data-goto="modules">九大模块</a></td><td>架构/容错/协议/执行引擎各自的源码落点</td></tr>
+    <tr><td>3</td><td><a href="#" data-goto="structs">数据结构浏览器</a></td><td>Master、TaskInfo、KV 里到底存了什么</td></tr>
+    <tr><td>4</td><td><a href="#" data-goto="params">参数手册</a></td><td>17 个参数：默认值、影响、坑</td></tr>
+    <tr><td>5</td><td><a href="#" data-goto="check">自检清单</a></td><td>每条结论的可信度：源码/注释/推断/未确认</td></tr>
+  </table>
+
+  <h2>映射到你熟悉的大模型世界 <span class="tag inf">推断/类比</span></h2>
+  <table>
+    <tr><th>MapReduce 概念</th><th>大模型对应物</th><th>共同本质</th></tr>
+    <tr><td>Map：分片独立计算</td><td>数据并行训练：每张卡算自己 micro-batch 的梯度</td><td>切分输入，并行做同构计算</td></tr>
+    <tr><td>Shuffle：按 key 分区搬运</td><td>MoE 的 all-to-all：token 按路由结果发往对应 expert</td><td>按「目的地函数」重排数据</td></tr>
+    <tr><td>Reduce：按键聚合</td><td>梯度 AllReduce / FlashInfer 的 merge_state 合并局部 attention</td><td>可结合、可交换的聚合运算</td></tr>
+    <tr><td>任务重派（幂等重算）</td><td>弹性训练节点故障后重启 rank、重算 step</td><td>用重算换容错，而不是复制状态</td></tr>
+  </table>
+  <p class="sub">注：此表为教学类比（推断级），不是两个系统的实现等价声明。本站 <a href="/post/flashinfer-source-code-course.html">FlashInfer 课</a>讲单卡内的 split-KV merge，<a href="/post/zhisuan-network-source-code-course.html">智算组网课</a>讲 NCCL 拓扑——本课补上「分布式计算范式」这块地基。</p>
+</section>
+
+<!-- ============ 主流程 ============ -->
+<section class="page" id="page-flow">
+  <h1>主流程：word count 的 12 步之旅</h1>
+  <p class="sub">输入 → 处理 → 输出，逐步动画。可切换「快路径（一切正常）」与「慢路径（worker 崩溃）」，看容错分支如何接管。</p>
+  <div class="flowctl">
+    <button class="btn ghost" id="prevBtn">← 上一步</button>
+    <button class="btn" id="nextBtn">下一步 →</button>
+    <button class="btn ghost" id="playBtn">▶ 自动播放</button>
+    <select id="speedSel"><option value="2200">慢速</option><option value="1300" selected>中速</option><option value="700">快速</option></select>
+    <select id="pathSel"><option value="fast">快路径：无故障</option><option value="slow">慢路径：Worker-1 崩溃</option></select>
+    <span class="steptag" id="stepCounter"></span>
+  </div>
+  <div class="flowbox">
+    <div id="flowSvgBox"></div>
+    <div class="stepinfo" id="stepInfo"></div>
+  </div>
+  <div class="card">
+    <h3>为什么 Map 和 Reduce 之间必须隔一个 Shuffle？</h3>
+    <p>Map 的输出是「每个词一张卡片」，同一个词的卡片散在所有 mapper 手里。Reduce 要按词汇总，就必须先把<b>同 key 的卡片物理搬到同一台机器</b>——这就是 Shuffle（洗牌）。骨架用 <code>ihash(key)%nReduce</code> 保证同词同箱 <span class="loc">src/mr/worker.go:18 ihash</span> <span class="tag src">源码</span>；BWbwchen 版却用 round-robin 轮流分箱 <span class="loc">worker/worker.go:81</span> <span class="tag src">源码</span>，同词会散箱——所以它需要 <code>mrapps/merge.go</code> 做第二轮 MapReduce 把部分和再合并。这是「分区函数决定正确性」的最好反例。</p>
+  </div>
+</section>
+
+<!-- ============ 模块页 ============ -->
+<section class="page" id="page-modules">
+  <h1>九大模块源码导读</h1>
+  <p class="sub">每个模块六件事：作用 / 关键文件·结构体·函数 / 关键参数与默认值 / 调用链 / 设计动机 / 常见误区。按重要性排序，主流程模块篇幅加倍（见独立动画页）。</p>
+  <div class="modnav" id="modNav"></div>
+  <div id="modBody"></div>
+</section>
+
+<!-- ============ 数据结构 ============ -->
+<section class="page" id="page-structs">
+  <h1>数据结构浏览器</h1>
+  <p class="sub">15 个结构体的字段表全部由脚本 <code>extract_facts.py</code> + <code>build_manual.py</code> 从源码解析生成，含行号，非手抄。</p>
+  <div class="filterrow">
+    <input type="search" id="structSearch" placeholder="搜索结构体 / 字段名…">
+    <button class="chipbtn on" data-srepo="all">全部</button>
+    <button class="chipbtn" data-srepo="6.5840骨架">6.5840 骨架</button>
+    <button class="chipbtn" data-srepo="BWbwchen完整版">BWbwchen 完整版</button>
+  </div>
+  <div id="structList"></div>
+</section>
+
+<!-- ============ 参数手册 ============ -->
+<section class="page" id="page-params">
+  <h1>参数手册（17 项）</h1>
+  <div class="card">
+    <h3 style="margin-top:0">筛选标准（为什么只收这 17 个）</h3>
+    <p><b>影响大</b>：改变并行度、正确性或容错语义；<b>常调</b>：CLI 暴露或做实验必须改；<b>易误解</b>：命名/注释/文档与实际实现不一致，或默认值有坑。三者满足其一才入册。默认值全部脚本提取。</p>
+  </div>
+  <div class="filterrow">
+    <input type="search" id="paramSearch" placeholder="搜索参数名 / 说明…">
+    <button class="chipbtn on" data-crit="all">全部</button>
+    <button class="chipbtn" data-crit="影响大">影响大</button>
+    <button class="chipbtn" data-crit="常调">常调</button>
+    <button class="chipbtn" data-crit="易误解">易误解</button>
+    <select id="paramSort">
+      <option value="default">默认顺序</option>
+      <option value="name">按名称</option>
+      <option value="repo">按仓库</option>
+      <option value="ncrit">按标签数</option>
+    </select>
+  </div>
+  <div class="tbl-scroll"><table id="paramTable">
+    <thead><tr><th>参数</th><th>仓库</th><th>默认值</th><th>源码位置</th><th>标签</th><th>作用</th><th>坑 / 误区</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</section>
+
+<!-- ============ 术语表 ============ -->
+<section class="page" id="page-glossary">
+  <h1>术语表（中英对照）</h1>
+  <input type="search" id="glossSearch" placeholder="搜索术语…" style="width:100%;margin:10px 0">
+  <div id="glossList"></div>
+</section>
+
+<!-- ============ 自检清单 ============ -->
+<section class="page" id="page-check">
+  <h1>自检清单</h1>
+  <p class="sub">全站结构性结论逐条标注可信度。四级：<span class="tag src">源码</span>源码明确实现 / <span class="tag cmt">注释</span>注释或文档说明（引原话）/ <span class="tag inf">推断</span>合理推断 / <span class="tag unk">未确认</span>未在源码中确认。</p>
+  <div class="filterrow">
+    <button class="chipbtn on" data-conf="all">全部</button>
+    <button class="chipbtn" data-conf="src">源码</button>
+    <button class="chipbtn" data-conf="cmt">注释/文档</button>
+    <button class="chipbtn" data-conf="inf">推断</button>
+    <button class="chipbtn" data-conf="unk">未确认</button>
+  </div>
+  <div id="checkList"></div>
+</section>
+
+</div>
+<footer>
+  MapReduce 源码课 · 基线：MIT 6.5840-golabs-2026 (513cac0) + BWbwchen/MapReduce (b3b9f77) · 结构性数据由脚本从源码提取 · <a href="/">返回博客主页</a>
+</footer>
+
+<script>
+const DATA={"facts": {"skeleton": {"baseline": "513cac0 2026-02-13 update", "line_counts": {"src/mr/coordinator.go": 60, "src/mr/worker.go": 83, "src/mr/rpc.go": 23, "src/mr/util.go": 186, "src/mr/mr_test.go": 157, "src/main/mrsequential.go": 108, "src/main/mrcoordinator.go": 29, "src/main/mrworker.go": 49, "src/mrapps/wc.go": 40, "src/mrapps/crash.go": 55, "src/mrapps/indexer.go": 39, "src/mrapps/mtiming.go": 91, "src/mrapps/rtiming.go": 84, "src/mrapps/jobcount.go": 46, "src/mrapps/early_exit.go": 36, "src/mrapps/nocrash.go": 47}}, "full": {"baseline": "tarball snapshot (GitHub master, commit b3b9f77 2023-11-07 via API)", "line_counts": {"master/master.go": 319, "master/mainInterface.go": 54, "master/mapTaskInfo.go": 61, "master/reduceTaskInfo.go": 49, "master/workerInfo.go": 42, "master/workerhealth.go": 48, "master/rpcClient.go": 134, "worker/worker.go": 278, "worker/mainInterface.go": 73, "worker/rpcClient.go": 114, "worker/kv.go": 19, "worker/emit.go": 19, "util.go": 123, "singleMachine.go": 33, "cmd/main.go": 9, "mrapps/wc.go": 44, "mrapps/merge.go": 37}}}, "manual": {"criteria_doc": {"影响大": "改变并行度、正确性或容错语义的参数", "常调": "CLI 暴露、或做实验必须改动的参数", "易误解": "命名/注释/文档与实际实现不一致，或默认值有坑"}, "params": [{"name": "nReduce", "repo": "6.5840骨架", "default": "10（硬编码）", "loc": "src/main/mrcoordinator.go:23", "criteria": ["影响大", "易误解"], "effect": "决定 reduce 任务数=输出文件数 mr-out-0..N-1，也决定每个 mapper 要写几个中间桶。", "trap": "以为是命令行参数——其实是 main 里写死的第三个实参，改它要改代码重编译。"}, {"name": "任务重派超时", "repo": "6.5840骨架", "default": "10 秒（lab 文档要求）", "loc": "官方 lab-mr.html 文档（源码未实现，需学生自己写）", "criteria": ["影响大", "常调", "易误解"], "effect": "worker 领任务后 10s 未完成，coordinator 应把同一任务发给别的 worker。", "trap": "这不是框架自带的：骨架里没有任何超时逻辑，是作业要求；文档原话 'for this lab, use ten seconds'。"}, {"name": "crash 插件崩溃概率", "repo": "6.5840骨架", "default": "33% 崩溃 + 33% 延迟0~10s + 34% 正常", "loc": "src/mrapps/crash.go:23-28", "criteria": ["易误解"], "effect": "crypto/rand 取 [0,1000)：<330 直接 os.Exit(1)；330~659 随机睡最多 10000ms；否则正常返回。", "trap": "以为 crash.so 必崩——它是概率性的，测试靠反复重启 worker 兜底（mr_test.go:130 TestCrashWorker）。"}, {"name": "ihash 分区函数", "repo": "6.5840骨架", "default": "FNV-1a 32bit & 0x7fffffff", "loc": "src/mr/worker.go:18-21", "criteria": ["影响大", "易误解"], "effect": "ihash(key)%nReduce 决定 key 进哪个 reduce 桶；同一 key 无论哪个 mapper 产出都进同一桶。", "trap": "& 0x7fffffff 不是装饰：清掉符号位保证非负，否则 % 可能得负数导致数组越界。"}, {"name": "Done() 轮询间隔", "repo": "6.5840骨架", "default": "1 秒", "loc": "src/main/mrcoordinator.go:24-26", "criteria": ["常调"], "effect": "main 每秒问一次 Done()，全部任务完成后再睡 1s 退出。", "trap": "最后多睡 1s 是给还在途的 RPC 留收尾时间，不是随手写的。"}, {"name": "RPC 通道", "repo": "6.5840骨架", "default": "Unix domain socket /tmp/5840-mr-<20位随机>", "loc": "src/mr/util.go:73-78 coordinatorSock()", "criteria": ["易误解"], "effect": "coordinator 与 worker 走本机 Unix socket + net/rpc(HTTP+gob)，不是 TCP 网络。", "trap": "注释写 /var/tmp 但代码实际是 /tmp——注释与实现不一致的活例子（util.go:71 vs :75）。"}, {"name": "-r/--reduce", "repo": "BWbwchen完整版", "default": "1", "loc": "util.go:56", "criteria": ["影响大", "常调"], "effect": "reducer 个数=输出文件数；也决定每个 map worker 的中间桶数 imdKV[nReduce]。", "trap": "nWorker < nReducer 时直接 panic('Need more worker!')（util.go:69-71）。"}, {"name": "-w/--worker", "repo": "BWbwchen完整版", "default": "4", "loc": "util.go:57", "criteria": ["影响大", "常调", "易误解"], "effect": "master 模式下=worker 总数，决定 map 任务切分数；worker 模式下同一个 flag 却是 worker 的 ID。", "trap": "一个 flag 两种语义（usage 原文写明），多进程模式容易传错。"}, {"name": "--port", "repo": "BWbwchen完整版", "default": "10000", "loc": "util.go:58", "criteria": ["常调"], "effect": "master gRPC 监听端口；worker 端口是 :1000<id+1> 字符串拼接（util.go:82,118）。", "trap": "worker 端口不是 port+id 算术，是 ':1000'+fmt(id+1)——id≥9 时端口变成 :100010，六位数。"}, {"name": "-m/--inRAM", "repo": "BWbwchen完整版", "default": "true", "loc": "util.go:59", "criteria": ["影响大", "易误解"], "effect": "true 时中间文件写 /dev/shm（tmpfs 内存盘），false 写 output/ 目录（worker.go:175,177）。", "trap": "默认 true 意味着崩溃后中间数据全丢（tmpfs 掉电即空）；且 /dev/shm 是 Linux 特性，macOS 没有。"}, {"name": "Map/Reduce RPC 超时", "repo": "BWbwchen完整版", "default": "20 秒", "loc": "master/rpcClient.go:40,65", "criteria": ["影响大", "易误解"], "effect": "master 调 worker.Map/Reduce 的 gRPC context 超时 20s，超时即认为 worker 失败进入重派。", "trap": "这是硬编码不是任务大小自适应：处理大文件超过 20s 会被误判为崩溃、任务被重复执行。"}, {"name": "Health RPC 超时", "repo": "BWbwchen完整版", "default": "5 毫秒", "loc": "master/rpcClient.go:116", "criteria": ["易误解"], "effect": "健康检查 RPC 只等 5ms，超时按 WORKER_UNKNOWN 处理。", "trap": "5ms 在本机都紧张，稍有调度抖动就误报；且 checkWorkersHealth 整个函数体被注释掉了（workerhealth.go:22-33），健康巡检实际是空转。"}, {"name": "健康巡检周期", "repo": "BWbwchen完整版", "default": "1 秒 Ticker", "loc": "master/workerhealth.go:13", "criteria": ["易误解"], "effect": "PeriodicHealthCheck 每秒 tick 一次调 checkWorkersHealth。", "trap": "注释说'连续3次unknown判死'（workerhealth.go:9），但函数体全被注释，未实现——真正的故障检测靠 Map/Reduce RPC 的 20s 超时。"}, {"name": "MrContext channel 缓冲", "repo": "BWbwchen完整版", "default": "100", "loc": "worker/emit.go:9", "criteria": ["影响大"], "effect": "EmitIntermediate 往缓冲 100 的 chan KV 投递；分区循环消费。缓冲让 map 计算与分区写入流水线化。", "trap": "缓冲满时 Emit 阻塞——这是天然的背压（backpressure），不是 bug。"}, {"name": "中间文件分区方式", "repo": "BWbwchen完整版", "default": "round-robin（i=(i+1)%nReduce）", "loc": "worker/worker.go:81", "criteria": ["影响大", "易误解"], "effect": "按 KV 到达顺序轮流发进 nReduce 个桶，与 key 无关。", "trap": "这是与论文最大的偏差：同一 key 会散进不同 reducer！所以 mrapps 里要配 merge.go 做二阶段求和，wc 单跑结果不对账。"}, {"name": "worker 注册超时", "repo": "BWbwchen完整版", "default": "2 秒", "loc": "worker/rpcClient.go:35", "criteria": ["常调"], "effect": "WorkerRegister 的 gRPC 超时 2s，失败 log.Panic 直接崩。", "trap": "worker 启动早于 master 监听时会直接 panic，没有重试。"}, {"name": "UpdateIMD/GetIMD/End 超时", "repo": "BWbwchen完整版", "default": "1 秒", "loc": "worker/rpcClient.go:61,89; master/rpcClient.go:90", "criteria": ["常调", "易误解"], "effect": "中间文件元数据上报、拉取中间数据、结束通知的 RPC 超时都是 1s。", "trap": "GetIMDData 拉整个中间文件也只给 1s——大文件跨机必超时 panic。"}], "structs": [{"name": "Coordinator", "file": "src/mr/coordinator.go", "line": 10, "fields": [], "repo": "6.5840骨架"}, {"name": "KeyValue", "file": "src/mr/worker.go", "line": 11, "fields": [{"field": "Key", "type": "string", "line": 12}, {"field": "Value", "type": "string", "line": 13}], "repo": "6.5840骨架"}, {"name": "ExampleArgs", "file": "src/mr/rpc.go", "line": 14, "fields": [{"field": "X", "type": "int", "line": 15}], "repo": "6.5840骨架"}, {"name": "ExampleReply", "file": "src/mr/rpc.go", "line": 18, "fields": [{"field": "Y", "type": "int", "line": 19}], "repo": "6.5840骨架"}, {"name": "Master", "file": "master/master.go", "line": 14, "fields": [{"field": "Workers", "type": "[]WorkerInfo", "line": 15}, {"field": "MapTasks", "type": "[]MapTaskInfo", "line": 16}, {"field": "ReduceTasks", "type": "[]ReduceTaskInfo", "line": 17}, {"field": "numWorkers", "type": "int", "line": 18}, {"field": "totalWorkers", "type": "int", "line": 19}, {"field": "numReducer", "type": "int", "line": 20}, {"field": "enoughWorker", "type": "chan bool", "line": 21}, {"field": "crashChan", "type": "chan string", "line": 22}, {"field": "mux", "type": "sync.Mutex", "line": 23}, {"field": "client", "type": "RpcClient", "line": 24}], "repo": "BWbwchen完整版"}, {"name": "MapTaskInfo", "file": "master/mapTaskInfo.go", "line": 9, "fields": [{"field": "Files", "type": "[]FileInfo", "line": 10}, {"field": "TaskState", "type": "int", "line": 11}, {"field": "UUID", "type": "string", "line": 12}], "repo": "BWbwchen完整版"}, {"name": "FileInfo", "file": "master/mapTaskInfo.go", "line": 15, "fields": [{"field": "FileName", "type": "string", "line": 16}, {"field": "From", "type": "int", "line": 17}, {"field": "To", "type": "int", "line": 18}], "repo": "BWbwchen完整版"}, {"name": "ReduceTaskInfo", "file": "master/reduceTaskInfo.go", "line": 8, "fields": [{"field": "IMDs", "type": "[]IMDInfo", "line": 9}, {"field": "TaskState", "type": "int", "line": 10}, {"field": "UUID", "type": "string", "line": 11}], "repo": "BWbwchen完整版"}, {"name": "IMDInfo", "file": "master/reduceTaskInfo.go", "line": 14, "fields": [{"field": "IP", "type": "string", "line": 15}, {"field": "FileName", "type": "string", "line": 16}], "repo": "BWbwchen完整版"}, {"name": "WorkerInfo", "file": "master/workerInfo.go", "line": 5, "fields": [{"field": "UUID", "type": "string", "line": 6}, {"field": "IP", "type": "string", "line": 7}, {"field": "WorkerState", "type": "int", "line": 8}, {"field": "mux", "type": "sync.Mutex", "line": 9}], "repo": "BWbwchen完整版"}, {"name": "workerClient", "file": "master/rpcClient.go", "line": 21, "fields": [], "repo": "BWbwchen完整版"}, {"name": "Worker", "file": "worker/worker.go", "line": 20, "fields": [{"field": "UUID", "type": "string", "line": 21}, {"field": "ID", "type": "int", "line": 22}, {"field": "nReduce", "type": "int", "line": 23}, {"field": "Mapf", "type": "MapFormat", "line": 24}, {"field": "Reducef", "type": "ReduceFormat", "line": 25}, {"field": "Chan", "type": "MrContext", "line": 26}, {"field": "EndChan", "type": "chan bool", "line": 27}, {"field": "storeInRAM", "type": "bool", "line": 28}, {"field": "State", "type": "rpc.WorkerState_State", "line": 29}, {"field": "Client", "type": "RpcClient", "line": 30}, {"field": "mux", "type": "sync.Mutex", "line": 31}], "repo": "BWbwchen完整版"}, {"name": "masterClient", "file": "worker/rpcClient.go", "line": 21, "fields": [{"field": "master", "type": "rpc.MasterClient", "line": 22}, {"field": "conn", "type": "*grpc.ClientConn", "line": 23}], "repo": "BWbwchen完整版"}, {"name": "KV", "file": "worker/kv.go", "line": 3, "fields": [{"field": "Key", "type": "string", "line": 4}, {"field": "Value", "type": "string", "line": 5}], "repo": "BWbwchen完整版"}, {"name": "MrContext", "file": "worker/emit.go", "line": 3, "fields": [{"field": "Chan", "type": "chan KV", "line": 4}], "repo": "BWbwchen完整版"}]}, "modules": [{"title": "整体架构与进程/线程模型", "html": "\n<div class=\"card\"><dl class=\"six\">\n<dt>① 作用是什么</dt><dd>把「一个人算不动的作业」拆成任务表，由一个大脑（Coordinator/Master）+ 多个干活的进程（Worker）协作完成。类比：馆长派活，馆员干活。</dd>\n<dt>② 关键文件·结构体·函数</dt><dd>\n骨架：<span class=\"loc\">src/mr/coordinator.go:10 Coordinator</span>（空结构体，作业留白 <span class=\"tag unk\">未确认</span>）、<span class=\"loc\">src/mr/coordinator.go:52 MakeCoordinator</span>、<span class=\"loc\">src/mr/worker.go:28 Worker</span>。每个 worker 是<b>独立 OS 进程</b>——测试用 exec.Command 逐个拉起 <span class=\"loc\">src/mr/util.go:18-32 startWorker</span> <span class=\"tag src\">源码</span><br>\n完整版：<span class=\"loc\">master/master.go:14-26 Master</span>（Workers/MapTasks/ReduceTasks 三张表 + mux + crashChan）、<span class=\"loc\">worker/worker.go:20-33 Worker</span>。单机模式下 worker 是 <b>goroutine</b>（每个仍占独立 TCP 端口）<span class=\"loc\">util.go:79-85</span>；多进程模式由 cmd/master.go + cmd/worker.go 分别启动 <span class=\"tag src\">源码</span></dd>\n<dt>③ 关键参数与默认值</dt><dd>nReduce=10 硬编码 <span class=\"loc\">src/main/mrcoordinator.go:23</span> <span class=\"tag src\">源码</span>；完整版 -w 默认 4、-r 默认 1、--port 默认 10000 <span class=\"loc\">util.go:56-58</span> <span class=\"tag src\">源码</span></dd>\n<dt>④ 调用链</dt><dd>完整版：cmd/main.go → ParseArg <span class=\"loc\">util.go:15</span> → StartSingleMachineJob <span class=\"loc\">singleMachine.go:9</span> → 两个 goroutine：startMaster（gRPC serve → waitForEnoughWorker → distributeWork → distributeMapTask → distributeReduceTask → endWorkers <span class=\"loc\">master/mainInterface.go:27-54</span>）与 startSingleMachineWorker <span class=\"tag src\">源码</span></dd>\n<dt>⑤ 为什么这样设计</dt><dd>单 master 换全局视野简单：任务状态一份、加锁即可，不需要共识协议。进程隔离（骨架）让 crash 测试能真的 kill 进程；goroutine（完整版单机）省进程开销但崩溃只能模拟。<span class=\"tag inf\">推断</span></dd>\n<dt>⑥ 常见误区</dt><dd>「worker 越多越快」——完整版 map 任务数=worker 数 <span class=\"loc\">master/master.go:104 newMapTasks(numWorkers)</span>，加 worker 同时改变了切分粒度；且 master 忙等所有 worker 注册齐才开工 <span class=\"loc\">master/master.go:83-90</span>，有一个起不来全作业卡死 <span class=\"tag src\">源码</span></dd>\n</dl></div>"}, {"title": "主流程（Map→Shuffle→Reduce）", "html": "\n<div class=\"card\"><p>本模块篇幅加倍——已做成独立的 <a href=\"#flow\" data-goto=\"flow\">12 步交互动画</a>（含崩溃慢路径）。此处补充动画之外的三个深层细节：</p>\n<h3>1. 顺序版是「协议的标准答案」</h3>\n<p>mrsequential.go 单进程跑完全部：读文件→Map→全局 sort→双指针分组→Reduce→写 mr-out-0 <span class=\"loc\">src/main/mrsequential.go:38-86</span> <span class=\"tag src\">源码</span>。注释原话：\"a big difference from real MapReduce is that all the intermediate data is in one place, intermediate[], rather than being partitioned into NxM buckets.\" <span class=\"loc\">src/main/mrsequential.go:53-57</span> <span class=\"tag cmt\">注释/文档</span>。测试拿它当 oracle：分布式结果 sort 后必须与它 cmp 一致 <span class=\"loc\">src/mr/util.go:81-102 mkCorrectOutput</span> <span class=\"tag src\">源码</span></p>\n<h3>2. 分组不需要 hashmap——排序+双指针</h3>\n<p>sort 之后同 key 必相邻，i..j 扫一段就是一个 key 的全部 values <span class=\"loc\">src/main/mrsequential.go:68-84</span>。C 程序员的直觉：这就是 qsort 后线性扫描去重，O(n log n) 排序换 O(1) 额外空间的分组。BWbwchen 同款 <span class=\"loc\">worker/worker.go:212-228</span> <span class=\"tag src\">源码</span></p>\n<h3>3. 中间数据的编码差异</h3>\n<p>骨架文档建议 JSON 逐条编码（json.NewDecoder 循环 Decode）<span class=\"tag cmt\">注释/文档</span>；BWbwchen 整个桶一次 json.Marshal <span class=\"loc\">worker/worker.go:170</span>，KV 字段 tag 是 <code>k</code>/<code>v</code> <span class=\"loc\">worker/kv.go:4-5</span> <span class=\"tag src\">源码</span>。整桶编码意味着读取端必须等整个文件传完才能解析——流式性差 <span class=\"tag inf\">推断</span></p></div>"}, {"title": "状态存储层（任务表与持久化）", "html": "\n<div class=\"card\"><dl class=\"six\">\n<dt>① 作用</dt><dd>记住「哪个任务在谁手里、完成没有、中间文件在哪」。这是容错的全部依据。</dd>\n<dt>② 关键文件·结构体</dt><dd>\n<span class=\"loc\">master/mapTaskInfo.go:9-19 MapTaskInfo/FileInfo</span>：Files=[]FileInfo{FileName,From,To}（行区间分片）+ TaskState + UUID <span class=\"tag src\">源码</span><br>\n<span class=\"loc\">master/reduceTaskInfo.go:8-17 ReduceTaskInfo/IMDInfo</span>：IMDs=[]IMDInfo{IP,FileName}——reduce 任务的输入是「去谁那里拿哪个文件」的地址清单 <span class=\"tag src\">源码</span><br>\n状态常量：TASK_IDLE/INPROGRESS/COMPLETED 与 WORKER_IDLE/BUSY/UNKNOWN，iota 枚举 <span class=\"loc\">master/mainInterface.go:11-21</span> <span class=\"tag src\">源码</span></dd>\n<dt>③ 关键参数</dt><dd>无持久化参数——所有状态都在内存。唯一「落盘」的是中间数据文件本身。</dd>\n<dt>④ 数据流</dt><dd>distributeWork 按行数均分：totalLine/numWorkers，余数前几个 worker 各多 1 行 <span class=\"loc\">master/master.go:108-122</span> <span class=\"tag src\">源码</span> → MapTasks[i].addFile → toRPC 转 protobuf <span class=\"loc\">master/mapTaskInfo.go:45</span> → worker 端 partialContent 按 [From,To) 行号截取 <span class=\"loc\">worker/worker.go:113-136</span> <span class=\"tag src\">源码</span></dd>\n<dt>⑤ 设计动机</dt><dd>master 状态不持久化：lab 尺度作业短，master 挂了直接重跑整个作业比实现 WAL 便宜 <span class=\"tag inf\">推断</span>。论文里 master 有 checkpoint，这里刻意简化。</dd>\n<dt>⑥ 常见误区</dt><dd>「按行切分=按字节切分」——不是。worker 拿到行号区间后仍要从头 scan 整个文件数行 <span class=\"loc\">worker/worker.go:126-133</span>，每个 worker 都读全文件，I/O 是 O(文件数×worker 数) <span class=\"tag src\">源码</span>。论文按 64MB 字节块切分才有真正的读放大控制 <span class=\"tag inf\">推断</span></dd>\n</dl></div>"}, {"title": "对外协议栈（RPC）", "html": "\n<div class=\"card\"><dl class=\"six\">\n<dt>① 作用</dt><dd>coordinator 与 worker 之间的唯一对话通道：要任务/交任务/报位置/拉数据/健康检查。</dd>\n<dt>② 关键文件·函数</dt><dd>\n骨架：net/rpc + HTTP + gob，Unix socket <span class=\"loc\">src/mr/coordinator.go:27-36 server</span>；客户端每次 call 新建连接 <span class=\"loc\">src/mr/worker.go:70-83 call</span>；RPC 消息定义 <span class=\"loc\">src/mr/rpc.go:14-20</span>（仅示例，字段必须大写开头才能被 gob 序列化 <span class=\"tag cmt\">注释/文档</span>）<span class=\"tag src\">源码</span><br>\n完整版：gRPC/protobuf。Master 服务 2 个方法 <span class=\"loc\">rpc/master.proto:4-8</span>；Worker 服务 5 个 <span class=\"loc\">rpc/worker.proto:4-12</span> <span class=\"tag src\">源码</span></dd>\n<dt>③ 关键参数与默认值</dt><dd>注册 2s <span class=\"loc\">worker/rpcClient.go:35</span>；Map/Reduce 20s <span class=\"loc\">master/rpcClient.go:40,65</span>；UpdateIMD/GetIMD/End 1s <span class=\"loc\">worker/rpcClient.go:61,89; master/rpcClient.go:90</span>；Health 5ms <span class=\"loc\">master/rpcClient.go:116</span>。全部脚本提取，见参数手册 <span class=\"tag src\">源码</span></dd>\n<dt>④ 调用链（拉数据）</dt><dd>reducer → GetIMDData(ip,filename) → 对端 worker 读文件返回 JSON 字符串 <span class=\"loc\">worker/worker.go:236-252</span> → json.Unmarshal 成 []KV <span class=\"loc\">worker/rpcClient.go:108</span> <span class=\"tag src\">源码</span></dd>\n<dt>⑤ 设计动机</dt><dd>骨架用 Unix socket：单机实验免端口冲突，20 位随机名支持并行测试 <span class=\"loc\">src/mr/util.go:73-78</span> <span class=\"tag src\">源码</span>。完整版 pull 数据走 worker↔worker 直连而不经 master 中转——数据面与控制面分离，master 只传元数据 <span class=\"tag inf\">推断</span>（结构上如此 <span class=\"tag src\">源码</span>）。</dd>\n<dt>⑥ 常见误区</dt><dd>「gRPC Dial 失败会报错」——grpc.Dial 默认非阻塞，连接错误到调用时才暴露 <span class=\"loc\">worker/rpcClient.go:26-32</span> 只 log.Warn <span class=\"tag src\">源码</span>。「健康检查在保命」——checkWorkersHealth 函数体全部被注释 <span class=\"loc\">master/workerhealth.go:22-33</span>，1s Ticker 空转 <span class=\"tag src\">源码</span>；注释宣称的『连续 3 次 unknown 判死』<span class=\"loc\">master/workerhealth.go:9</span> 未实现 <span class=\"tag unk\">未确认</span></dd>\n</dl></div>"}, {"title": "底层执行引擎（插件与并发）", "html": "\n<div class=\"card\"><dl class=\"six\">\n<dt>① 作用</dt><dd>把用户业务逻辑（Map/Reduce 函数）安全地装进框架进程并跑起来。</dd>\n<dt>② 关键文件·函数</dt><dd>\nplugin.Open + Lookup(\"Map\")/Lookup(\"Reduce\") + 类型断言 <span class=\"loc\">src/main/mrworker.go:32-49 loadPlugin</span>；完整版签名多一个 MrContext 参数 <span class=\"loc\">worker/mainInterface.go:53-73</span> <span class=\"tag src\">源码</span><br>\n发射通道：MrContext{Chan chan KV} 缓冲 100 <span class=\"loc\">worker/emit.go:3-11</span>，EmitIntermediate/Emit 都是往 channel 投递 <span class=\"loc\">worker/emit.go:13-19</span> <span class=\"tag src\">源码</span></dd>\n<dt>③ 关键参数</dt><dd>channel 缓冲=100 <span class=\"loc\">worker/emit.go:9</span>；done channel 缓冲=100 <span class=\"loc\">worker/worker.go:56</span>；filenameChan 缓冲=20 <span class=\"loc\">worker/worker.go:141</span> <span class=\"tag src\">源码</span></dd>\n<dt>④ 调用链（Map 内部并发）</dt><dd>每个输入分片一个 goroutine 跑 Mapf <span class=\"loc\">worker/worker.go:58-64</span> → 主 select 循环：收 KV 就 round-robin 进桶、收 done 计数、凑齐分片数 close(mapChan) <span class=\"loc\">worker/worker.go:75-93</span> → 每桶一个 goroutine 并行写文件 <span class=\"loc\">worker/worker.go:143-147</span> <span class=\"tag src\">源码</span></dd>\n<dt>⑤ 设计动机</dt><dd>channel 缓冲=有界队列：生产快消费慢时自然背压，防止 KV 无限堆积撑爆内存 <span class=\"tag inf\">推断</span>。C 类比：这就是个带锁环形缓冲 + 条件变量，Go 用 select 把「等数据/等完成」合成一个事件循环。</dd>\n<dt>⑥ 常见误区</dt><dd>「select 两个 case 同时就绪会先处理 KV」——Go select 随机选。done 全部到齐但 channel 里还有存货时 close，靠 range/channel 关闭后仍可读完缓冲的语义保证不丢 <span class=\"loc\">worker/worker.go:78-91</span> <span class=\"tag src\">源码</span>。另一个：done 计数==len(in.Files) 才 close，若某 goroutine panic 则永远不 close，主循环卡死——未见 recover <span class=\"tag unk\">未确认</span></dd>\n</dl></div>"}, {"title": "高性能路径", "html": "\n<div class=\"card\"><dl class=\"six\">\n<dt>① 作用</dt><dd>让慢环节（磁盘 I/O、串行计算）不拖垮整体吞吐。</dd>\n<dt>② 机制清单（每条都有源码落点，拒绝空话）</dt><dd>\n1. <b>tmpfs 中间存储</b>：inRAM=true 时写 /dev/shm，跳过磁盘 I/O <span class=\"loc\">worker/worker.go:175</span>，默认开启 <span class=\"loc\">util.go:59</span> <span class=\"tag src\">源码</span><br>\n2. <b>桶级并行写</b>：nReduce 个 goroutine 同时写各自的中间文件 <span class=\"loc\">worker/worker.go:143-147</span> <span class=\"tag src\">源码</span><br>\n3. <b>分片级并行 Map</b>：每文件分片一个 goroutine <span class=\"loc\">worker/worker.go:60-63</span> <span class=\"tag src\">源码</span><br>\n4. <b>任务级并行派发</b>：每任务一个 goroutine 发 RPC，master 不串行等待 <span class=\"loc\">master/master.go:215-228</span> <span class=\"tag src\">源码</span><br>\n5. <b>数据面直连</b>：reducer 直接从 mapper 拉文件，master 不中转大数据 <span class=\"loc\">worker/rpcClient.go:84-114</span> <span class=\"tag src\">源码</span></dd>\n<dt>③ 关键参数</dt><dd>-m/--inRAM 默认 true <span class=\"loc\">util.go:59</span> <span class=\"tag src\">源码</span></dd>\n<dt>④ 数据流</dt><dd>Map goroutines →(chan 100)→ 分区循环 →(nReduce 桶)→ 并行写 tmpfs → UpdateIMDInfo 只报文件名 → reducer 并行拉取。</dd>\n<dt>⑤ 设计动机</dt><dd>MapReduce 瓶颈通常在 shuffle I/O 而非计算——tmpfs 直接消掉中间落盘 <span class=\"tag inf\">推断</span>（机制本身 <span class=\"tag src\">源码</span>）。</dd>\n<dt>⑥ 常见误区</dt><dd>「tmpfs 只是快」——它还意味着<b>掉电/重启即丢</b>，且占的是物理内存；大作业会把内存挤爆 <span class=\"tag inf\">推断</span>。macOS 无 /dev/shm，此路径不可用（Linux 特性）<span class=\"tag inf\">推断</span>。骨架完全没有这些加速——它的「高性能」仅靠多进程并行 <span class=\"tag src\">源码</span></dd>\n</dl></div>"}, {"title": "资源控制与容错调度", "html": "\n<div class=\"card\"><dl class=\"six\">\n<dt>① 作用</dt><dd>没有 QoS/限流器，但有<b>故障调度</b>：检测坏 worker、把任务倒给好 worker、防止重复计数。</dd>\n<dt>② 关键文件·函数</dt><dd>\norDone：完成/崩溃双 channel 合流，数满 numberOfTasks 个完成才退出 <span class=\"loc\">master/master.go:175-201</span> <span class=\"tag src\">源码</span><br>\navailableWorkers：扫描 Workers 找 IDLE，全 UNKNOWN 则 log.Panic(\"No enough worker!\") <span class=\"loc\">master/master.go:126-156</span> <span class=\"tag src\">源码</span><br>\n重派：taskStates(sync.Map) 按 UUID 存任务副本，crashChan 触发找回重发 <span class=\"loc\">master/master.go:206,238-255</span> <span class=\"tag src\">源码</span></dd>\n<dt>③ 关键参数</dt><dd>Map/Reduce RPC 20s 超时=事实上的故障检测窗口 <span class=\"loc\">master/rpcClient.go:40,65</span>；crashChan 缓冲 100 <span class=\"loc\">master/master.go:37</span>；骨架契约 10s 重派 <span class=\"tag cmt\">注释/文档</span> <span class=\"tag src\">源码</span></dd>\n<dt>④ 调用链（崩溃恢复）</dt><dd>client.Map 超时/出错 → false → worker.SetState(UNKNOWN) + crashChan←UUID <span class=\"loc\">master/master.go:218-222</span> → orDone 转发 → availableWorkers(1) → taskStates.Load(crashUUID) → go 重发 → 成功 finish←UUID <span class=\"loc\">master/master.go:232-256</span> <span class=\"tag src\">源码</span></dd>\n<dt>⑤ 设计动机</dt><dd>用「重算」而非「状态复制」做容错：Map/Reduce 是确定性纯函数，重算代价=一次任务执行，比维护副本便宜。这正是论文的核心思想，也是大模型弹性训练重启 rank 的同一逻辑 <span class=\"tag inf\">推断</span></dd>\n<dt>⑥ 常见误区</dt><dd>「Self loop 保护完备」——只挡了重派给同一个崩溃 worker <span class=\"loc\">master/master.go:235-237</span>，但 Health() 只认 IDLE <span class=\"loc\">master/workerInfo.go:27-32</span>，BUSY 的健康 worker 不会被选中，可派对象少时可能长时间空转 <span class=\"tag src\">源码</span>+<span class=\"tag inf\">推断</span>。「orDone 能去重」——未见对同一任务重复完成的去重逻辑 <span class=\"tag unk\">未确认</span></dd>\n</dl></div>"}, {"title": "命令行与运维入口", "html": "\n<div class=\"card\"><dl class=\"six\">\n<dt>① 作用</dt><dd>三种启动形态：单机一体、多进程 master、多进程 worker；外加顺序参考版。</dd>\n<dt>② 关键文件</dt><dd>\n骨架：mrcoordinator <span class=\"loc\">src/main/mrcoordinator.go:17</span>（用法 <code>mrcoordinator sockname pg*.txt</code>）、mrworker <span class=\"loc\">src/main/mrworker.go:19</span>（<code>mrworker wc.so sockname</code>）、mrsequential <span class=\"loc\">src/main/mrsequential.go:25</span> <span class=\"tag src\">源码</span><br>\n完整版：cmd/main.go（单机）/cmd/master.go/cmd/worker.go，cobra 解析 6 个 flag <span class=\"loc\">util.go:52-59</span> <span class=\"tag src\">源码</span></dd>\n<dt>③ 关键参数</dt><dd>-i 输入（必填）、-p 插件（必填）、-r=1、-w=4、--port=10000、-m=true <span class=\"loc\">util.go:52-59</span>，全部脚本提取 <span class=\"tag src\">源码</span></dd>\n<dt>④ 调用链</dt><dd>ParseArg 里 filepath.Glob 展开输入与插件通配符 <span class=\"loc\">util.go:30-46</span> → MasterIP=\":\"+port <span class=\"loc\">util.go:48</span> → 单机模式 worker 端口=fmt(\":1000%d\",i+1) <span class=\"loc\">util.go:82</span> <span class=\"tag src\">源码</span></dd>\n<dt>⑤ 设计动机</dt><dd>同一二进制三种子命令，部署形态切换零重编译 <span class=\"tag inf\">推断</span>（结构 <span class=\"tag src\">源码</span>）。</dd>\n<dt>⑥ 常见误区</dt><dd>-w 在 master 侧是「worker 总数」、在 worker 侧是「自己的 ID」——usage 原文写明但极易传错 <span class=\"loc\">util.go:57</span> <span class=\"tag src\">源码</span>。日志级别 init 里硬编码 TraceLevel <span class=\"loc\">master/mainInterface.go:23-25</span>，生产没法关 <span class=\"tag src\">源码</span></dd>\n</dl></div>"}, {"title": "构建、测试与调试", "html": "\n<div class=\"card\"><dl class=\"six\">\n<dt>① 作用</dt><dd>骨架的真正价值：一套「验收标准」测试 + 故障注入插件，任何实现都能被它拷打。</dd>\n<dt>② 关键文件·函数</dt><dd>\n7 个测试 <span class=\"loc\">src/mr/mr_test.go</span>：TestWc(:9)/TestIndexer(:25)/TestMapParallel(:42)/TestReduceParallel(:62)/TestJobCount(:79)/TestEarlyExit(:97)/TestCrashWorker(:130) <span class=\"tag src\">源码</span><br>\n构建：make mr → go build -race 三个 main + 8 个 -buildmode=plugin 插件 <span class=\"loc\">src/Makefile mr-build</span> <span class=\"tag src\">源码</span></dd>\n<dt>③ 关键参数</dt><dd>-race 竞态检测默认开；go1.17.0~1.17.5 的 x86 Mac 自动关（check-version 分支）<span class=\"loc\">src/Makefile</span> <span class=\"tag src\">源码</span>+<span class=\"tag cmt\">注释/文档</span>（注释原话：\"-race with plug-ins on x86 MacOS 12 with go1.17 before 1.17.6 sometimes crash.\"）</dd>\n<dt>④ 测试机制（怎么证明并行/容错）</dt><dd>\n并行证明：mtiming/rtiming 插件写 <code>mr-worker-phase-pid</code> 标记文件，扫目录+kill(pid,0) 探活数同伴 <span class=\"loc\">src/mrapps/mtiming.go:19-62 nparallel</span> <span class=\"tag src\">源码</span>——C 程序员秒懂：kill 0 信号就是探活。<br>\n执行次数证明：jobcount 插件每次 Map 往共享文件追加一行，Reduce 数行数必须=8 <span class=\"loc\">src/mr/mr_test.go:90</span> <span class=\"tag src\">源码</span><br>\n崩溃恢复证明：crash.so 分布式 vs nocrash.so 顺序版，cmp 对账 <span class=\"loc\">src/mr/mr_test.go:139-156</span> <span class=\"tag src\">源码</span><br>\n早退检测：TestEarlyExit 在第一个进程退出瞬间快照输出，全部退出后再比对——输出不许再变 <span class=\"loc\">src/mr/mr_test.go:97-128</span> <span class=\"tag src\">源码</span></dd>\n<dt>⑤ 设计动机</dt><dd>用「文件系统当共享黑板」做进程间观测，不引入任何监控组件——测试自身零依赖 <span class=\"tag inf\">推断</span>（机制 <span class=\"tag src\">源码</span>）。</dd>\n<dt>⑥ 常见误区</dt><dd>「测试挂了是实现错」——也可能是插件与主程序 Go 版本/依赖不一致导致 plugin.Open 失败；先跑 mrsequential 排除环境问题 <span class=\"tag inf\">推断</span>。完整版测试只有 master 单测（mock RPC 客户端）<span class=\"loc\">master/master_test.go</span>，无端到端崩溃测试 <span class=\"tag src\">源码</span></dd>\n</dl></div>"}], "glossary": [{"zh": "映射", "en": "Map", "def": "用户提供的纯函数：输入 (文件名,内容)，输出一组中间 KV。骨架签名 func(string,string)[]mr.KeyValue（src/mrapps/wc.go:19）。"}, {"zh": "归约", "en": "Reduce", "def": "用户提供的聚合函数：输入 (key, 该 key 的全部 values)，输出一个字符串。wc 里就是 len(values)（src/mrapps/wc.go:37）。"}, {"zh": "洗牌", "en": "Shuffle", "def": "把散在各 mapper 的中间 KV 按分区规则搬运/汇聚到对应 reducer 的过程：写桶（分区）+ 拉取 + 排序。"}, {"zh": "分区函数", "en": "Partitioner", "def": "决定 KV 进哪个 reduce 桶。骨架 ihash(key)%nReduce（FNV-1a）；BWbwchen 为 round-robin（worker/worker.go:81），后者需 merge 二阶段补救。"}, {"zh": "协调者", "en": "Coordinator / Master", "def": "派任务、管状态、判超时的单点大脑。骨架 coordinator.go，完整版 master/master.go。"}, {"zh": "工作者", "en": "Worker", "def": "干活的进程/goroutine：跑 Map 或 Reduce，向 master 汇报。"}, {"zh": "中间文件", "en": "Intermediate File", "def": "Map 输出按桶落盘的文件，M×R 个。骨架约定 mr-X-Y；BWbwchen 写 /dev/shm/imd-uuid-task.txt。"}, {"zh": "幂等", "en": "Idempotent", "def": "同一操作执行多次效果与一次相同。Map/Reduce 确定性重算安全的前提，是任务重派容错的理论根基。"}, {"zh": "原子重命名", "en": "Atomic Rename", "def": "写临时文件再 os.Rename 到最终名。rename 在同一文件系统内是原子的，读者要么看到旧文件要么看到完整新文件，不会看到半截（lab 文档要求）。"}, {"zh": "远程过程调用", "en": "RPC (Remote Procedure Call)", "def": "像调本地函数一样调另一进程的方法。骨架用 net/rpc+gob over Unix socket；完整版用 gRPC+protobuf over TCP。"}, {"zh": "Unix 域套接字", "en": "Unix Domain Socket", "def": "本机进程间通信通道，走文件系统路径不走网络栈，比 TCP loopback 少一层协议开销（src/mr/coordinator.go:31）。"}, {"zh": "gob 编码", "en": "gob", "def": "Go 标准库二进制序列化格式，net/rpc 默认编码。只序列化大写开头的导出字段。"}, {"zh": "FNV-1a 哈希", "en": "FNV-1a Hash", "def": "轻量非加密哈希：逐字节异或再乘素数。ihash 用它 & 0x7fffffff 清符号位保证桶号非负（src/mr/worker.go:18-22）。"}, {"zh": "Go 插件", "en": "Go Plugin (-buildmode=plugin)", "def": "把 Go 包编译成 .so，运行时 plugin.Open+Lookup 加载，类比 C 的 dlopen/dlsym。仅 Linux/macOS/FreeBSD 支持。"}, {"zh": "临时内存文件系统", "en": "tmpfs (/dev/shm)", "def": "用物理内存模拟的文件系统，读写即内存速度，掉电即空。BWbwchen 默认把中间文件写这里（worker/worker.go:175）。"}, {"zh": "背压", "en": "Backpressure", "def": "下游消费不动时让上游阻塞的机制。缓冲 100 的 chan KV 满了 Emit 就阻塞，天然限流（worker/emit.go:9,13）。"}, {"zh": "通道", "en": "Go Channel", "def": "goroutine 间的类型安全队列，select 可同时等多个 channel。类比 C 的带锁环形缓冲+条件变量。"}, {"zh": "竞态检测器", "en": "Race Detector (-race)", "def": "Go 工具链运行时插桩，检测无锁并发读写。make mr 默认开启（src/Makefile）。"}, {"zh": "探活信号", "en": "kill(pid, 0)", "def": "发 0 号信号不做任何事，只检查进程是否存在。测试插件用它数活着的同伴（src/mrapps/mtiming.go:45）。"}, {"zh": "确定性函数", "en": "Deterministic Function", "def": "同输入必同输出、无副作用的函数。crash 插件 Reduce 先 sort values 就是为了输出确定性（src/mrapps/crash.go:48-53）。"}], "checks": [{"level": "src", "text": "骨架 Coordinator 结构体为空，任务表/RPC handler 均为作业留白", "loc": "src/mr/coordinator.go:10-13"}, {"level": "src", "text": "nReduce=10 是 main 里的硬编码实参，不是 CLI 参数", "loc": "src/main/mrcoordinator.go:23"}, {"level": "src", "text": "骨架 RPC 走 Unix socket + net/rpc(HTTP)，每次 call 新建连接", "loc": "src/mr/coordinator.go:31; src/mr/worker.go:70-83"}, {"level": "src", "text": "ihash = FNV-1a 32bit & 0x7fffffff（清符号位）", "loc": "src/mr/worker.go:18-22"}, {"level": "src", "text": "顺序版排序+双指针分组，输出格式 '%v %v\\n'", "loc": "src/main/mrsequential.go:59-84"}, {"level": "src", "text": "crash 插件：<330/1000 崩溃，330~659/1000 睡 0~10000ms", "loc": "src/mrapps/crash.go:20-32"}, {"level": "src", "text": "BWbwchen 分区是 round-robin，与 key 无关", "loc": "worker/worker.go:81"}, {"level": "src", "text": "BWbwchen 中间文件默认写 /dev/shm（-m 默认 true）", "loc": "worker/worker.go:175; util.go:59"}, {"level": "src", "text": "BWbwchen 中间文件直接 os.Create 覆写，无临时文件+rename", "loc": "worker/worker.go:180"}, {"level": "src", "text": "Map/Reduce RPC 超时 20s；Health 5ms；注册 2s；IMD/End 1s", "loc": "master/rpcClient.go:40,65,116; worker/rpcClient.go:35,61,89"}, {"level": "src", "text": "checkWorkersHealth 函数体全部被注释，1s Ticker 空转", "loc": "master/workerhealth.go:13,22-33"}, {"level": "src", "text": "崩溃重派链：crashChan → orDone → availableWorkers → taskStates.Load → 重发", "loc": "master/master.go:218-255"}, {"level": "src", "text": "map 任务数=worker 数；输入按行数均分，余数前几个 worker 各+1 行", "loc": "master/master.go:104,108-122"}, {"level": "src", "text": "worker 端按行号截取仍从头 scan 全文件", "loc": "worker/worker.go:126-133"}, {"level": "src", "text": "MrContext channel 缓冲 100；每分片/每桶/每任务各一个 goroutine", "loc": "worker/emit.go:9; worker/worker.go:60,143; master/master.go:215"}, {"level": "src", "text": "输出文件按 worker ID 命名 mr-out-<ID>.txt", "loc": "worker/worker.go:205"}, {"level": "src", "text": "测试用标记文件+kill(pid,0) 证明并行；jobcount 数执行次数；cmp 对账顺序版", "loc": "src/mrapps/mtiming.go:19-62; src/mr/mr_test.go:79-93,130-157"}, {"level": "src", "text": "make mr 默认 -race；go1.17.0-5 x86 Mac 自动关闭", "loc": "src/Makefile check-version"}, {"level": "cmt", "text": "10 秒重派超时是 lab 文档要求：\"for this lab, use ten seconds\"", "loc": "官方 lab-mr.html（骨架源码未实现）"}, {"level": "cmt", "text": "原子写要求文档原话：\"using a temporary file and atomically renaming it once it is completely written\"", "loc": "官方 lab-mr.html"}, {"level": "cmt", "text": "『连续 3 次 unknown 判死』注释原话：\"If there are 3 continuous unknow, we thought that that worker is dead.\"——未实现", "loc": "master/workerhealth.go:9"}, {"level": "cmt", "text": "顺序版与真实 MapReduce 的差异注释：\"all the intermediate data is in one place … rather than being partitioned into NxM buckets\"", "loc": "src/main/mrsequential.go:53-57"}, {"level": "cmt", "text": "coordinatorSock 注释写 /var/tmp，代码实际 /tmp——注释与实现不一致", "loc": "src/mr/util.go:71 vs :75"}, {"level": "inf", "text": "单 master 无持久化是刻意简化：短作业重跑比 WAL 便宜", "loc": "master/master.go（无持久化代码）"}, {"level": "inf", "text": "tmpfs 加速的代价：掉电即丢、占物理内存、macOS 不可用", "loc": "worker/worker.go:175"}, {"level": "inf", "text": "channel 缓冲构成天然背压；数据面直连让 master 只传元数据", "loc": "worker/emit.go:9; worker/rpcClient.go:84"}, {"level": "inf", "text": "BWbwchen 输出按 worker ID 命名，worker 复用跑多个 reduce 任务时可能覆盖", "loc": "worker/worker.go:205（未见防覆盖处理）"}, {"level": "inf", "text": "大模型映射表（DDP↔Map、MoE all-to-all↔Shuffle、AllReduce↔Reduce）为教学类比", "loc": "首页映射表"}, {"level": "unk", "text": "骨架的任务超时/重派/去重逻辑——留白，未在源码中确认", "loc": "src/mr/coordinator.go"}, {"level": "unk", "text": "BWbwchen orDone 对同一任务重复完成的去重——未在源码中确认", "loc": "master/master.go:175-201"}, {"level": "unk", "text": "Map goroutine panic 后 done channel 永不凑齐的恢复路径——未见 recover", "loc": "worker/worker.go:58-93"}]};
+</script>
+<script>
+/* ================= 导航与主题 ================= */
+const PAGES=[["home","首页·全景"],["flow","主流程动画"],["modules","九大模块"],["structs","数据结构"],["params","参数手册"],["glossary","术语表"],["check","自检清单"]];
+const nav=document.getElementById('nav');
+PAGES.forEach(([id,label])=>{const b=document.createElement('button');b.textContent=label;b.dataset.page=id;b.onclick=()=>goto(id);nav.appendChild(b);});
+function goto(id){
+  document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='page-'+id));
+  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.page===id));
+  window.scrollTo({top:0});
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+}
+document.querySelectorAll('[data-goto]').forEach(a=>a.onclick=e=>{e.preventDefault();goto(a.dataset.goto);});
+const themeBtn=document.getElementById('themeBtn');
+function setTheme(t){document.documentElement.dataset.theme=t;themeBtn.textContent=t==='dark'?'☀️':'🌙';try{localStorage.setItem('mr-theme',t)}catch(e){}}
+themeBtn.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+try{const saved=localStorage.getItem('mr-theme');if(saved)setTheme(saved);else if(matchMedia('(prefers-color-scheme: dark)').matches)setTheme('dark');}catch(e){}
+
+/* ================= 基线卡片 ================= */
+document.getElementById('baselineCard').innerHTML=
+ `<b>源码基线</b>（行号按此逐条校验）：<br>① MIT 6.5840 骨架 <code>~/git/mapreduce-6824</code> · ${DATA.facts.skeleton.baseline} · mr 相关 ${Object.values(DATA.facts.skeleton.line_counts).reduce((a,b)=>a+b,0)} 行<br>② BWbwchen/MapReduce <code>~/git/mapreduce-bw</code> · GitHub master commit b3b9f77（2023-11-07）· 核心 ${DATA.facts.full.line_counts['master/master.go']+DATA.facts.full.line_counts['worker/worker.go']+DATA.facts.full.line_counts['util.go']} 行（master+worker+util）`;
+
+/* ================= 架构图 ================= */
+const ARCH_NODES=[
+ {id:"coord",x:400,y:40,w:200,h:56,label:"Coordinator / Master",color:"var(--acc)",
+  detail:`<h3>Coordinator（协调者）<span class="tag src">源码</span></h3>
+  <p><b>作用</b>：唯一的大脑。切分任务、派活、盯着谁超时、宣布完工。不碰数据本身。</p>
+  <p><b>落点</b>：骨架 <span class="loc">src/mr/coordinator.go:52 MakeCoordinator</span>（留白作业，仅 server 脚手架完整）；完整版 <span class="loc">master/master.go:14 Master 结构体</span> + <span class="loc">master/mainInterface.go:27 StartMaster</span>。</p>
+  <p><b>动机</b>：单点大脑换取简单的全局视野——任务状态只有一份，不用分布式共识。代价是 coordinator 挂了全作业完蛋（lab 不要求 coordinator 容错 <span class="tag cmt">文档</span>）。</p>`},
+ {id:"w0",x:80,y:190,w:170,h:52,label:"Worker-0 (Map)",color:"var(--map)",
+  detail:`<h3>Map Worker <span class="tag src">源码</span></h3>
+  <p><b>作用</b>：领一份输入分片，跑用户的 Map 函数，把产出的 KV 按分区函数写进 nReduce 个中间文件。</p>
+  <p><b>落点</b>：骨架 <span class="loc">src/mr/worker.go:28 Worker()</span>（留白）+ <span class="loc">:70 call()</span> RPC 客户端；完整版 <span class="loc">worker/worker.go:50 (*Worker).Map</span>。</p>
+  <p><b>关键参数</b>：分区 <span class="loc">worker.go:18 ihash</span>（FNV-1a & 0x7fffffff）；BWbwchen 用 round-robin <span class="loc">worker/worker.go:81</span>。</p>`},
+ {id:"w1",x:330,y:190,w:170,h:52,label:"Worker-1 (Map) 💥",color:"var(--crash)",
+  detail:`<h3>会崩溃的 Worker <span class="tag src">源码</span></h3>
+  <p><b>作用</b>：同上，但它是故障注入的靶子。crash 插件 33% 概率 <code>os.Exit(1)</code>、33% 概率睡 0~10s。</p>
+  <p><b>落点</b>：<span class="loc">src/mrapps/crash.go:20 maybeCrash</span>（big.NewInt(1000)，rr<330 崩溃）；完整版故障检测在 <span class="loc">master/rpcClient.go:40</span> 的 20s RPC 超时。</p>
+  <p><b>误区</b>：worker 崩溃 ≠ 任务失败。任务会被重派——只要 Map/Reduce 是确定性纯函数，重算就安全。</p>`},
+ {id:"w2",x:580,y:190,w:170,h:52,label:"Worker-2 (Reduce)",color:"var(--reduce)",
+  detail:`<h3>Reduce Worker <span class="tag src">源码</span></h3>
+  <p><b>作用</b>：从所有 mapper 拉走属于自己的中间桶（Shuffle 读端），排序、按 key 分组、跑 Reduce、写 <code>mr-out-N</code>。</p>
+  <p><b>落点</b>：顺序版参考 <span class="loc">src/main/mrsequential.go:59-84</span>（sort + 双指针分组）；完整版 <span class="loc">worker/worker.go:190 (*Worker).Reduce</span> + <span class="loc">:198 GetIMDData 拉数据</span>。</p>`},
+ {id:"imd",x:200,y:330,w:180,h:52,label:"中间文件 mr-X-Y",color:"var(--shuffle)",
+  detail:`<h3>中间文件（Intermediate Files）<span class="tag src">源码</span></h3>
+  <p><b>作用</b>：Map 与 Reduce 之间的「传送带」，M 个 mapper × R 个桶 = M×R 个文件。</p>
+  <p><b>落点</b>：命名约定 <span class="loc">lab-mr.html 文档</span> <code>mr-X-Y</code>（X=map 任务号,Y=reduce 桶号）<span class="tag cmt">文档</span>；BWbwchen 实际写 <span class="loc">worker/worker.go:175-177</span>：<code>/dev/shm/imd-&lt;uuid&gt;-&lt;taskId&gt;.txt</code>（inRAM=true）或 <code>output/imd-…</code>。</p>
+  <p><b>原子性</b>：文档要求临时文件 + <code>os.Rename</code> 原子替换，防止读到半截文件 <span class="tag cmt">文档</span>；BWbwchen 直接 <code>os.Create</code> 覆写 <span class="loc">worker/worker.go:180</span>，<b>未实现原子写</b> <span class="tag src">源码</span>。</p>`},
+ {id:"out",x:480,y:330,w:180,h:52,label:"输出 mr-out-0..R-1",color:"var(--reduce)",
+  detail:`<h3>最终输出 <span class="tag src">源码</span></h3>
+  <p><b>作用</b>：每个 reduce 任务一个文件，格式 <code>key value\\n</code>。</p>
+  <p><b>落点</b>：格式约定 <span class="loc">src/main/mrsequential.go:81</span> <code>fmt.Fprintf(ofile,"%v %v\\n",…)</code>；BWbwchen <span class="loc">worker/worker.go:205,225</span> <code>mr-out-&lt;workerID&gt;.txt</code>。</p>
+  <p><b>误区</b>：BWbwchen 输出文件按 worker ID 命名而不是 reduce 任务号——worker 复用做多个 reduce 任务时后写覆盖先写 <span class="tag inf">推断</span>（源码未见防覆盖处理）。</p>`},
+ {id:"rpc",x:40,y:40,w:220,h:56,label:"RPC 通道",color:"var(--acc2)",
+  detail:`<h3>RPC 协议栈 <span class="tag src">源码</span></h3>
+  <p><b>骨架</b>：Go 标准库 <code>net/rpc</code>（HTTP 承载 + gob 编码）走 <b>Unix domain socket</b>：<span class="loc">src/mr/coordinator.go:31 net.Listen("unix",sockname)</span>，socket 名 <span class="loc">src/mr/util.go:75 "/tmp/5840-mr-"+随机20位</span>。每次 call 都新建连接再关 <span class="loc">src/mr/worker.go:72-76</span>。</p>
+  <p><b>完整版</b>：gRPC + protobuf，master 两个服务 <span class="loc">rpc/master.proto:4-8</span>（WorkerRegister/UpdateIMDInfo），worker 五个 <span class="loc">rpc/worker.proto:4-12</span>（Map/Reduce/GetIMDData/End/Health）。</p>
+  <p><b>方向差异</b>：骨架是 worker <b>拉活</b>（poll）；完整版是 master <b>推活</b>（push，master 反向调 worker.Map）<span class="tag src">源码</span>。</p>`},
+ {id:"plugin",x:700,y:40,w:180,h:56,label:"应用插件 *.so",color:"var(--warn)",
+  detail:`<h3>Go Plugin 机制 <span class="tag src">源码</span></h3>
+  <p><b>作用</b>：用户的 Map/Reduce 编译成 <code>.so</code>，worker 运行时 <code>plugin.Open</code>+<code>Lookup("Map")</code> 动态加载——框架与业务解耦，像 C 的 dlopen/dlsym。</p>
+  <p><b>落点</b>：<span class="loc">src/main/mrworker.go:32 loadPlugin</span>；<span class="loc">worker/mainInterface.go:53 loadPlugin</span>。构建命令 <span class="loc">src/Makefile mr-build</span>：<code>go build -buildmode=plugin wc.go</code>。</p>
+  <p><b>坑</b>：Go plugin 只支持 Linux/macOS/FreeBSD，且主程序与插件的依赖版本必须完全一致，否则加载报错 <span class="tag inf">推断（Go 官方限制，非本仓库源码）</span>。</p>`}
+];
+const ARCH_EDGES=[["coord","w0"],["coord","w1"],["coord","w2"],["w0","imd"],["w1","imd"],["imd","w2"],["w2","out"],["rpc","coord"],["plugin","w0"]];
+function renderArch(){
+  const box=document.getElementById('archSvgBox');
+  let s=`<svg viewBox="0 0 920 420" role="img" aria-label="MapReduce 架构图">`;
+  const nc={};ARCH_NODES.forEach(n=>nc[n.id]={cx:n.x+n.w/2,cy:n.y+n.h/2});
+  ARCH_EDGES.forEach(([a,b])=>{const p=nc[a],q=nc[b];
+    s+=`<line x1="${p.cx}" y1="${p.cy}" x2="${q.cx}" y2="${q.cy}" stroke="var(--line)" stroke-width="2"/>`;});
+  ARCH_NODES.forEach(n=>{
+    s+=`<g class="node-click" data-node="${n.id}" tabindex="0"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${n.color}" opacity="0.14" stroke="${n.color}" stroke-width="1.6"/><text x="${n.x+n.w/2}" y="${n.y+n.h/2+5}" text-anchor="middle" font-size="14.5" font-weight="600" fill="var(--fg)">${n.label}</text></g>`;});
+  s+=`<text x="460" y="410" text-anchor="middle" font-size="12" fill="var(--fg2)">数据流：输入分片 → Map → M×R 中间桶 → (Shuffle 拉取+排序) → Reduce → R 个输出文件</text></svg>`;
+  box.innerHTML=s;
+  box.querySelectorAll('.node-click').forEach(g=>{
+    const show=()=>{const n=ARCH_NODES.find(x=>x.id===g.dataset.node);
+      document.getElementById('archDetail').innerHTML=n.detail;
+      box.querySelectorAll('rect').forEach(r=>r.setAttribute('stroke-width','1.6'));
+      g.querySelector('rect').setAttribute('stroke-width','3.5');};
+    g.addEventListener('click',show);
+    g.addEventListener('keydown',e=>{if(e.key==='Enter')show();});
+  });
+}
+renderArch();
+
+/* ================= 主流程动画 ================= */
+const STEPS_FAST=[
+ {t:"提交作业",phase:"setup",hl:["coord"],
+  d:`<b>输入</b>：pg-*.txt 文件列表 + wc.so 插件 + nReduce。 <b>处理</b>：coordinator 启动，登记 M 个 map 任务（骨架里 M=文件数）。 <b>输出</b>：一张待派任务表。<br><span class="loc">src/main/mrcoordinator.go:23 MakeCoordinator(sock,files,10)</span> <span class="tag src">源码</span>；BWbwchen 按行数把每个文件切给 nWorker 份 <span class="loc">master/master.go:100 distributeWork</span> <span class="tag src">源码</span>`},
+ {t:"Worker 就位",phase:"setup",hl:["w0","w1","w2","rpc"],
+  d:`骨架：worker 进程启动、加载插件，之后<b>主动拉活</b>（示例 RPC：<span class="loc">src/mr/worker.go:43 CallExample</span>）。BWbwchen：worker 起 gRPC server 并<b>注册自己</b> <span class="loc">worker/mainInterface.go:35 WorkerRegister</span>，master 忙等凑齐人数 <span class="loc">master/master.go:83 waitForEnoughWorker</span> <span class="tag src">源码</span>`},
+ {t:"领取 Map 任务",phase:"map",hl:["coord","w0","w1"],
+  d:`骨架契约：worker 发 RPC 要任务，coordinator 从任务表挑一个 Idle 的标记 InProgress 并记时间戳（作业要求，骨架留白 <span class="tag unk">未实现</span>）。BWbwchen：master 直接推 <span class="loc">master/master.go:217 ms.client.Map(...)</span>，每个任务一个 goroutine <span class="tag src">源码</span>`},
+ {t:"执行 Map 函数",phase:"map",hl:["w0","w1","plugin"],
+  d:`<b>输入</b>：(文件名, 文件内容)。 <b>处理</b>：wc.so 的 Map 按非字母切词，每词吐 <code>(word,"1")</code>。 <b>输出</b>：KV 流。<br><span class="loc">src/mrapps/wc.go:19-32 Map</span> <span class="tag src">源码</span>；BWbwchen 用 <code>ctx.EmitIntermediate(w,"1")</code> 投进缓冲 100 的 channel <span class="loc">mrapps/wc.go:31 + worker/emit.go:9,13</span> <span class="tag src">源码</span>`},
+ {t:"分区（Partition）",phase:"shuffle",hl:["w0","imd"],
+  d:`每个 KV 按分区函数选桶：<b>骨架</b> <code>ihash(key)%nReduce</code>，FNV-1a 哈希清符号位 <span class="loc">src/mr/worker.go:18-22</span> <span class="tag src">源码</span>——同词必同桶。<b>BWbwchen</b> <code>i=(i+1)%nReduce</code> 轮流分 <span class="loc">worker/worker.go:81</span> <span class="tag src">源码</span>——同词会散桶，需 merge 二阶段补救。`},
+ {t:"写中间文件",phase:"shuffle",hl:["imd"],
+  d:`M 个 mapper 各写 R 个桶 → M×R 个文件。文档要求<b>临时文件+原子 rename</b>防止半截文件 <span class="tag cmt">文档：'using a temporary file and atomically renaming it'</span>。BWbwchen 写 <code>/dev/shm/imd-uuid-task.txt</code>（默认 inRAM=true）<span class="loc">worker/worker.go:175</span>，JSON 编码 <span class="loc">:170 json.Marshal</span>，无原子 rename <span class="tag src">源码</span>`},
+ {t:"上报完成",phase:"map",hl:["w0","coord"],
+  d:`worker 告诉 coordinator「map 任务 X 完成，中间文件在这些位置」。BWbwchen：<span class="loc">worker/worker.go:102 UpdateIMDInfo</span> → master 把 (IP,文件名) 记进对应 ReduceTaskInfo <span class="loc">master/master.go:55-67</span> <span class="tag src">源码</span>。骨架只需报任务号（文件位置由命名约定推出）<span class="tag inf">推断</span>`},
+ {t:"Map 全部完成 → 开 Reduce",phase:"reduce",hl:["coord","w2"],
+  d:`coordinator 确认 M 个 map 全完成才发 reduce 任务（reduce 要读<b>所有</b> mapper 的桶）。BWbwchen 用 orDone channel 数完成事件 <span class="loc">master/master.go:175-201 orDone</span>，凑齐 len(MapTasks) 才进入 distributeReduceTask <span class="loc">master/mainInterface.go:47-49</span> <span class="tag src">源码</span>`},
+ {t:"Shuffle：拉取+排序",phase:"shuffle",hl:["w2","imd"],
+  d:`<b>输入</b>：R 号桶的全部 M 份文件。 <b>处理</b>：reducer 逐个拉取（BWbwchen 走 GetIMDData RPC <span class="loc">worker/worker.go:198</span>），合并后按 key 排序 <span class="loc">worker/worker.go:203 sort.Sort(byKey)</span>。 <b>输出</b>：全局有序的 KV 大数组。顺序版参考：<span class="loc">src/main/mrsequential.go:59</span> <span class="tag src">源码</span>`},
+ {t:"分组执行 Reduce",phase:"reduce",hl:["w2"],
+  d:`双指针扫描：相同 key 的一段 values 交给 Reduce 函数。wc 的 Reduce 就是 <code>len(values)</code> <span class="loc">src/mrapps/wc.go:37-40</span>。分组循环 <span class="loc">src/main/mrsequential.go:68-84</span> / <span class="loc">worker/worker.go:212-228</span> <span class="tag src">源码</span>`},
+ {t:"写最终输出",phase:"reduce",hl:["out"],
+  d:`每个 reduce 任务写一个 <code>mr-out-N</code>，行格式 <code>key value</code> <span class="loc">src/main/mrsequential.go:81</span> <span class="tag src">源码</span>。BWbwchen 文件名用 worker ID <span class="loc">worker/worker.go:205</span>——与任务号解耦是个隐患 <span class="tag inf">推断</span>`},
+ {t:"完工退出",phase:"done",hl:["coord","out"],
+  d:`coordinator 的 Done() 返回 true，main 睡 1s 退出 <span class="loc">src/main/mrcoordinator.go:24-28</span>。BWbwchen master 给每个 worker 发 End RPC，worker 收 EndChan 后睡 500ms 再关 server <span class="loc">worker/mainInterface.go:44-48</span> <span class="tag src">源码</span>。测试用 <code>sort mr-out-* | cmp</code> 与顺序版对账 <span class="loc">src/mr/util.go:104 mergeOutput + :158 runCmp</span> <span class="tag src">源码</span>`}
+];
+const STEPS_SLOW=JSON.parse(JSON.stringify(STEPS_FAST));
+STEPS_SLOW[3]={t:"Worker-1 执行中崩溃 💥",phase:"crash",hl:["w1"],
+ d:`crash.so 的 maybeCrash：<code>crypto/rand</code> 取 [0,1000)，<b>&lt;330 → os.Exit(1) 立即崩溃</b>；330~659 → 随机睡 0~10000ms <span class="loc">src/mrapps/crash.go:20-32</span> <span class="tag src">源码</span>。进程死了，它领的 map 任务停在 InProgress，中间文件可能只写了一半。`};
+STEPS_SLOW[4]={t:"故障检测：超时窗口",phase:"crash",hl:["coord","w1"],
+ d:`<b>骨架契约</b>：coordinator 发现任务 10s 未完成就重派 <span class="tag cmt">文档：'for this lab, use ten seconds'</span>（源码留白 <span class="tag unk">未实现</span>）。<b>BWbwchen</b>：master 调 Map 的 gRPC context 20s 超时 <span class="loc">master/rpcClient.go:40</span>，超时返回 false <span class="tag src">源码</span>。注意：它的「健康巡检」函数体整个被注释掉了 <span class="loc">master/workerhealth.go:22-33</span> <span class="tag src">源码</span>——真正兜底的是这个 RPC 超时。`};
+STEPS_SLOW[5]={t:"任务重派给健康 Worker",phase:"crash",hl:["coord","w0"],
+ d:`BWbwchen：Map 调用失败 → worker 标 UNKNOWN、UUID 进 crashChan → orDone 转发 → availableWorkers(1) 挑一个 IDLE 的 → 从 taskStates 找回原任务重发 <span class="loc">master/master.go:218-255</span> <span class="tag src">源码</span>。若重派对象==崩溃者本人，log.Panic("Self loop") <span class="loc">:235-237</span>。<b>为什么重算安全</b>：Map 是确定性函数，同一分片重算产出相同 KV；配合原子 rename，旧半截文件不可见 <span class="tag inf">推断+文档</span>。`};
+STEPS_SLOW[6]={t:"迟到的完成消息怎么办？",phase:"crash",hl:["coord"],
+ d:`经典竞态：worker 没死只是慢，重派后原 worker 也交了活——同一任务收到两次完成。骨架契约要求 coordinator <b>只认第一次</b>（任务已 Completed 就忽略）<span class="tag cmt">文档语义</span> <span class="tag unk">骨架未实现</span>。BWbwchen 的 orDone 按完成计数凑数，重复完成会多计数——未见去重保护 <span class="tag unk">未在源码中确认</span>。测试 TestJobCount 用 jobcount 插件验证 map 恰好执行 8 次 <span class="loc">src/mr/mr_test.go:79-93</span> <span class="tag src">源码</span>。`};
+STEPS_SLOW[10]={t:"崩溃恢复后对账",phase:"done",hl:["out"],
+ d:`TestCrashWorker：crash.so 跑分布式版，nocrash.so 跑顺序版，<code>cmp</code> 两者输出必须一致 <span class="loc">src/mr/mr_test.go:130-157</span> <span class="tag src">源码</span>。crash 插件的 Reduce 先 sort.Strings(values) 再 join，保证值顺序确定 <span class="loc">src/mrapps/crash.go:48-53</span>——否则重派导致的 values 顺序差异会让 cmp 误报 <span class="tag src">源码</span>。`};
+
+let curStep=0,curPath='fast',playing=false,playTimer=null;
+const FLOW_POS={coord:{x:360,y:20,w:200,h:46},w0:{x:40,y:130,w:160,h:44},w1:{x:280,y:130,w:160,h:44},w2:{x:520,y:130,w:170,h:44},imd:{x:180,y:250,w:180,h:44},out:{x:500,y:250,w:180,h:44},plugin:{x:740,y:20,w:140,h:46},rpc:{x:40,y:20,w:170,h:46}};
+const PHASE_COLOR={setup:"var(--acc)",map:"var(--map)",shuffle:"var(--shuffle)",reduce:"var(--reduce)",crash:"var(--crash)",done:"var(--ok)"};
+function steps(){return curPath==='fast'?STEPS_FAST:STEPS_SLOW;}
+function renderFlow(){
+  const st=steps()[curStep];
+  const box=document.getElementById('flowSvgBox');
+  let s=`<svg viewBox="0 0 920 320" role="img" aria-label="主流程第${curStep+1}步">`;
+  const labels={coord:"Coordinator",w0:"Worker-0",w1:"Worker-1",w2:"Worker-2 (Reduce)",imd:"中间文件桶",out:"mr-out-*",plugin:"wc.so 插件",rpc:"RPC 通道"};
+  const centers={};Object.entries(FLOW_POS).forEach(([k,p])=>centers[k]={x:p.x+p.w/2,y:p.y+p.h/2});
+  [["coord","w0"],["coord","w1"],["coord","w2"],["w0","imd"],["w1","imd"],["imd","w2"],["w2","out"],["plugin","w0"],["plugin","w1"],["rpc","coord"]].forEach(([a,b])=>{
+    const act=st.hl.includes(a)&&st.hl.includes(b);
+    s+=`<line x1="${centers[a].x}" y1="${centers[a].y}" x2="${centers[b].x}" y2="${centers[b].y}" stroke="${act?PHASE_COLOR[st.phase]:'var(--line)'}" stroke-width="${act?3:1.5}" ${act?'stroke-dasharray="7 5"':''}><animate attributeName="stroke-dashoffset" from="24" to="0" dur="0.9s" repeatCount="indefinite"/></line>`;});
+  Object.entries(FLOW_POS).forEach(([k,p])=>{
+    const hot=st.hl.includes(k);const col=hot?PHASE_COLOR[st.phase]:'var(--fg2)';
+    let lbl=labels[k];
+    if(curPath==='slow'&&k==='w1'&&curStep>=3&&curStep<5)lbl="Worker-1 💥";
+    s+=`<g><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="9" fill="${col}" opacity="${hot?0.22:0.06}" stroke="${col}" stroke-width="${hot?2.5:1}"/><text x="${p.x+p.w/2}" y="${p.y+p.h/2+5}" text-anchor="middle" font-size="13.5" font-weight="${hot?700:400}" fill="var(--fg)">${lbl}</text></g>`;});
+  s+=`</svg>`;
+  box.innerHTML=s;
+  document.getElementById('stepInfo').innerHTML=`<h3><span style="color:${PHASE_COLOR[st.phase]}">●</span> 第 ${curStep+1}/${steps().length} 步 · ${st.t}</h3><p>${st.d}</p>`;
+  document.getElementById('stepCounter').textContent=`${curStep+1} / ${steps().length} · ${curPath==='fast'?'快路径':'慢路径(崩溃)'}`;
+  document.getElementById('prevBtn').disabled=curStep===0;
+  document.getElementById('nextBtn').disabled=curStep===steps().length-1;
+}
+function stopPlay(){playing=false;clearInterval(playTimer);document.getElementById('playBtn').textContent='▶ 自动播放';}
+document.getElementById('prevBtn').onclick=()=>{stopPlay();if(curStep>0)curStep--;renderFlow();};
+document.getElementById('nextBtn').onclick=()=>{stopPlay();if(curStep<steps().length-1)curStep++;renderFlow();};
+document.getElementById('playBtn').onclick=()=>{
+  if(playing){stopPlay();return;}
+  playing=true;document.getElementById('playBtn').textContent='⏸ 暂停';
+  const tick=()=>{if(curStep<steps().length-1){curStep++;renderFlow();}else stopPlay();};
+  playTimer=setInterval(tick,+document.getElementById('speedSel').value);
+};
+document.getElementById('speedSel').onchange=()=>{if(playing){stopPlay();document.getElementById('playBtn').click();}};
+document.getElementById('pathSel').onchange=e=>{stopPlay();curPath=e.target.value;curStep=0;renderFlow();};
+renderFlow();
+
+/* ================= 模块页 ================= */
+const MODULES=DATA.modules;
+const modNav=document.getElementById('modNav');
+MODULES.forEach((m,i)=>{const b=document.createElement('button');b.className='chipbtn'+(i===0?' on':'');b.textContent=(i+1)+'. '+m.title;b.onclick=()=>{modNav.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById('modBody').innerHTML=m.html;};modNav.appendChild(b);});
+document.getElementById('modBody').innerHTML=MODULES[0].html;
+
+/* ================= 数据结构浏览器 ================= */
+let structRepo='all',structQ='';
+function renderStructs(){
+  const list=document.getElementById('structList');list.innerHTML='';
+  DATA.manual.structs.filter(s=>(structRepo==='all'||s.repo===structRepo)&&(!structQ||s.name.toLowerCase().includes(structQ)||s.fields.some(f=>f.field.toLowerCase().includes(structQ)))).forEach(s=>{
+    const d=document.createElement('details');d.className='struct';
+    const rows=s.fields.map(f=>`<tr><td><code>${f.field}</code></td><td><code>${f.type.replace(/</g,'&lt;')}</code></td><td class="loc">${s.file}:${f.line}</td></tr>`).join('');
+    d.innerHTML=`<summary><span>${s.name} <span class="sub" style="font-weight:400">${s.repo}</span></span><span class="loc">${s.file}:${s.line} · ${s.fields.length} 字段</span></summary><div class="inner">${s.fields.length?`<table><tr><th>字段</th><th>类型</th><th>行号</th></tr>${rows}</table>`:'<p class="sub">空结构体（无字段）——骨架的 Coordinator 是留学生作业留白；workerClient 是无状态 RPC 封装。</p>'}</div>`;
+    list.appendChild(d);});
+  if(!list.children.length)list.innerHTML='<p class="sub">无匹配。</p>';
+}
+document.getElementById('structSearch').oninput=e=>{structQ=e.target.value.toLowerCase();renderStructs();};
+document.querySelectorAll('[data-srepo]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-srepo]').forEach(x=>x.classList.remove('on'));b.classList.add('on');structRepo=b.dataset.srepo;renderStructs();});
+renderStructs();
+
+/* ================= 参数手册 ================= */
+let crit='all',paramQ='',paramSort='default';
+function renderParams(){
+  let rows=DATA.manual.params.filter(p=>(crit==='all'||p.criteria.includes(crit))&&(!paramQ||(p.name+p.effect+p.trap+p.default).toLowerCase().includes(paramQ)));
+  if(paramSort==='name')rows=[...rows].sort((a,b)=>a.name.localeCompare(b.name));
+  if(paramSort==='repo')rows=[...rows].sort((a,b)=>a.repo.localeCompare(b.repo));
+  if(paramSort==='ncrit')rows=[...rows].sort((a,b)=>b.criteria.length-a.criteria.length);
+  const tb=document.querySelector('#paramTable tbody');
+  tb.innerHTML=rows.map(p=>`<tr><td><b>${p.name}</b></td><td>${p.repo}</td><td><code>${p.default}</code></td><td class="loc">${p.loc}</td><td>${p.criteria.map(c=>`<span class="tag ${c==='影响大'?'src':c==='常调'?'inf':'cmt'}">${c}</span>`).join('')}</td><td>${p.effect}</td><td>${p.trap||'—'}</td></tr>`).join('')||'<tr><td colspan="7">无匹配</td></tr>';
+}
+document.getElementById('paramSearch').oninput=e=>{paramQ=e.target.value.toLowerCase();renderParams();};
+document.getElementById('paramSort').onchange=e=>{paramSort=e.target.value;renderParams();};
+document.querySelectorAll('[data-crit]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-crit]').forEach(x=>x.classList.remove('on'));b.classList.add('on');crit=b.dataset.crit;renderParams();});
+renderParams();
+
+/* ================= 术语表 ================= */
+const GLOSSARY=DATA.glossary;
+function renderGloss(q){
+  const el=document.getElementById('glossList');
+  el.innerHTML=GLOSSARY.filter(g=>!q||(g.zh+g.en+g.def).toLowerCase().includes(q)).map(g=>`<div class="glossary-item"><b>${g.zh}</b><span class="en">${g.en}</span><p>${g.def}</p></div>`).join('')||'<p class="sub">无匹配。</p>';
+}
+document.getElementById('glossSearch').oninput=e=>renderGloss(e.target.value.toLowerCase());
+renderGloss('');
+
+/* ================= 自检清单 ================= */
+let conf='all';
+function renderCheck(){
+  const el=document.getElementById('checkList');
+  const tagMap={src:['src','源码'],cmt:['cmt','注释/文档'],inf:['inf','推断'],unk:['unk','未确认']};
+  el.innerHTML=DATA.checks.filter(c=>conf==='all'||c.level===conf).map(c=>{const[cls,lab]=tagMap[c.level];return `<div class="checkitem"><span class="tag ${cls}">${lab}</span><div>${c.text} <span class="loc">${c.loc}</span></div></div>`;}).join('');
+}
+document.querySelectorAll('[data-conf]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-conf]').forEach(x=>x.classList.remove('on'));b.classList.add('on');conf=b.dataset.conf;renderCheck();});
+renderCheck();
+
+/* hash 路由 */
+const h=location.hash.slice(1);
+if(PAGES.some(p=>p[0]===h))goto(h);else goto('home');
+</script>
+</body>
+</html>

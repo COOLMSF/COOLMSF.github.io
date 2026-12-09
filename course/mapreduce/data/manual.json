@@ -1,0 +1,552 @@
+{
+ "criteria_doc": {
+  "影响大": "改变并行度、正确性或容错语义的参数",
+  "常调": "CLI 暴露、或做实验必须改动的参数",
+  "易误解": "命名/注释/文档与实际实现不一致，或默认值有坑"
+ },
+ "params": [
+  {
+   "name": "nReduce",
+   "repo": "6.5840骨架",
+   "default": "10（硬编码）",
+   "loc": "src/main/mrcoordinator.go:23",
+   "criteria": [
+    "影响大",
+    "易误解"
+   ],
+   "effect": "决定 reduce 任务数=输出文件数 mr-out-0..N-1，也决定每个 mapper 要写几个中间桶。",
+   "trap": "以为是命令行参数——其实是 main 里写死的第三个实参，改它要改代码重编译。"
+  },
+  {
+   "name": "任务重派超时",
+   "repo": "6.5840骨架",
+   "default": "10 秒（lab 文档要求）",
+   "loc": "官方 lab-mr.html 文档（源码未实现，需学生自己写）",
+   "criteria": [
+    "影响大",
+    "常调",
+    "易误解"
+   ],
+   "effect": "worker 领任务后 10s 未完成，coordinator 应把同一任务发给别的 worker。",
+   "trap": "这不是框架自带的：骨架里没有任何超时逻辑，是作业要求；文档原话 'for this lab, use ten seconds'。"
+  },
+  {
+   "name": "crash 插件崩溃概率",
+   "repo": "6.5840骨架",
+   "default": "33% 崩溃 + 33% 延迟0~10s + 34% 正常",
+   "loc": "src/mrapps/crash.go:23-28",
+   "criteria": [
+    "易误解"
+   ],
+   "effect": "crypto/rand 取 [0,1000)：<330 直接 os.Exit(1)；330~659 随机睡最多 10000ms；否则正常返回。",
+   "trap": "以为 crash.so 必崩——它是概率性的，测试靠反复重启 worker 兜底（mr_test.go:130 TestCrashWorker）。"
+  },
+  {
+   "name": "ihash 分区函数",
+   "repo": "6.5840骨架",
+   "default": "FNV-1a 32bit & 0x7fffffff",
+   "loc": "src/mr/worker.go:18-21",
+   "criteria": [
+    "影响大",
+    "易误解"
+   ],
+   "effect": "ihash(key)%nReduce 决定 key 进哪个 reduce 桶；同一 key 无论哪个 mapper 产出都进同一桶。",
+   "trap": "& 0x7fffffff 不是装饰：清掉符号位保证非负，否则 % 可能得负数导致数组越界。"
+  },
+  {
+   "name": "Done() 轮询间隔",
+   "repo": "6.5840骨架",
+   "default": "1 秒",
+   "loc": "src/main/mrcoordinator.go:24-26",
+   "criteria": [
+    "常调"
+   ],
+   "effect": "main 每秒问一次 Done()，全部任务完成后再睡 1s 退出。",
+   "trap": "最后多睡 1s 是给还在途的 RPC 留收尾时间，不是随手写的。"
+  },
+  {
+   "name": "RPC 通道",
+   "repo": "6.5840骨架",
+   "default": "Unix domain socket /tmp/5840-mr-<20位随机>",
+   "loc": "src/mr/util.go:73-78 coordinatorSock()",
+   "criteria": [
+    "易误解"
+   ],
+   "effect": "coordinator 与 worker 走本机 Unix socket + net/rpc(HTTP+gob)，不是 TCP 网络。",
+   "trap": "注释写 /var/tmp 但代码实际是 /tmp——注释与实现不一致的活例子（util.go:71 vs :75）。"
+  },
+  {
+   "name": "-r/--reduce",
+   "repo": "BWbwchen完整版",
+   "default": "1",
+   "loc": "util.go:56",
+   "criteria": [
+    "影响大",
+    "常调"
+   ],
+   "effect": "reducer 个数=输出文件数；也决定每个 map worker 的中间桶数 imdKV[nReduce]。",
+   "trap": "nWorker < nReducer 时直接 panic('Need more worker!')（util.go:69-71）。"
+  },
+  {
+   "name": "-w/--worker",
+   "repo": "BWbwchen完整版",
+   "default": "4",
+   "loc": "util.go:57",
+   "criteria": [
+    "影响大",
+    "常调",
+    "易误解"
+   ],
+   "effect": "master 模式下=worker 总数，决定 map 任务切分数；worker 模式下同一个 flag 却是 worker 的 ID。",
+   "trap": "一个 flag 两种语义（usage 原文写明），多进程模式容易传错。"
+  },
+  {
+   "name": "--port",
+   "repo": "BWbwchen完整版",
+   "default": "10000",
+   "loc": "util.go:58",
+   "criteria": [
+    "常调"
+   ],
+   "effect": "master gRPC 监听端口；worker 端口是 :1000<id+1> 字符串拼接（util.go:82,118）。",
+   "trap": "worker 端口不是 port+id 算术，是 ':1000'+fmt(id+1)——id≥9 时端口变成 :100010，六位数。"
+  },
+  {
+   "name": "-m/--inRAM",
+   "repo": "BWbwchen完整版",
+   "default": "true",
+   "loc": "util.go:59",
+   "criteria": [
+    "影响大",
+    "易误解"
+   ],
+   "effect": "true 时中间文件写 /dev/shm（tmpfs 内存盘），false 写 output/ 目录（worker.go:175,177）。",
+   "trap": "默认 true 意味着崩溃后中间数据全丢（tmpfs 掉电即空）；且 /dev/shm 是 Linux 特性，macOS 没有。"
+  },
+  {
+   "name": "Map/Reduce RPC 超时",
+   "repo": "BWbwchen完整版",
+   "default": "20 秒",
+   "loc": "master/rpcClient.go:40,65",
+   "criteria": [
+    "影响大",
+    "易误解"
+   ],
+   "effect": "master 调 worker.Map/Reduce 的 gRPC context 超时 20s，超时即认为 worker 失败进入重派。",
+   "trap": "这是硬编码不是任务大小自适应：处理大文件超过 20s 会被误判为崩溃、任务被重复执行。"
+  },
+  {
+   "name": "Health RPC 超时",
+   "repo": "BWbwchen完整版",
+   "default": "5 毫秒",
+   "loc": "master/rpcClient.go:116",
+   "criteria": [
+    "易误解"
+   ],
+   "effect": "健康检查 RPC 只等 5ms，超时按 WORKER_UNKNOWN 处理。",
+   "trap": "5ms 在本机都紧张，稍有调度抖动就误报；且 checkWorkersHealth 整个函数体被注释掉了（workerhealth.go:22-33），健康巡检实际是空转。"
+  },
+  {
+   "name": "健康巡检周期",
+   "repo": "BWbwchen完整版",
+   "default": "1 秒 Ticker",
+   "loc": "master/workerhealth.go:13",
+   "criteria": [
+    "易误解"
+   ],
+   "effect": "PeriodicHealthCheck 每秒 tick 一次调 checkWorkersHealth。",
+   "trap": "注释说'连续3次unknown判死'（workerhealth.go:9），但函数体全被注释，未实现——真正的故障检测靠 Map/Reduce RPC 的 20s 超时。"
+  },
+  {
+   "name": "MrContext channel 缓冲",
+   "repo": "BWbwchen完整版",
+   "default": "100",
+   "loc": "worker/emit.go:9",
+   "criteria": [
+    "影响大"
+   ],
+   "effect": "EmitIntermediate 往缓冲 100 的 chan KV 投递；分区循环消费。缓冲让 map 计算与分区写入流水线化。",
+   "trap": "缓冲满时 Emit 阻塞——这是天然的背压（backpressure），不是 bug。"
+  },
+  {
+   "name": "中间文件分区方式",
+   "repo": "BWbwchen完整版",
+   "default": "round-robin（i=(i+1)%nReduce）",
+   "loc": "worker/worker.go:81",
+   "criteria": [
+    "影响大",
+    "易误解"
+   ],
+   "effect": "按 KV 到达顺序轮流发进 nReduce 个桶，与 key 无关。",
+   "trap": "这是与论文最大的偏差：同一 key 会散进不同 reducer！所以 mrapps 里要配 merge.go 做二阶段求和，wc 单跑结果不对账。"
+  },
+  {
+   "name": "worker 注册超时",
+   "repo": "BWbwchen完整版",
+   "default": "2 秒",
+   "loc": "worker/rpcClient.go:35",
+   "criteria": [
+    "常调"
+   ],
+   "effect": "WorkerRegister 的 gRPC 超时 2s，失败 log.Panic 直接崩。",
+   "trap": "worker 启动早于 master 监听时会直接 panic，没有重试。"
+  },
+  {
+   "name": "UpdateIMD/GetIMD/End 超时",
+   "repo": "BWbwchen完整版",
+   "default": "1 秒",
+   "loc": "worker/rpcClient.go:61,89; master/rpcClient.go:90",
+   "criteria": [
+    "常调",
+    "易误解"
+   ],
+   "effect": "中间文件元数据上报、拉取中间数据、结束通知的 RPC 超时都是 1s。",
+   "trap": "GetIMDData 拉整个中间文件也只给 1s——大文件跨机必超时 panic。"
+  }
+ ],
+ "structs": [
+  {
+   "name": "Coordinator",
+   "file": "src/mr/coordinator.go",
+   "line": 10,
+   "fields": [],
+   "repo": "6.5840骨架"
+  },
+  {
+   "name": "KeyValue",
+   "file": "src/mr/worker.go",
+   "line": 11,
+   "fields": [
+    {
+     "field": "Key",
+     "type": "string",
+     "line": 12
+    },
+    {
+     "field": "Value",
+     "type": "string",
+     "line": 13
+    }
+   ],
+   "repo": "6.5840骨架"
+  },
+  {
+   "name": "ExampleArgs",
+   "file": "src/mr/rpc.go",
+   "line": 14,
+   "fields": [
+    {
+     "field": "X",
+     "type": "int",
+     "line": 15
+    }
+   ],
+   "repo": "6.5840骨架"
+  },
+  {
+   "name": "ExampleReply",
+   "file": "src/mr/rpc.go",
+   "line": 18,
+   "fields": [
+    {
+     "field": "Y",
+     "type": "int",
+     "line": 19
+    }
+   ],
+   "repo": "6.5840骨架"
+  },
+  {
+   "name": "Master",
+   "file": "master/master.go",
+   "line": 14,
+   "fields": [
+    {
+     "field": "Workers",
+     "type": "[]WorkerInfo",
+     "line": 15
+    },
+    {
+     "field": "MapTasks",
+     "type": "[]MapTaskInfo",
+     "line": 16
+    },
+    {
+     "field": "ReduceTasks",
+     "type": "[]ReduceTaskInfo",
+     "line": 17
+    },
+    {
+     "field": "numWorkers",
+     "type": "int",
+     "line": 18
+    },
+    {
+     "field": "totalWorkers",
+     "type": "int",
+     "line": 19
+    },
+    {
+     "field": "numReducer",
+     "type": "int",
+     "line": 20
+    },
+    {
+     "field": "enoughWorker",
+     "type": "chan bool",
+     "line": 21
+    },
+    {
+     "field": "crashChan",
+     "type": "chan string",
+     "line": 22
+    },
+    {
+     "field": "mux",
+     "type": "sync.Mutex",
+     "line": 23
+    },
+    {
+     "field": "client",
+     "type": "RpcClient",
+     "line": 24
+    }
+   ],
+   "repo": "BWbwchen完整版"
+  },
+  {
+   "name": "MapTaskInfo",
+   "file": "master/mapTaskInfo.go",
+   "line": 9,
+   "fields": [
+    {
+     "field": "Files",
+     "type": "[]FileInfo",
+     "line": 10
+    },
+    {
+     "field": "TaskState",
+     "type": "int",
+     "line": 11
+    },
+    {
+     "field": "UUID",
+     "type": "string",
+     "line": 12
+    }
+   ],
+   "repo": "BWbwchen完整版"
+  },
+  {
+   "name": "FileInfo",
+   "file": "master/mapTaskInfo.go",
+   "line": 15,
+   "fields": [
+    {
+     "field": "FileName",
+     "type": "string",
+     "line": 16
+    },
+    {
+     "field": "From",
+     "type": "int",
+     "line": 17
+    },
+    {
+     "field": "To",
+     "type": "int",
+     "line": 18
+    }
+   ],
+   "repo": "BWbwchen完整版"
+  },
+  {
+   "name": "ReduceTaskInfo",
+   "file": "master/reduceTaskInfo.go",
+   "line": 8,
+   "fields": [
+    {
+     "field": "IMDs",
+     "type": "[]IMDInfo",
+     "line": 9
+    },
+    {
+     "field": "TaskState",
+     "type": "int",
+     "line": 10
+    },
+    {
+     "field": "UUID",
+     "type": "string",
+     "line": 11
+    }
+   ],
+   "repo": "BWbwchen完整版"
+  },
+  {
+   "name": "IMDInfo",
+   "file": "master/reduceTaskInfo.go",
+   "line": 14,
+   "fields": [
+    {
+     "field": "IP",
+     "type": "string",
+     "line": 15
+    },
+    {
+     "field": "FileName",
+     "type": "string",
+     "line": 16
+    }
+   ],
+   "repo": "BWbwchen完整版"
+  },
+  {
+   "name": "WorkerInfo",
+   "file": "master/workerInfo.go",
+   "line": 5,
+   "fields": [
+    {
+     "field": "UUID",
+     "type": "string",
+     "line": 6
+    },
+    {
+     "field": "IP",
+     "type": "string",
+     "line": 7
+    },
+    {
+     "field": "WorkerState",
+     "type": "int",
+     "line": 8
+    },
+    {
+     "field": "mux",
+     "type": "sync.Mutex",
+     "line": 9
+    }
+   ],
+   "repo": "BWbwchen完整版"
+  },
+  {
+   "name": "workerClient",
+   "file": "master/rpcClient.go",
+   "line": 21,
+   "fields": [],
+   "repo": "BWbwchen完整版"
+  },
+  {
+   "name": "Worker",
+   "file": "worker/worker.go",
+   "line": 20,
+   "fields": [
+    {
+     "field": "UUID",
+     "type": "string",
+     "line": 21
+    },
+    {
+     "field": "ID",
+     "type": "int",
+     "line": 22
+    },
+    {
+     "field": "nReduce",
+     "type": "int",
+     "line": 23
+    },
+    {
+     "field": "Mapf",
+     "type": "MapFormat",
+     "line": 24
+    },
+    {
+     "field": "Reducef",
+     "type": "ReduceFormat",
+     "line": 25
+    },
+    {
+     "field": "Chan",
+     "type": "MrContext",
+     "line": 26
+    },
+    {
+     "field": "EndChan",
+     "type": "chan bool",
+     "line": 27
+    },
+    {
+     "field": "storeInRAM",
+     "type": "bool",
+     "line": 28
+    },
+    {
+     "field": "State",
+     "type": "rpc.WorkerState_State",
+     "line": 29
+    },
+    {
+     "field": "Client",
+     "type": "RpcClient",
+     "line": 30
+    },
+    {
+     "field": "mux",
+     "type": "sync.Mutex",
+     "line": 31
+    }
+   ],
+   "repo": "BWbwchen完整版"
+  },
+  {
+   "name": "masterClient",
+   "file": "worker/rpcClient.go",
+   "line": 21,
+   "fields": [
+    {
+     "field": "master",
+     "type": "rpc.MasterClient",
+     "line": 22
+    },
+    {
+     "field": "conn",
+     "type": "*grpc.ClientConn",
+     "line": 23
+    }
+   ],
+   "repo": "BWbwchen完整版"
+  },
+  {
+   "name": "KV",
+   "file": "worker/kv.go",
+   "line": 3,
+   "fields": [
+    {
+     "field": "Key",
+     "type": "string",
+     "line": 4
+    },
+    {
+     "field": "Value",
+     "type": "string",
+     "line": 5
+    }
+   ],
+   "repo": "BWbwchen完整版"
+  },
+  {
+   "name": "MrContext",
+   "file": "worker/emit.go",
+   "line": 3,
+   "fields": [
+    {
+     "field": "Chan",
+     "type": "chan KV",
+     "line": 4
+    }
+   ],
+   "repo": "BWbwchen完整版"
+  }
+ ]
+}
