@@ -321,3 +321,27 @@ pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit;font
 .seq .actor{fill:var(--accent-ink);font-weight:700}
 .seq line,.seq path{stroke:var(--line-2)}
 .seq .hot{stroke:var(--accent)}
+
+/* ---------- 智算组网课专属 ---------- */
+:root{--accent:#0b7285;--accent-soft:#e0f4f7;--accent-ink:#085a68}
+[data-theme="dark"]{--accent:#3bc9db;--accent-soft:#0d2b31;--accent-ink:#7adfec}
+.topo-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+.topo-tabs button{border:1px solid var(--line-2);background:var(--panel);color:var(--ink-2);padding:6px 13px;border-radius:8px;font-size:12.8px;cursor:pointer}
+.topo-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.topo-wrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;overflow-x:auto}
+.topo-wrap svg{min-width:640px;width:100%;height:auto;display:block}
+.topo-wrap .tbox{fill:var(--panel-2);stroke:var(--line-2);stroke-width:1.2}
+.topo-wrap .tbox.hot{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.8}
+.topo-wrap .tlabel{fill:var(--ink);font-size:11.5px;font-weight:600}
+.topo-wrap .tsub{fill:var(--ink-3);font-size:9.5px;font-family:var(--mono)}
+.topo-wrap .tline{stroke:var(--line-2);stroke-width:1.4;fill:none}
+.topo-wrap .tline.hot{stroke:var(--accent);stroke-width:2}
+.topo-wrap .tline.dim{stroke-dasharray:4 3;opacity:.7}
+.topo-note{font-size:13px;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin:10px 0 20px}
+.scheme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:16px 0}
+.scheme{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px}
+.scheme h4{margin:0 0 4px;font-size:14.5px}
+.scheme .tagline{font-size:11px;color:var(--accent-ink);font-family:var(--mono);margin-bottom:8px}
+.scheme ul{margin:0;padding-left:17px;font-size:12.8px;color:var(--ink-2)}
+.scheme li{margin:4px 0}
+.scheme .src{font-size:10.8px;color:var(--ink-3);margin-top:9px;border-top:1px dashed var(--line);padding-top:7px}

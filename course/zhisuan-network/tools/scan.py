@@ -110,11 +110,13 @@ SYMBOL_PATTERNS = [
 def scan_symbols():
     """收集 src/graph 全部函数定义 + init/transport 关键调用点。"""
     out = {}
-    pat = re.compile(r"^(?:static\s+)?(?:ncclResult_t|void|int|bool|float|int64_t)\s+(nccl\w+|followPath|addInterStep|mergePathType|exchangeValues|selectTransport)\s*\(")
+    pat = re.compile(r"^(?:static\s+)?(?:ncclResult_t|void|int|bool|float|int64_t)\s+(nccl\w+|bootstrap\w+|followPath|addInterStep|mergePathType|exchangeValues|selectTransport)\s*\(")
     for sub in ("src/graph", "src"):
         files = walk(sub, (".cc",)) if sub == "src/graph" else [
             os.path.join(NCCL, f) for f in ("src/init.cc", "src/transport.cc", "src/bootstrap.cc",
-                                            "src/misc/ibvwrap.cc", "src/transport/net.cc")]
+                                            "src/misc/ibvwrap.cc", "src/transport/net.cc",
+                                            "src/transport/nvls.cc", "src/transport/net_ib/connect.cc",
+                                            "src/transport/net_ib/init.cc")]
         for p in files:
             for i, ln in enumerate(lines_of(p), 1):
                 m = pat.match(ln)

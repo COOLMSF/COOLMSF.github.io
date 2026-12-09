@@ -2793,6 +2793,106 @@
    "loc": "src/transport.cc:472",
    "line": "ncclResult_t ncclTransportCollNetFree(struct ncclComm* comm) {"
   },
+  "bootstrapNetInit": {
+   "loc": "src/bootstrap.cc:108",
+   "line": "ncclResult_t bootstrapNetInit() {"
+  },
+  "bootstrapCreateRoot": {
+   "loc": "src/bootstrap.cc:408",
+   "line": "ncclResult_t bootstrapCreateRoot(struct ncclBootstrapHandle* handle, bool idFromEnv) {"
+  },
+  "bootstrapGetUniqueId": {
+   "loc": "src/bootstrap.cc:433",
+   "line": "ncclResult_t bootstrapGetUniqueId(struct ncclBootstrapHandle* handle, struct ncclComm* comm) {"
+  },
+  "bootstrapThreadRun": {
+   "loc": "src/bootstrap.cc:643",
+   "line": "static void bootstrapThreadRun(void* opaque) {"
+  },
+  "bootstrapConcurrent": {
+   "loc": "src/bootstrap.cc:648",
+   "line": "static ncclResult_t bootstrapConcurrent(ncclResult_t (*sendFn)(void*), void* sendArgs, ncclResult_t (*recvFn)(void*),"
+  },
+  "bootstrapInit": {
+   "loc": "src/bootstrap.cc:754",
+   "line": "ncclResult_t bootstrapInit(int nHandles, void* handles, struct ncclComm* comm, struct ncclComm* parent) {"
+  },
+  "bootstrapSplit": {
+   "loc": "src/bootstrap.cc:966",
+   "line": "ncclResult_t bootstrapSplit(uint64_t magic, struct ncclComm* comm, struct ncclComm* parent, int color, int key,"
+  },
+  "bootstrapSendSync": {
+   "loc": "src/bootstrap.cc:1082",
+   "line": "static ncclResult_t bootstrapSendSync(void* commState, int peer, int tag, void* data, int size) {"
+  },
+  "bootstrapAsyncSendSetError": {
+   "loc": "src/bootstrap.cc:1112",
+   "line": "static void bootstrapAsyncSendSetError(struct bootstrapState* state, ncclResult_t res) {"
+  },
+  "bootstrapAsyncSendMatches": {
+   "loc": "src/bootstrap.cc:1120",
+   "line": "static bool bootstrapAsyncSendMatches(struct bootstrapAsyncSend* a, struct bootstrapAsyncSend* b) {"
+  },
+  "bootstrapAsyncSendMain": {
+   "loc": "src/bootstrap.cc:1124",
+   "line": "static void bootstrapAsyncSendMain(void* opaque) {"
+  },
+  "bootstrapAsyncSendDrain": {
+   "loc": "src/bootstrap.cc:1154",
+   "line": "static ncclResult_t bootstrapAsyncSendDrain(struct bootstrapState* state) {"
+  },
+  "bootstrapSend": {
+   "loc": "src/bootstrap.cc:1161",
+   "line": "ncclResult_t bootstrapSend(void* commState, int peer, int tag, void* data, int size) {"
+  },
+  "bootstrapRecv": {
+   "loc": "src/bootstrap.cc:1303",
+   "line": "ncclResult_t bootstrapRecv(void* commState, int peer, int tag, void* data, int size) {"
+  },
+  "bootstrapAllGather": {
+   "loc": "src/bootstrap.cc:1413",
+   "line": "ncclResult_t bootstrapAllGather(void* commState, void* allData, int size) {"
+  },
+  "bootstrapP2PBarrier": {
+   "loc": "src/bootstrap.cc:1440",
+   "line": "static ncclResult_t bootstrapP2PBarrier(void* commState, int* ranks, int rank, int nranks, int tag) {"
+  },
+  "bootstrapIntraNodeBarrier": {
+   "loc": "src/bootstrap.cc:1457",
+   "line": "ncclResult_t bootstrapIntraNodeBarrier(void* commState, int* ranks, int rank, int nranks, int tag) {"
+  },
+  "bootstrapBarrier": {
+   "loc": "src/bootstrap.cc:1466",
+   "line": "ncclResult_t bootstrapBarrier(void* commState, int rank, int nranks, int tag) {"
+  },
+  "bootstrapPeerConnectOp": {
+   "loc": "src/bootstrap.cc:1483",
+   "line": "static ncclResult_t bootstrapPeerConnectOp(void* opaque) {"
+  },
+  "bootstrapPeerAcceptOp": {
+   "loc": "src/bootstrap.cc:1488",
+   "line": "static ncclResult_t bootstrapPeerAcceptOp(void* opaque) {"
+  },
+  "bootstrapIntraNodeAllGather": {
+   "loc": "src/bootstrap.cc:1494",
+   "line": "ncclResult_t bootstrapIntraNodeAllGather(void* commState, int* ranks, int rank, int nranks, void* allData, int size) {"
+  },
+  "bootstrapP2PBroadcast": {
+   "loc": "src/bootstrap.cc:1523",
+   "line": "static ncclResult_t bootstrapP2PBroadcast(void* commState, int* ranks, int rank, int nranks, int root, void* bcastData,"
+  },
+  "bootstrapIntraNodeBroadcast": {
+   "loc": "src/bootstrap.cc:1539",
+   "line": "ncclResult_t bootstrapIntraNodeBroadcast(void* commState, int* ranks, int rank, int nranks, int root, void* bcastData,"
+  },
+  "bootstrapBroadcast": {
+   "loc": "src/bootstrap.cc:1549",
+   "line": "ncclResult_t bootstrapBroadcast(void* commState, int rank, int nranks, int root, void* bcastData, int size) {"
+  },
+  "bootstrapClose": {
+   "loc": "src/bootstrap.cc:1558",
+   "line": "ncclResult_t bootstrapClose(void* commState) {"
+  },
   "ncclNetGetDeviceHandle": {
    "loc": "src/transport/net.cc:837",
    "line": "static ncclResult_t ncclNetGetDeviceHandle(ncclNetDeviceType type, int version, bool isRecv,"
@@ -2808,6 +2908,314 @@
   "ncclNetGraphRegisterBuffer": {
    "loc": "src/transport/net.cc:1912",
    "line": "ncclResult_t ncclNetGraphRegisterBuffer("
+  },
+  "ncclNvlsGetFifoLayout": {
+   "loc": "src/transport/nvls.cc:70",
+   "line": "static ncclResult_t ncclNvlsGetFifoLayout(struct ncclComm* comm, int* layout) {"
+  },
+  "ncclNvlsTreeRubinTuning": {
+   "loc": "src/transport/nvls.cc:114",
+   "line": "static ncclResult_t ncclNvlsTreeRubinTuning(struct ncclComm* comm, int* nChannels, int* chunkSize,"
+  },
+  "ncclNvlsTreeSm100Tuning": {
+   "loc": "src/transport/nvls.cc:139",
+   "line": "static ncclResult_t ncclNvlsTreeSm100Tuning(struct ncclComm* comm, int* nChannels, int* chunkSize,"
+  },
+  "ncclNvlsChannels": {
+   "loc": "src/transport/nvls.cc:177",
+   "line": "ncclResult_t ncclNvlsChannels(struct ncclComm* comm, int* nChannels, int* chunkSize, int* treeMaxChunkSize) {"
+  },
+  "ncclNvlsTuning": {
+   "loc": "src/transport/nvls.cc:215",
+   "line": "ncclResult_t ncclNvlsTuning(struct ncclComm* comm) {"
+  },
+  "ncclNvlsInit": {
+   "loc": "src/transport/nvls.cc:246",
+   "line": "ncclResult_t ncclNvlsInit(struct ncclComm* comm) {"
+  },
+  "ncclNvlsTreeConnect": {
+   "loc": "src/transport/nvls.cc:283",
+   "line": "ncclResult_t ncclNvlsTreeConnect(struct ncclComm* comm) {"
+  },
+  "ncclNvlsBufferSetup": {
+   "loc": "src/transport/nvls.cc:359",
+   "line": "ncclResult_t ncclNvlsBufferSetup(struct ncclComm* comm) {"
+  },
+  "ncclNvlsSetup": {
+   "loc": "src/transport/nvls.cc:494",
+   "line": "ncclResult_t ncclNvlsSetup(struct ncclComm* comm, struct ncclComm* parent) {"
+  },
+  "ncclNvlsFree": {
+   "loc": "src/transport/nvls.cc:705",
+   "line": "ncclResult_t ncclNvlsFree(struct ncclComm* comm) {"
+  },
+  "ncclNvlsLocalRegisterBuffer": {
+   "loc": "src/transport/nvls.cc:754",
+   "line": "ncclResult_t ncclNvlsLocalRegisterBuffer(struct ncclComm* comm, const void* sendbuff, void* recvbuff,"
+  },
+  "ncclNvlsGraphRegisterBuffer": {
+   "loc": "src/transport/nvls.cc:831",
+   "line": "ncclResult_t ncclNvlsGraphRegisterBuffer("
+  },
+  "ncclNvlsRegResourcesQuery": {
+   "loc": "src/transport/nvls.cc:880",
+   "line": "ncclResult_t ncclNvlsRegResourcesQuery(struct ncclComm* comm, ncclFunc_t func, int* recChannels) {"
+  },
+  "ncclNvlsUbDeregister": {
+   "loc": "src/transport/nvls.cc:991",
+   "line": "ncclResult_t ncclNvlsUbDeregister(struct ncclComm* comm, struct ncclReg* reg) {"
+  },
+  "ncclNvlsSymmetricInit": {
+   "loc": "src/transport/nvls.cc:995",
+   "line": "ncclResult_t ncclNvlsSymmetricInit(struct ncclComm* comm) {"
+  },
+  "ncclNvlsSymmetricMap": {
+   "loc": "src/transport/nvls.cc:999",
+   "line": "ncclResult_t ncclNvlsSymmetricMap(struct ncclComm* comm, size_t offset, size_t ucsize, void* ucaddr) {"
+  },
+  "ncclNvlsSymmetricFree": {
+   "loc": "src/transport/nvls.cc:1003",
+   "line": "ncclResult_t ncclNvlsSymmetricFree(struct ncclComm* comm, size_t ucsize, void* ucaddr) {"
+  },
+  "ncclNvlsSymmetricFinalize": {
+   "loc": "src/transport/nvls.cc:1007",
+   "line": "ncclResult_t ncclNvlsSymmetricFinalize(struct ncclComm* comm) {"
+  },
+  "ncclIbInitCommDevBase": {
+   "loc": "src/transport/net_ib/connect.cc:113",
+   "line": "ncclResult_t ncclIbInitCommDevBase(int ibDevN, struct ncclIbNetCommDevBase* base, void* cq_context, int cqSize) {"
+  },
+  "ncclIbDestroyBase": {
+   "loc": "src/transport/net_ib/connect.cc:133",
+   "line": "ncclResult_t ncclIbDestroyBase(struct ncclIbNetCommDevBase* base) {"
+  },
+  "ncclIbRoceGetVersionNum": {
+   "loc": "src/transport/net_ib/connect.cc:276",
+   "line": "static ncclResult_t ncclIbRoceGetVersionNum(const char* deviceName, int portNum, int gidIndex, int* version) {"
+  },
+  "ncclUpdateGidIndex": {
+   "loc": "src/transport/net_ib/connect.cc:310",
+   "line": "static ncclResult_t ncclUpdateGidIndex(struct ibv_context* context, uint8_t portNum, sa_family_t af, void* prefix,"
+  },
+  "ncclIbGetGidIndex": {
+   "loc": "src/transport/net_ib/connect.cc:340",
+   "line": "ncclResult_t ncclIbGetGidIndex(struct ibv_context* context, uint8_t portNum, struct ibv_port_attr* portAttr,"
+  },
+  "ncclIbGidInfoQuery": {
+   "loc": "src/transport/net_ib/connect.cc:379",
+   "line": "ncclResult_t ncclIbGidInfoQuery(struct ibv_context* context, uint8_t portNum, struct ibv_port_attr* portAttr,"
+  },
+  "ncclIbGetPkeyIndex": {
+   "loc": "src/transport/net_ib/connect.cc:391",
+   "line": "ncclResult_t ncclIbGetPkeyIndex(struct ibv_context* context, uint8_t portNum, struct ibv_port_attr* portAttr,"
+  },
+  "ncclIbQpInit": {
+   "loc": "src/transport/net_ib/connect.cc:416",
+   "line": "ncclResult_t ncclIbQpInit(struct ncclIbQp* qp) {"
+  },
+  "ncclIbCreateQpMlx5": {
+   "loc": "src/transport/net_ib/connect.cc:428",
+   "line": "static ncclResult_t ncclIbCreateQpMlx5(struct ncclIbQpCreateAttr* createQpAttrs, struct ncclIbQp* qp) {"
+  },
+  "ncclIbQpCreate": {
+   "loc": "src/transport/net_ib/connect.cc:458",
+   "line": "ncclResult_t ncclIbQpCreate(struct ncclIbQp* qp, struct ncclIbQpCreateAttr* createQpAttrs) {"
+  },
+  "ncclIbQpRtr": {
+   "loc": "src/transport/net_ib/connect.cc:479",
+   "line": "ncclResult_t ncclIbQpRtr(struct ncclIbQp* qp) {"
+  },
+  "ncclIbQpRts": {
+   "loc": "src/transport/net_ib/connect.cc:536",
+   "line": "ncclResult_t ncclIbQpRts(struct ncclIbQp* qp) {"
+  },
+  "ncclIbQpReset": {
+   "loc": "src/transport/net_ib/connect.cc:554",
+   "line": "ncclResult_t ncclIbQpReset(struct ncclIbQp* qp) {"
+  },
+  "ncclIbQpError": {
+   "loc": "src/transport/net_ib/connect.cc:562",
+   "line": "ncclResult_t ncclIbQpError(struct ncclIbQp* qp) {"
+  },
+  "ncclIbFindDevBySubnet": {
+   "loc": "src/transport/net_ib/connect.cc:605",
+   "line": "static ncclResult_t ncclIbFindDevBySubnet(union ibv_gid* remoteGids, int nRemoteGids, int defaultDev, int* foundDev) {"
+  },
+  "ncclIbListen": {
+   "loc": "src/transport/net_ib/connect.cc:676",
+   "line": "ncclResult_t ncclIbListen(void* ctx, int dev, void* opaqueHandle, void** listenComm) {"
+  },
+  "ncclIbSenderQpsCreate": {
+   "loc": "src/transport/net_ib/connect.cc:725",
+   "line": "static ncclResult_t ncclIbSenderQpsCreate(ncclIbSendComm* comm, struct ncclIbConnectionMetadata* meta) {"
+  },
+  "ncclIbSenderQpsToRts": {
+   "loc": "src/transport/net_ib/connect.cc:813",
+   "line": "static ncclResult_t ncclIbSenderQpsToRts(ncclIbSendComm* comm, struct ncclIbConnectionMetadata* remMeta) {"
+  },
+  "ncclIbGetTrafficClass": {
+   "loc": "src/transport/net_ib/connect.cc:866",
+   "line": "int ncclIbGetTrafficClass(void* ctx) {"
+  },
+  "ncclIbSetTrafficClass": {
+   "loc": "src/transport/net_ib/connect.cc:871",
+   "line": "void ncclIbSetTrafficClass(void* ctx, int trafficClass) {"
+  },
+  "ncclIbConnectImpl": {
+   "loc": "src/transport/net_ib/connect.cc:876",
+   "line": "ncclResult_t ncclIbConnectImpl(void* ctx, int dev, void* opaqueHandle, void** sendComm,"
+  },
+  "ncclIbConnect": {
+   "loc": "src/transport/net_ib/connect.cc:1180",
+   "line": "ncclResult_t ncclIbConnect(void* ctx, int dev, void* opaqueHandle, void** sendComm,"
+  },
+  "ncclIbCheckVProps": {
+   "loc": "src/transport/net_ib/connect.cc:1188",
+   "line": "ncclResult_t ncclIbCheckVProps(ncclNetVDeviceProps_t* vProps1, ncclNetVDeviceProps_t* vProps2) {"
+  },
+  "ncclIbReceiverQpsCreateToRts": {
+   "loc": "src/transport/net_ib/connect.cc:1239",
+   "line": "static ncclResult_t ncclIbReceiverQpsCreateToRts(ncclIbRecvComm* rComm, struct ncclIbConnectionMetadata* remMeta,"
+  },
+  "ncclIbCreateFlushQp": {
+   "loc": "src/transport/net_ib/connect.cc:1382",
+   "line": "ncclResult_t ncclIbCreateFlushQp(struct ncclIbRecvComm* comm) {"
+  },
+  "ncclIbPostReceiveWorkRequestsOnQp": {
+   "loc": "src/transport/net_ib/connect.cc:1442",
+   "line": "ncclResult_t ncclIbPostReceiveWorkRequestsOnQp(struct ncclIbRecvComm* recvComm, ncclIbQp* dataQp) {"
+  },
+  "ncclIbReceiverPrePostReceiveWorkRequests": {
+   "loc": "src/transport/net_ib/connect.cc:1455",
+   "line": "ncclResult_t ncclIbReceiverPrePostReceiveWorkRequests(struct ncclIbRecvComm* recvComm) {"
+  },
+  "ncclIbAcceptImpl": {
+   "loc": "src/transport/net_ib/connect.cc:1466",
+   "line": "ncclResult_t ncclIbAcceptImpl(void* listenComm, void** recvComm, ncclNetDeviceHandle_t** /*recvDevComm*/,"
+  },
+  "ncclIbAccept": {
+   "loc": "src/transport/net_ib/connect.cc:1763",
+   "line": "ncclResult_t ncclIbAccept(void* listenComm, void** recvComm, ncclNetDeviceHandle_t** recvDevComm) {"
+  },
+  "ncclIbCloseSend": {
+   "loc": "src/transport/net_ib/connect.cc:1767",
+   "line": "ncclResult_t ncclIbCloseSend(void* sendComm) {"
+  },
+  "ncclIbCloseRecv": {
+   "loc": "src/transport/net_ib/connect.cc:1806",
+   "line": "ncclResult_t ncclIbCloseRecv(void* recvComm) {"
+  },
+  "ncclIbCloseListen": {
+   "loc": "src/transport/net_ib/connect.cc:1841",
+   "line": "ncclResult_t ncclIbCloseListen(void* listenComm) {"
+  },
+  "ncclIbMatchVfPath": {
+   "loc": "src/transport/net_ib/init.cc:36",
+   "line": "static int ncclIbMatchVfPath(const char* path1, const char* path2) {"
+  },
+  "ncclIbCompareDevs": {
+   "loc": "src/transport/net_ib/init.cc:45",
+   "line": "static int ncclIbCompareDevs(const void* dev1, const void* dev2) {"
+  },
+  "ncclIbCompareVDevsByPlane": {
+   "loc": "src/transport/net_ib/init.cc:61",
+   "line": "static int ncclIbCompareVDevsByPlane(const void* a, const void* b) {"
+  },
+  "ncclIbGetPciPath": {
+   "loc": "src/transport/net_ib/init.cc:71",
+   "line": "static ncclResult_t ncclIbGetPciPath(char* devName, char** path, char* fullPath) {"
+  },
+  "ncclIbGetRealPort": {
+   "loc": "src/transport/net_ib/init.cc:93",
+   "line": "static ncclResult_t ncclIbGetRealPort(char* pciPath, int* realPort, int devIdx) {"
+  },
+  "ncclIbGetPlaneIndex": {
+   "loc": "src/transport/net_ib/init.cc:109",
+   "line": "static ncclResult_t ncclIbGetPlaneIndex(int devPlane, int16_t* count, int16_t* planes, int16_t* idx) {"
+  },
+  "ncclIbWidth": {
+   "loc": "src/transport/net_ib/init.cc:145",
+   "line": "static int ncclIbWidth(int width) {"
+  },
+  "ncclIbSpeed": {
+   "loc": "src/transport/net_ib/init.cc:148",
+   "line": "static int ncclIbSpeed(int speed) {"
+  },
+  "ncclIbRelaxedOrderingCapable": {
+   "loc": "src/transport/net_ib/init.cc:153",
+   "line": "static int ncclIbRelaxedOrderingCapable(void) {"
+  },
+  "ncclMlx5dvDmaBufCapable": {
+   "loc": "src/transport/net_ib/init.cc:163",
+   "line": "static bool ncclMlx5dvDmaBufCapable(ibv_context* context) {"
+  },
+  "ncclIbQueryOooRqSize": {
+   "loc": "src/transport/net_ib/init.cc:187",
+   "line": "static ncclResult_t ncclIbQueryOooRqSize(struct ibv_context* ibvCtx, const char* devName, uint32_t* oooRqSize) {"
+  },
+  "ncclIbMakeVDeviceInternal": {
+   "loc": "src/transport/net_ib/init.cc:208",
+   "line": "ncclResult_t ncclIbMakeVDeviceInternal(int* d, ncclNetVDeviceProps_t* props) {"
+  },
+  "ncclIbMakeVDevice": {
+   "loc": "src/transport/net_ib/init.cc:282",
+   "line": "ncclResult_t ncclIbMakeVDevice(int* d, ncclNetVDeviceProps_t* props) {"
+  },
+  "ncclIbSetNetAttr": {
+   "loc": "src/transport/net_ib/init.cc:288",
+   "line": "ncclResult_t ncclIbSetNetAttr(void* ctx, ncclNetAttr_t* netAttr) {"
+  },
+  "ncclIbFinalizeDevices": {
+   "loc": "src/transport/net_ib/init.cc:299",
+   "line": "ncclResult_t ncclIbFinalizeDevices(void) {"
+  },
+  "ncclIbIsCx9": {
+   "loc": "src/transport/net_ib/init.cc:313",
+   "line": "static bool ncclIbIsCx9(const struct ncclIbDev* dev) {"
+  },
+  "ncclIbCx9RailId": {
+   "loc": "src/transport/net_ib/init.cc:321",
+   "line": "int ncclIbCx9RailId(enum ncclIbRailPolicy policy, int devId, int nDevs) {"
+  },
+  "ncclIbGetRailPolicy": {
+   "loc": "src/transport/net_ib/init.cc:345",
+   "line": "static void ncclIbGetRailPolicy(enum ncclIbRailPolicy* policy) {"
+  },
+  "ncclIbGetPciIndex": {
+   "loc": "src/transport/net_ib/init.cc:369",
+   "line": "static int ncclIbGetPciIndex(int nPaths, const char** pciPaths, struct ncclIbDev* dev) {"
+  },
+  "ncclIbAutoPolicy": {
+   "loc": "src/transport/net_ib/init.cc:379",
+   "line": "static ncclResult_t ncclIbAutoPolicy(enum ncclIbRailPolicy* policy, int* nDevs) {"
+  },
+  "ncclIbAutoAssignRailPlane": {
+   "loc": "src/transport/net_ib/init.cc:405",
+   "line": "static ncclResult_t ncclIbAutoAssignRailPlane(int d, const char** uniquePaths, int* uniqueCount) {"
+  },
+  "ncclIbInitDevices": {
+   "loc": "src/transport/net_ib/init.cc:434",
+   "line": "ncclResult_t ncclIbInitDevices(ncclDebugLogger_t logFunction, ncclProfilerCallback_t profFunction) {"
+  },
+  "ncclIbInit": {
+   "loc": "src/transport/net_ib/init.cc:687",
+   "line": "ncclResult_t ncclIbInit(void** ctx, uint64_t commId, ncclNetCommConfig_t* config, ncclDebugLogger_t logFunction,"
+  },
+  "ncclIbDevices": {
+   "loc": "src/transport/net_ib/init.cc:699",
+   "line": "ncclResult_t ncclIbDevices(int* ndev) {"
+  },
+  "ncclIbGetPhysProperties": {
+   "loc": "src/transport/net_ib/init.cc:704",
+   "line": "ncclResult_t ncclIbGetPhysProperties(int dev, ncclNetProperties_t* props) {"
+  },
+  "ncclIbGetProperties": {
+   "loc": "src/transport/net_ib/init.cc:734",
+   "line": "ncclResult_t ncclIbGetProperties(int dev, ncclNetProperties_t* props) {"
+  },
+  "ncclIbFinalize": {
+   "loc": "src/transport/net_ib/init.cc:750",
+   "line": "ncclResult_t ncclIbFinalize(void* ctx) {"
   }
  },
  "macros": {
