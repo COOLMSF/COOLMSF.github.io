@@ -1,0 +1,5176 @@
+{
+  "schema": 1,
+  "repos": {
+    "vllm": {
+      "dir": "vllm",
+      "commit": "f07ca06331e194be6b7ef56504f38a0f258535ee",
+      "url": "https://github.com/vllm-project/vllm",
+      "folder": "/Users/cooldercoolder/git/vllm",
+      "date": "2026-12-08"
+    },
+    "llamacpp": {
+      "dir": "llama.cpp",
+      "commit": "422534bd7ed6b7647f650e2673c8a3518178ce6d",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "folder": "/Users/cooldercoolder/git/llama.cpp",
+      "date": "2026-12-08"
+    },
+    "nanogpt": {
+      "dir": "nanoGPT",
+      "commit": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+      "url": "https://github.com/karpathy/nanoGPT",
+      "folder": "/Users/cooldercoolder/git/nanoGPT",
+      "date": "2025-11-12"
+    }
+  },
+  "anchors": {
+    "vllm:vllm/v1/core/sched/scheduler.py": {
+      "phase_note": {
+        "project": "vllm",
+        "file": "vllm/v1/core/sched/scheduler.py",
+        "line": 747,
+        "text": "# There's no \"decoding phase\" nor \"prefill phase\" in the scheduler."
+      },
+      "token_budget": {
+        "project": "vllm",
+        "file": "vllm/v1/core/sched/scheduler.py",
+        "line": 770,
+        "text": "token_budget = self.max_num_scheduled_tokens"
+      },
+      "num_new_tokens": {
+        "project": "vllm",
+        "file": "vllm/v1/core/sched/scheduler.py",
+        "line": 856,
+        "text": "num_new_tokens = min("
+      },
+      "computed_advance": {
+        "project": "vllm",
+        "file": "vllm/v1/core/sched/scheduler.py",
+        "line": 2017,
+        "text": "request.num_computed_tokens += num_scheduled_token"
+      },
+      "is_prefill_chunk": {
+        "project": "vllm",
+        "file": "vllm/v1/core/sched/scheduler.py",
+        "line": 2022,
+        "text": "request.is_prefill_chunk = request.num_computed_tokens < ("
+      },
+      "output_stop_check": {
+        "project": "vllm",
+        "file": "vllm/v1/core/sched/scheduler.py",
+        "line": 2711,
+        "text": "# Check for stop and update request status."
+      },
+      "delayed_free_comment": {
+        "project": "vllm",
+        "file": "vllm/v1/core/sched/scheduler.py",
+        "line": 3554,
+        "text": "\"\"\"Free the request's KV blocks, deferring the return to the block"
+      }
+    },
+    "vllm:vllm/v1/core/block_pool.py": {
+      "block_pool_class": {
+        "project": "vllm",
+        "file": "vllm/v1/core/block_pool.py",
+        "line": 107,
+        "text": "class BlockPool:"
+      },
+      "touch_ref": {
+        "project": "vllm",
+        "file": "vllm/v1/core/block_pool.py",
+        "line": 796,
+        "text": "block.ref_cnt += 1"
+      },
+      "free_ref": {
+        "project": "vllm",
+        "file": "vllm/v1/core/block_pool.py",
+        "line": 737,
+        "text": "block.ref_cnt -= 1"
+      }
+    },
+    "vllm:vllm/v1/core/kv_cache_manager.py": {
+      "recompute_last": {
+        "project": "vllm",
+        "file": "vllm/v1/core/kv_cache_manager.py",
+        "line": 345,
+        "text": "# NOTE: When all tokens hit the cache, we must recompute the last token"
+      }
+    },
+    "vllm:vllm/v1/worker/gpu_worker.py": {
+      "dummy_profile_comment": {
+        "project": "vllm",
+        "file": "vllm/v1/worker/gpu_worker.py",
+        "line": 757,
+        "text": "# Execute a forward pass with dummy inputs to profile the memory usage"
+      },
+      "profile_run": {
+        "project": "vllm",
+        "file": "vllm/v1/worker/gpu_worker.py",
+        "line": 774,
+        "text": "self.model_runner.profile_run(randomize_inputs=self.randomize_dummy_inputs)"
+      },
+      "available_memory": {
+        "project": "vllm",
+        "file": "vllm/v1/worker/gpu_worker.py",
+        "line": 819,
+        "text": "self.available_kv_cache_memory_bytes = ("
+      },
+      "kernel_warmup": {
+        "project": "vllm",
+        "file": "vllm/v1/worker/gpu_worker.py",
+        "line": 1101,
+        "text": "kernel_warmup(self)"
+      }
+    },
+    "vllm:vllm/entrypoints/openai/chat_completion/api_router.py": {
+      "chat_route": {
+        "project": "vllm",
+        "file": "vllm/entrypoints/openai/chat_completion/api_router.py",
+        "line": 41,
+        "text": "\"/v1/chat/completions\","
+      },
+      "sse_response": {
+        "project": "vllm",
+        "file": "vllm/entrypoints/openai/chat_completion/api_router.py",
+        "line": 79,
+        "text": "return StreamingResponse("
+      },
+      "sse_media": {
+        "project": "vllm",
+        "file": "vllm/entrypoints/openai/chat_completion/api_router.py",
+        "line": 81,
+        "text": "media_type=\"text/event-stream\","
+      }
+    },
+    "vllm:vllm/entrypoints/openai/chat_completion/serving.py": {
+      "render_call": {
+        "project": "vllm",
+        "file": "vllm/entrypoints/openai/chat_completion/serving.py",
+        "line": 275,
+        "text": "return await self.online_renderer.render_chat("
+      },
+      "max_tokens": {
+        "project": "vllm",
+        "file": "vllm/entrypoints/openai/chat_completion/serving.py",
+        "line": 352,
+        "text": "max_tokens = get_max_tokens("
+      },
+      "engine_generate": {
+        "project": "vllm",
+        "file": "vllm/entrypoints/openai/chat_completion/serving.py",
+        "line": 400,
+        "text": "generator = self.engine_client.generate("
+      }
+    },
+    "vllm:vllm/v1/engine/core.py": {
+      "schedule_call": {
+        "project": "vllm",
+        "file": "vllm/v1/engine/core.py",
+        "line": 725,
+        "text": "scheduler_output = self.scheduler.schedule(self._should_throttle_prefills())"
+      },
+      "execute_call": {
+        "project": "vllm",
+        "file": "vllm/v1/engine/core.py",
+        "line": 728,
+        "text": "future = self.model_executor.execute_model(scheduler_output, non_block=True)"
+      },
+      "sample_call": {
+        "project": "vllm",
+        "file": "vllm/v1/engine/core.py",
+        "line": 733,
+        "text": "model_output = self.model_executor.sample_tokens(grammar_output)"
+      },
+      "output_call": {
+        "project": "vllm",
+        "file": "vllm/v1/engine/core.py",
+        "line": 739,
+        "text": "engine_core_outputs = self.scheduler.update_from_output("
+      }
+    },
+    "vllm:vllm/v1/engine/output_processor.py": {
+      "detokenize_call": {
+        "project": "vllm",
+        "file": "vllm/v1/engine/output_processor.py",
+        "line": 861,
+        "text": "stop_string = req_state.detokenizer.update("
+      },
+      "stop_string": {
+        "project": "vllm",
+        "file": "vllm/v1/engine/output_processor.py",
+        "line": 864,
+        "text": "if stop_string:"
+      }
+    },
+    "vllm:vllm/renderers/online_renderer.py": {
+      "preprocess_call": {
+        "project": "vllm",
+        "file": "vllm/renderers/online_renderer.py",
+        "line": 338,
+        "text": "conversation, engine_inputs = await self.preprocess_chat("
+      }
+    },
+    "vllm:vllm/renderers/base.py": {
+      "token_ids": {
+        "project": "vllm",
+        "file": "vllm/renderers/base.py",
+        "line": 860,
+        "text": "tokenized = self._tokenize_prompt(prompt, params)"
+      }
+    },
+    "vllm:vllm/entrypoints/serve/utils/api_utils.py": {
+      "disconnect_wait": {
+        "project": "vllm",
+        "file": "vllm/entrypoints/serve/utils/api_utils.py",
+        "line": 95,
+        "text": "cancellation_task = asyncio.create_task(listen_for_disconnect(request))"
+      }
+    },
+    "vllm:vllm/config/scheduler.py": {
+      "testing_default": {
+        "project": "vllm",
+        "file": "vllm/config/scheduler.py",
+        "line": 50,
+        "text": "The default value here is mainly for convenience when testing."
+      }
+    },
+    "vllm:vllm/config/cache.py": {
+      "block_size_none": {
+        "project": "vllm",
+        "file": "vllm/config/cache.py",
+        "line": 188,
+        "text": "block_size: int = Field(default=None, gt=0)  # type: ignore[assignment]"
+      }
+    },
+    "vllm:vllm/config/model.py": {
+      "max_model_len_none": {
+        "project": "vllm",
+        "file": "vllm/config/model.py",
+        "line": 267,
+        "text": "max_model_len: int = Field(default=None, ge=-1)  # type: ignore[assignment]"
+      }
+    },
+    "llamacpp:common/common.cpp": {
+      "warmup_if": {
+        "project": "llamacpp",
+        "file": "common/common.cpp",
+        "line": 1514,
+        "text": "if (params.warmup) {"
+      },
+      "warmup_tokens": {
+        "project": "llamacpp",
+        "file": "common/common.cpp",
+        "line": 1523,
+        "text": "tmp.push_back(bos);"
+      },
+      "warmup_decode": {
+        "project": "llamacpp",
+        "file": "common/common.cpp",
+        "line": 1547,
+        "text": "llama_process(lctx, LLAMA_PROCESS_TYPE_DECODE, batch.get());"
+      },
+      "warmup_clear": {
+        "project": "llamacpp",
+        "file": "common/common.cpp",
+        "line": 1549,
+        "text": "llama_memory_clear(llama_get_memory(lctx), true);"
+      },
+      "warmup_sync": {
+        "project": "llamacpp",
+        "file": "common/common.cpp",
+        "line": 1550,
+        "text": "llama_synchronize(lctx);"
+      },
+      "warmup_perf_reset": {
+        "project": "llamacpp",
+        "file": "common/common.cpp",
+        "line": 1551,
+        "text": "llama_perf_context_reset(lctx);"
+      },
+      "warmup_sampler_reset": {
+        "project": "llamacpp",
+        "file": "common/common.cpp",
+        "line": 1554,
+        "text": "res->reset_samplers();"
+      }
+    },
+    "llamacpp:tools/server/server-context.cpp": {
+      "debug_commented": {
+        "project": "llamacpp",
+        "file": "tools/server/server-context.cpp",
+        "line": 3457,
+        "text": "// #define DEBUG_TIMINGS"
+      },
+      "debug_ifdef": {
+        "project": "llamacpp",
+        "file": "tools/server/server-context.cpp",
+        "line": 3458,
+        "text": "#ifdef DEBUG_TIMINGS"
+      },
+      "debug_else": {
+        "project": "llamacpp",
+        "file": "tools/server/server-context.cpp",
+        "line": 3471,
+        "text": "#else"
+      },
+      "debug_endif": {
+        "project": "llamacpp",
+        "file": "tools/server/server-context.cpp",
+        "line": 44,
+        "text": "#endif"
+      },
+      "empty_timer": {
+        "project": "llamacpp",
+        "file": "tools/server/server-context.cpp",
+        "line": 3473,
+        "text": "scoped_timer(int64_t &, int64_t &) {}"
+      },
+      "render_batch": {
+        "project": "llamacpp",
+        "file": "tools/server/server-context.cpp",
+        "line": 3638,
+        "text": "batch.render(off, n_tokens);"
+      }
+    },
+    "llamacpp:common/arg.cpp": {
+      "no_warmup_flag": {
+        "project": "llamacpp",
+        "file": "common/arg.cpp",
+        "line": 1960,
+        "text": "{\"--no-warmup\"},"
+      },
+      "warmup_assignment": {
+        "project": "llamacpp",
+        "file": "common/arg.cpp",
+        "line": 1963,
+        "text": "params.warmup = value;"
+      },
+      "n_ctx_assignment": {
+        "project": "llamacpp",
+        "file": "common/arg.cpp",
+        "line": 1633,
+        "text": "params.n_ctx = value;"
+      },
+      "top_k_assignment": {
+        "project": "llamacpp",
+        "file": "common/arg.cpp",
+        "line": 2019,
+        "text": "params.sampling.top_k = value;"
+      },
+      "top_p_assignment": {
+        "project": "llamacpp",
+        "file": "common/arg.cpp",
+        "line": 2027,
+        "text": "params.sampling.top_p = std::stof(value);"
+      }
+    },
+    "nanogpt:model.py": {
+      "embedding": {
+        "project": "nanogpt",
+        "file": "model.py",
+        "line": 177,
+        "text": "tok_emb = self.transformer.wte(idx) # token embeddings of shape (b, t, n_embd)"
+      },
+      "blocks": {
+        "project": "nanogpt",
+        "file": "model.py",
+        "line": 180,
+        "text": "for block in self.transformer.h:"
+      },
+      "last_logits": {
+        "project": "nanogpt",
+        "file": "model.py",
+        "line": 190,
+        "text": "logits = self.lm_head(x[:, [-1], :]) # note: using list [-1] to preserve the time dim"
+      },
+      "forward_generate": {
+        "project": "nanogpt",
+        "file": "model.py",
+        "line": 316,
+        "text": "logits, _ = self(idx_cond)"
+      },
+      "sample": {
+        "project": "nanogpt",
+        "file": "model.py",
+        "line": 326,
+        "text": "idx_next = torch.multinomial(probs, num_samples=1)"
+      },
+      "append": {
+        "project": "nanogpt",
+        "file": "model.py",
+        "line": 328,
+        "text": "idx = torch.cat((idx, idx_next), dim=1)"
+      }
+    }
+  },
+  "symbols": {
+    "vllm:vllm/v1/core/sched/scheduler.py": {
+      "Scheduler": {
+        "line": 104,
+        "end": 4326,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 107,
+        "end": 545,
+        "kind": "FunctionDef"
+      },
+      "_drafts_unused": {
+        "line": 547,
+        "end": 588,
+        "kind": "FunctionDef"
+      },
+      "_min_in_flight_output_tokens": {
+        "line": 590,
+        "end": 595,
+        "kind": "FunctionDef"
+      },
+      "_mamba_block_aligned_split": {
+        "line": 597,
+        "end": 707,
+        "kind": "FunctionDef"
+      },
+      "_get_local_prefix_cache_hit": {
+        "line": 709,
+        "end": 721,
+        "kind": "FunctionDef"
+      },
+      "_reserve_prefill_lookahead": {
+        "line": 723,
+        "end": 742,
+        "kind": "FunctionDef"
+      },
+      "schedule": {
+        "line": 744,
+        "end": 1941,
+        "kind": "FunctionDef"
+      },
+      "_build_kv_connector_meta": {
+        "line": 1943,
+        "end": 1946,
+        "kind": "FunctionDef"
+      },
+      "_get_new_block_ids_to_zero": {
+        "line": 1948,
+        "end": 1954,
+        "kind": "FunctionDef"
+      },
+      "_preempt_request": {
+        "line": 1956,
+        "end": 2002,
+        "kind": "FunctionDef"
+      },
+      "_update_after_schedule": {
+        "line": 2004,
+        "end": 2041,
+        "kind": "FunctionDef"
+      },
+      "_update_request_as_session": {
+        "line": 2043,
+        "end": 2101,
+        "kind": "FunctionDef"
+      },
+      "_emit_dropped_streaming_updates": {
+        "line": 2103,
+        "end": 2111,
+        "kind": "FunctionDef"
+      },
+      "_make_cached_request_data": {
+        "line": 2113,
+        "end": 2165,
+        "kind": "FunctionDef"
+      },
+      "_reject_on_encoder_cache_embed_mismatch": {
+        "line": 2167,
+        "end": 2188,
+        "kind": "FunctionDef"
+      },
+      "_reject_on_missing_encoder_input": {
+        "line": 2190,
+        "end": 2221,
+        "kind": "FunctionDef"
+      },
+      "_allocate_encoder_inputs": {
+        "line": 2223,
+        "end": 2244,
+        "kind": "FunctionDef"
+      },
+      "_plan_encoder_inputs": {
+        "line": 2246,
+        "end": 2266,
+        "kind": "FunctionDef"
+      },
+      "_try_schedule_encoder_inputs": {
+        "line": 2268,
+        "end": 2509,
+        "kind": "FunctionDef"
+      },
+      "get_grammar_bitmask": {
+        "line": 2511,
+        "end": 2533,
+        "kind": "FunctionDef"
+      },
+      "update_from_output": {
+        "line": 2535,
+        "end": 3033,
+        "kind": "FunctionDef"
+      },
+      "_publish_ec_events": {
+        "line": 3035,
+        "end": 3041,
+        "kind": "FunctionDef"
+      },
+      "_ec_transfer_pending": {
+        "line": 3043,
+        "end": 3051,
+        "kind": "FunctionDef"
+      },
+      "_is_blocked_waiting_status": {
+        "line": 3054,
+        "end": 3059,
+        "kind": "FunctionDef"
+      },
+      "_holds_kv_blocks": {
+        "line": 3062,
+        "end": 3072,
+        "kind": "FunctionDef"
+      },
+      "_refresh_queued_workload": {
+        "line": 3074,
+        "end": 3078,
+        "kind": "FunctionDef"
+      },
+      "_enqueue_waiting_request": {
+        "line": 3080,
+        "end": 3095,
+        "kind": "FunctionDef"
+      },
+      "_reorder_waiting_by_cached_prefix": {
+        "line": 3097,
+        "end": 3135,
+        "kind": "FunctionDef"
+      },
+      "_next_waiting_queue": {
+        "line": 3137,
+        "end": 3147,
+        "kind": "FunctionDef"
+      },
+      "_admits_inflight_kv_load": {
+        "line": 3149,
+        "end": 3157,
+        "kind": "FunctionDef"
+      },
+      "_handle_stopped_request": {
+        "line": 3159,
+        "end": 3185,
+        "kind": "FunctionDef"
+      },
+      "_update_request_with_output": {
+        "line": 3187,
+        "end": 3213,
+        "kind": "FunctionDef"
+      },
+      "_get_encoder_input_updates": {
+        "line": 3215,
+        "end": 3267,
+        "kind": "FunctionDef"
+      },
+      "_free_encoder_inputs": {
+        "line": 3269,
+        "end": 3296,
+        "kind": "FunctionDef"
+      },
+      "_free_encoder_input": {
+        "line": 3298,
+        "end": 3301,
+        "kind": "FunctionDef"
+      },
+      "update_draft_token_ids": {
+        "line": 3303,
+        "end": 3322,
+        "kind": "FunctionDef"
+      },
+      "update_draft_token_ids_in_output": {
+        "line": 3324,
+        "end": 3349,
+        "kind": "FunctionDef"
+      },
+      "get_request_counts": {
+        "line": 3351,
+        "end": 3357,
+        "kind": "FunctionDef"
+      },
+      "get_kv_cache_usage": {
+        "line": 3359,
+        "end": 3361,
+        "kind": "FunctionDef"
+      },
+      "has_request": {
+        "line": 3363,
+        "end": 3364,
+        "kind": "FunctionDef"
+      },
+      "add_request": {
+        "line": 3366,
+        "end": 3403,
+        "kind": "FunctionDef"
+      },
+      "_effective_long_prefill_threshold": {
+        "line": 3405,
+        "end": 3415,
+        "kind": "FunctionDef"
+      },
+      "collect_dp_state": {
+        "line": 3417,
+        "end": 3418,
+        "kind": "FunctionDef"
+      },
+      "update_dp_state": {
+        "line": 3420,
+        "end": 3424,
+        "kind": "FunctionDef"
+      },
+      "finish_requests": {
+        "line": 3426,
+        "end": 3494,
+        "kind": "FunctionDef"
+      },
+      "_free_request": {
+        "line": 3496,
+        "end": 3530,
+        "kind": "FunctionDef"
+      },
+      "_free_blocks": {
+        "line": 3532,
+        "end": 3536,
+        "kind": "FunctionDef"
+      },
+      "pause_state": {
+        "line": 3539,
+        "end": 3540,
+        "kind": "FunctionDef"
+      },
+      "set_pause_state": {
+        "line": 3542,
+        "end": 3544,
+        "kind": "FunctionDef"
+      },
+      "_request_blocks_can_be_freed": {
+        "line": 3546,
+        "end": 3551,
+        "kind": "FunctionDef"
+      },
+      "_free_request_blocks": {
+        "line": 3553,
+        "end": 3562,
+        "kind": "FunctionDef"
+      },
+      "_free_cow_retained_blocks": {
+        "line": 3564,
+        "end": 3574,
+        "kind": "FunctionDef"
+      },
+      "_drain_deferred_frees": {
+        "line": 3576,
+        "end": 3589,
+        "kind": "FunctionDef"
+      },
+      "_drain_deferred_loads": {
+        "line": 3591,
+        "end": 3615,
+        "kind": "FunctionDef"
+      },
+      "get_num_unfinished_requests": {
+        "line": 3617,
+        "end": 3625,
+        "kind": "FunctionDef"
+      },
+      "has_finished_requests": {
+        "line": 3627,
+        "end": 3635,
+        "kind": "FunctionDef"
+      },
+      "_needs_no_more_steps": {
+        "line": 3637,
+        "end": 3647,
+        "kind": "FunctionDef"
+      },
+      "_has_decode_awaiting_cadence": {
+        "line": 3649,
+        "end": 3655,
+        "kind": "FunctionDef"
+      },
+      "should_schedule": {
+        "line": 3657,
+        "end": 3658,
+        "kind": "FunctionDef"
+      },
+      "has_requests": {
+        "line": 3660,
+        "end": 3676,
+        "kind": "FunctionDef"
+      },
+      "reset_prefix_cache": {
+        "line": 3678,
+        "end": 3715,
+        "kind": "FunctionDef"
+      },
+      "reset_connector_cache": {
+        "line": 3717,
+        "end": 3737,
+        "kind": "FunctionDef"
+      },
+      "reset_encoder_cache": {
+        "line": 3739,
+        "end": 3751,
+        "kind": "FunctionDef"
+      },
+      "make_stats": {
+        "line": 3753,
+        "end": 3803,
+        "kind": "FunctionDef"
+      },
+      "make_spec_decoding_stats": {
+        "line": 3805,
+        "end": 3821,
+        "kind": "FunctionDef"
+      },
+      "shutdown": {
+        "line": 3823,
+        "end": 3835,
+        "kind": "FunctionDef"
+      },
+      "get_kv_connector": {
+        "line": 3841,
+        "end": 3842,
+        "kind": "FunctionDef"
+      },
+      "get_ec_connector": {
+        "line": 3844,
+        "end": 3845,
+        "kind": "FunctionDef"
+      },
+      "get_kv_event_publisher_config": {
+        "line": 3847,
+        "end": 3850,
+        "kind": "FunctionDef"
+      },
+      "_connector_finished": {
+        "line": 3852,
+        "end": 3910,
+        "kind": "FunctionDef"
+      },
+      "_request_remaining_blocks": {
+        "line": 3912,
+        "end": 3929,
+        "kind": "FunctionDef"
+      },
+      "_set_kv_fetch_stage": {
+        "line": 3931,
+        "end": 3939,
+        "kind": "FunctionDef"
+      },
+      "_inflight_prefill_reserved_blocks": {
+        "line": 3941,
+        "end": 3945,
+        "kind": "FunctionDef"
+      },
+      "_reserve_parked": {
+        "line": 3947,
+        "end": 3957,
+        "kind": "FunctionDef"
+      },
+      "_unreserve_parked": {
+        "line": 3959,
+        "end": 3960,
+        "kind": "FunctionDef"
+      },
+      "_load_restores_replay_window": {
+        "line": 3962,
+        "end": 3969,
+        "kind": "FunctionDef"
+      },
+      "_mark_prefix_replay": {
+        "line": 3971,
+        "end": 3989,
+        "kind": "FunctionDef"
+      },
+      "_update_waiting_for_remote_kv": {
+        "line": 3991,
+        "end": 4041,
+        "kind": "FunctionDef"
+      },
+      "_can_start_waiting": {
+        "line": 4043,
+        "end": 4054,
+        "kind": "FunctionDef"
+      },
+      "_handle_blocked_waiting_request": {
+        "line": 4056,
+        "end": 4093,
+        "kind": "FunctionDef"
+      },
+      "_update_from_kv_xfer_finished": {
+        "line": 4095,
+        "end": 4123,
+        "kind": "FunctionDef"
+      },
+      "_update_requests_with_invalid_blocks": {
+        "line": 4125,
+        "end": 4228,
+        "kind": "FunctionDef"
+      },
+      "_handle_failed_recving": {
+        "line": 4230,
+        "end": 4244,
+        "kind": "FunctionDef"
+      },
+      "_handle_invalid_blocks": {
+        "line": 4246,
+        "end": 4326,
+        "kind": "FunctionDef"
+      },
+      "skip_request": {
+        "line": 1112,
+        "end": 1123,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/core/block_pool.py": {
+      "BlockHashToBlockMap": {
+        "line": 38,
+        "end": 104,
+        "kind": "ClassDef"
+      },
+      "BlockPool": {
+        "line": 107,
+        "end": 953,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 129,
+        "end": 173,
+        "kind": "FunctionDef"
+      },
+      "get_one_block": {
+        "line": 66,
+        "end": 69,
+        "kind": "FunctionDef"
+      },
+      "contain": {
+        "line": 71,
+        "end": 76,
+        "kind": "FunctionDef"
+      },
+      "insert": {
+        "line": 78,
+        "end": 82,
+        "kind": "FunctionDef"
+      },
+      "pop": {
+        "line": 84,
+        "end": 97,
+        "kind": "FunctionDef"
+      },
+      "__len__": {
+        "line": 99,
+        "end": 100,
+        "kind": "FunctionDef"
+      },
+      "clear": {
+        "line": 102,
+        "end": 104,
+        "kind": "FunctionDef"
+      },
+      "get_cached_block": {
+        "line": 175,
+        "end": 201,
+        "kind": "FunctionDef"
+      },
+      "cache_full_blocks": {
+        "line": 203,
+        "end": 329,
+        "kind": "FunctionDef"
+      },
+      "generate_event_extra_keys": {
+        "line": 331,
+        "end": 339,
+        "kind": "FunctionDef"
+      },
+      "get_lookahead_token_ids": {
+        "line": 341,
+        "end": 344,
+        "kind": "FunctionDef"
+      },
+      "_build_block_stored_event": {
+        "line": 346,
+        "end": 376,
+        "kind": "FunctionDef"
+      },
+      "emit_cached_block_events": {
+        "line": 378,
+        "end": 457,
+        "kind": "FunctionDef"
+      },
+      "cache_partial_block": {
+        "line": 459,
+        "end": 570,
+        "kind": "FunctionDef"
+      },
+      "_get_partial_block_hash": {
+        "line": 572,
+        "end": 583,
+        "kind": "FunctionDef"
+      },
+      "_get_partial_block_parent_hash_and_start": {
+        "line": 585,
+        "end": 595,
+        "kind": "FunctionDef"
+      },
+      "_remove_cached_block_hashes": {
+        "line": 597,
+        "end": 616,
+        "kind": "FunctionDef"
+      },
+      "_emit_block_removed_events": {
+        "line": 618,
+        "end": 631,
+        "kind": "FunctionDef"
+      },
+      "_insert_block_hash": {
+        "line": 633,
+        "end": 653,
+        "kind": "FunctionDef"
+      },
+      "move_block_hashes": {
+        "line": 655,
+        "end": 671,
+        "kind": "FunctionDef"
+      },
+      "get_new_blocks": {
+        "line": 673,
+        "end": 714,
+        "kind": "FunctionDef"
+      },
+      "_notify_reuse": {
+        "line": 716,
+        "end": 720,
+        "kind": "FunctionDef"
+      },
+      "unpin_blocks": {
+        "line": 722,
+        "end": 741,
+        "kind": "FunctionDef"
+      },
+      "deprioritize_blocks": {
+        "line": 743,
+        "end": 755,
+        "kind": "FunctionDef"
+      },
+      "_maybe_evict_cached_block": {
+        "line": 757,
+        "end": 778,
+        "kind": "FunctionDef"
+      },
+      "touch": {
+        "line": 780,
+        "end": 798,
+        "kind": "FunctionDef"
+      },
+      "is_block_writable": {
+        "line": 800,
+        "end": 802,
+        "kind": "FunctionDef"
+      },
+      "free_blocks": {
+        "line": 804,
+        "end": 845,
+        "kind": "FunctionDef"
+      },
+      "evict_blocks": {
+        "line": 847,
+        "end": 865,
+        "kind": "FunctionDef"
+      },
+      "reset_prefix_cache": {
+        "line": 867,
+        "end": 908,
+        "kind": "FunctionDef"
+      },
+      "get_num_free_blocks": {
+        "line": 910,
+        "end": 917,
+        "kind": "FunctionDef"
+      },
+      "get_num_uncached_free_blocks": {
+        "line": 919,
+        "end": 927,
+        "kind": "FunctionDef"
+      },
+      "get_usage": {
+        "line": 929,
+        "end": 940,
+        "kind": "FunctionDef"
+      },
+      "take_events": {
+        "line": 942,
+        "end": 953,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/core/kv_cache_manager.py": {
+      "KVCacheBlocks": {
+        "line": 36,
+        "end": 129,
+        "kind": "ClassDef"
+      },
+      "KVCacheManager": {
+        "line": 132,
+        "end": 1027,
+        "kind": "ClassDef"
+      },
+      "__add__": {
+        "line": 57,
+        "end": 64,
+        "kind": "FunctionDef"
+      },
+      "get_block_ids": {
+        "line": 808,
+        "end": 810,
+        "kind": "FunctionDef"
+      },
+      "get_unhashed_block_ids": {
+        "line": 110,
+        "end": 113,
+        "kind": "FunctionDef"
+      },
+      "get_unhashed_block_ids_all_groups": {
+        "line": 115,
+        "end": 125,
+        "kind": "FunctionDef"
+      },
+      "new_empty": {
+        "line": 127,
+        "end": 129,
+        "kind": "FunctionDef"
+      },
+      "__init__": {
+        "line": 133,
+        "end": 235,
+        "kind": "FunctionDef"
+      },
+      "usage": {
+        "line": 238,
+        "end": 245,
+        "kind": "FunctionDef"
+      },
+      "make_prefix_cache_stats": {
+        "line": 247,
+        "end": 258,
+        "kind": "FunctionDef"
+      },
+      "prefix_cache_lookup_enabled": {
+        "line": 260,
+        "end": 262,
+        "kind": "FunctionDef"
+      },
+      "get_num_cached_tokens": {
+        "line": 264,
+        "end": 284,
+        "kind": "FunctionDef"
+      },
+      "extend_cached_prefix": {
+        "line": 286,
+        "end": 302,
+        "kind": "FunctionDef"
+      },
+      "record_prefix_cache_stats": {
+        "line": 304,
+        "end": 313,
+        "kind": "FunctionDef"
+      },
+      "get_computed_blocks": {
+        "line": 315,
+        "end": 377,
+        "kind": "FunctionDef"
+      },
+      "get_computed_blocks_for_connector": {
+        "line": 379,
+        "end": 426,
+        "kind": "FunctionDef"
+      },
+      "allocate_slots": {
+        "line": 428,
+        "end": 704,
+        "kind": "FunctionDef"
+      },
+      "free": {
+        "line": 706,
+        "end": 715,
+        "kind": "FunctionDef"
+      },
+      "remove_skipped_blocks": {
+        "line": 717,
+        "end": 735,
+        "kind": "FunctionDef"
+      },
+      "pop_blocks_for_free": {
+        "line": 737,
+        "end": 749,
+        "kind": "FunctionDef"
+      },
+      "evict_blocks": {
+        "line": 751,
+        "end": 758,
+        "kind": "FunctionDef"
+      },
+      "reset_prefix_cache": {
+        "line": 760,
+        "end": 775,
+        "kind": "FunctionDef"
+      },
+      "take_events": {
+        "line": 777,
+        "end": 802,
+        "kind": "FunctionDef"
+      },
+      "get_blocks": {
+        "line": 804,
+        "end": 806,
+        "kind": "FunctionDef"
+      },
+      "get_block_ids_for_computed_tokens": {
+        "line": 812,
+        "end": 830,
+        "kind": "FunctionDef"
+      },
+      "estimate_cached_tokens": {
+        "line": 832,
+        "end": 852,
+        "kind": "FunctionDef"
+      },
+      "cache_blocks": {
+        "line": 854,
+        "end": 864,
+        "kind": "FunctionDef"
+      },
+      "create_kv_cache_blocks": {
+        "line": 866,
+        "end": 870,
+        "kind": "FunctionDef"
+      },
+      "truncate_computed_blocks": {
+        "line": 872,
+        "end": 903,
+        "kind": "FunctionDef"
+      },
+      "take_new_block_ids": {
+        "line": 905,
+        "end": 910,
+        "kind": "FunctionDef"
+      },
+      "record_blocks_for_zeroing": {
+        "line": 912,
+        "end": 924,
+        "kind": "FunctionDef"
+      },
+      "take_kv_cache_block_copies": {
+        "line": 926,
+        "end": 941,
+        "kind": "FunctionDef"
+      },
+      "get_state_checkpoint_tokens": {
+        "line": 943,
+        "end": 954,
+        "kind": "FunctionDef"
+      },
+      "take_mamba_prefill_checkpoints": {
+        "line": 956,
+        "end": 974,
+        "kind": "FunctionDef"
+      },
+      "take_boundary_state_offloads": {
+        "line": 976,
+        "end": 1000,
+        "kind": "FunctionDef"
+      },
+      "finalize_partial_tail_offloads": {
+        "line": 1002,
+        "end": 1023,
+        "kind": "FunctionDef"
+      },
+      "new_step_starts": {
+        "line": 1025,
+        "end": 1027,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/worker/gpu_worker.py": {
+      "_bound_model_loader": {
+        "line": 148,
+        "end": 150,
+        "kind": "FunctionDef"
+      },
+      "_min_across_ranks": {
+        "line": 153,
+        "end": 156,
+        "kind": "FunctionDef"
+      },
+      "_num_workspace_lanes": {
+        "line": 159,
+        "end": 163,
+        "kind": "FunctionDef"
+      },
+      "maybe_rocm_profiling_fallback": {
+        "line": 166,
+        "end": 190,
+        "kind": "FunctionDef"
+      },
+      "Worker": {
+        "line": 204,
+        "end": 1895,
+        "kind": "ClassDef"
+      },
+      "init_worker_distributed_environment": {
+        "line": 1898,
+        "end": 1940,
+        "kind": "FunctionDef"
+      },
+      "__init__": {
+        "line": 205,
+        "end": 259,
+        "kind": "FunctionDef"
+      },
+      "_validate_triton": {
+        "line": 261,
+        "end": 264,
+        "kind": "FunctionDef"
+      },
+      "_validate_profiler_config": {
+        "line": 266,
+        "end": 267,
+        "kind": "FunctionDef"
+      },
+      "_make_elastic_ep_executor": {
+        "line": 269,
+        "end": 273,
+        "kind": "FunctionDef"
+      },
+      "sleep_mode_backend": {
+        "line": 276,
+        "end": 285,
+        "kind": "FunctionDef"
+      },
+      "_get_sleep_parameters": {
+        "line": 287,
+        "end": 297,
+        "kind": "FunctionDef"
+      },
+      "_discardable_parameters": {
+        "line": 299,
+        "end": 320,
+        "kind": "FunctionDef"
+      },
+      "sleep": {
+        "line": 322,
+        "end": 361,
+        "kind": "FunctionDef"
+      },
+      "wake_up": {
+        "line": 363,
+        "end": 378,
+        "kind": "FunctionDef"
+      },
+      "discard": {
+        "line": 380,
+        "end": 387,
+        "kind": "FunctionDef"
+      },
+      "checkpoint_prepare": {
+        "line": 389,
+        "end": 393,
+        "kind": "FunctionDef"
+      },
+      "checkpoint_restore": {
+        "line": 395,
+        "end": 401,
+        "kind": "FunctionDef"
+      },
+      "_weight_checksum_prefix": {
+        "line": 403,
+        "end": 409,
+        "kind": "FunctionDef"
+      },
+      "compute_weight_checksums": {
+        "line": 411,
+        "end": 414,
+        "kind": "FunctionDef"
+      },
+      "reset_weights": {
+        "line": 416,
+        "end": 417,
+        "kind": "FunctionDef"
+      },
+      "_maybe_get_memory_pool_context": {
+        "line": 419,
+        "end": 435,
+        "kind": "FunctionDef"
+      },
+      "_scoped_allocator_max_split": {
+        "line": 438,
+        "end": 464,
+        "kind": "FunctionDef"
+      },
+      "init_device": {
+        "line": 467,
+        "end": 584,
+        "kind": "FunctionDef"
+      },
+      "_init_workspace_and_model_runner": {
+        "line": 586,
+        "end": 604,
+        "kind": "FunctionDef"
+      },
+      "_make_model_runner": {
+        "line": 606,
+        "end": 614,
+        "kind": "FunctionDef"
+      },
+      "handle_ft_command": {
+        "line": 616,
+        "end": 618,
+        "kind": "FunctionDef"
+      },
+      "load_model": {
+        "line": 622,
+        "end": 662,
+        "kind": "FunctionDef"
+      },
+      "update_config": {
+        "line": 664,
+        "end": 679,
+        "kind": "FunctionDef"
+      },
+      "reload_weights": {
+        "line": 681,
+        "end": 701,
+        "kind": "FunctionDef"
+      },
+      "set_kv_cache_reclaimable": {
+        "line": 703,
+        "end": 706,
+        "kind": "FunctionDef"
+      },
+      "_reserve_dbo_workspaces": {
+        "line": 708,
+        "end": 711,
+        "kind": "FunctionDef"
+      },
+      "determine_available_memory": {
+        "line": 714,
+        "end": 884,
+        "kind": "FunctionDef"
+      },
+      "get_kv_connector_handshake_metadata": {
+        "line": 886,
+        "end": 912,
+        "kind": "FunctionDef"
+      },
+      "get_kv_cache_layer_configs": {
+        "line": 914,
+        "end": 915,
+        "kind": "FunctionDef"
+      },
+      "update_max_model_len": {
+        "line": 917,
+        "end": 927,
+        "kind": "FunctionDef"
+      },
+      "initialize_from_config": {
+        "line": 930,
+        "end": 1007,
+        "kind": "FunctionDef"
+      },
+      "extensible_kv_cache_unsupported_reason": {
+        "line": 1009,
+        "end": 1017,
+        "kind": "FunctionDef"
+      },
+      "disable_extensible_kv_cache": {
+        "line": 1019,
+        "end": 1021,
+        "kind": "FunctionDef"
+      },
+      "_resolve_requested_memory": {
+        "line": 1023,
+        "end": 1036,
+        "kind": "FunctionDef"
+      },
+      "extend_kv_cache": {
+        "line": 1038,
+        "end": 1045,
+        "kind": "FunctionDef"
+      },
+      "compile_or_warm_up_model": {
+        "line": 1048,
+        "end": 1051,
+        "kind": "FunctionDef"
+      },
+      "_compile_or_warm_up_model": {
+        "line": 1053,
+        "end": 1289,
+        "kind": "FunctionDef"
+      },
+      "_maybe_activate_jit_monitor": {
+        "line": 1291,
+        "end": 1303,
+        "kind": "FunctionDef"
+      },
+      "_get_cudagraph_capture_context": {
+        "line": 1305,
+        "end": 1315,
+        "kind": "FunctionDef"
+      },
+      "reset_mm_cache": {
+        "line": 1317,
+        "end": 1318,
+        "kind": "FunctionDef"
+      },
+      "reset_encoder_cache": {
+        "line": 1320,
+        "end": 1321,
+        "kind": "FunctionDef"
+      },
+      "get_model": {
+        "line": 1323,
+        "end": 1324,
+        "kind": "FunctionDef"
+      },
+      "get_draft_model": {
+        "line": 1326,
+        "end": 1327,
+        "kind": "FunctionDef"
+      },
+      "supports_draft_weight_updates": {
+        "line": 1329,
+        "end": 1339,
+        "kind": "FunctionDef"
+      },
+      "_set_draft_weight_update_target": {
+        "line": 1341,
+        "end": 1359,
+        "kind": "FunctionDef"
+      },
+      "get_supported_tasks": {
+        "line": 1361,
+        "end": 1362,
+        "kind": "FunctionDef"
+      },
+      "get_compilation_match_table": {
+        "line": 1364,
+        "end": 1367,
+        "kind": "FunctionDef"
+      },
+      "get_encoder_timing_stats": {
+        "line": 1369,
+        "end": 1371,
+        "kind": "FunctionDef"
+      },
+      "annotate_profile": {
+        "line": 1373,
+        "end": 1485,
+        "kind": "FunctionDef"
+      },
+      "sample_tokens": {
+        "line": 1490,
+        "end": 1493,
+        "kind": "FunctionDef"
+      },
+      "execute_model": {
+        "line": 1498,
+        "end": 1535,
+        "kind": "FunctionDef"
+      },
+      "next_kv_transfer_poll_time": {
+        "line": 1537,
+        "end": 1538,
+        "kind": "FunctionDef"
+      },
+      "poll_kv_transfers": {
+        "line": 1540,
+        "end": 1541,
+        "kind": "FunctionDef"
+      },
+      "take_draft_token_ids": {
+        "line": 1543,
+        "end": 1544,
+        "kind": "FunctionDef"
+      },
+      "profile": {
+        "line": 1546,
+        "end": 1605,
+        "kind": "FunctionDef"
+      },
+      "randomize_dummy_inputs": {
+        "line": 1608,
+        "end": 1613,
+        "kind": "FunctionDef"
+      },
+      "execute_dummy_batch": {
+        "line": 1616,
+        "end": 1622,
+        "kind": "FunctionDef"
+      },
+      "probe_forward": {
+        "line": 1624,
+        "end": 1639,
+        "kind": "FunctionDef"
+      },
+      "add_lora": {
+        "line": 1641,
+        "end": 1642,
+        "kind": "FunctionDef"
+      },
+      "remove_lora": {
+        "line": 1644,
+        "end": 1645,
+        "kind": "FunctionDef"
+      },
+      "list_loras": {
+        "line": 1647,
+        "end": 1648,
+        "kind": "FunctionDef"
+      },
+      "pin_lora": {
+        "line": 1650,
+        "end": 1651,
+        "kind": "FunctionDef"
+      },
+      "check_health": {
+        "line": 1653,
+        "end": 1655,
+        "kind": "FunctionDef"
+      },
+      "save_sharded_state": {
+        "line": 1657,
+        "end": 1670,
+        "kind": "FunctionDef"
+      },
+      "save_tensorized_model": {
+        "line": 1672,
+        "end": 1677,
+        "kind": "FunctionDef"
+      },
+      "_check_weight_transfer_engine": {
+        "line": 1679,
+        "end": 1684,
+        "kind": "FunctionDef"
+      },
+      "init_weight_transfer_engine": {
+        "line": 1686,
+        "end": 1698,
+        "kind": "FunctionDef"
+      },
+      "shutdown_weight_transfer_engine": {
+        "line": 1700,
+        "end": 1707,
+        "kind": "FunctionDef"
+      },
+      "has_incomplete_weight_update": {
+        "line": 1709,
+        "end": 1710,
+        "kind": "FunctionDef"
+      },
+      "start_weight_update": {
+        "line": 1712,
+        "end": 1720,
+        "kind": "FunctionDef"
+      },
+      "start_draft_weight_update": {
+        "line": 1722,
+        "end": 1727,
+        "kind": "FunctionDef"
+      },
+      "_start_weight_update": {
+        "line": 1729,
+        "end": 1783,
+        "kind": "FunctionDef"
+      },
+      "update_weights": {
+        "line": 1785,
+        "end": 1819,
+        "kind": "FunctionDef"
+      },
+      "_end_weight_update": {
+        "line": 1821,
+        "end": 1829,
+        "kind": "FunctionDef"
+      },
+      "finish_weight_update": {
+        "line": 1831,
+        "end": 1856,
+        "kind": "FunctionDef"
+      },
+      "shutdown": {
+        "line": 1858,
+        "end": 1892,
+        "kind": "FunctionDef"
+      },
+      "elastic_ep_execute": {
+        "line": 1894,
+        "end": 1895,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/entrypoints/openai/chat_completion/api_router.py": {
+      "chat": {
+        "line": 32,
+        "end": 33,
+        "kind": "FunctionDef"
+      },
+      "batch_chat": {
+        "line": 36,
+        "end": 37,
+        "kind": "FunctionDef"
+      },
+      "create_chat_completion": {
+        "line": 56,
+        "end": 82,
+        "kind": "AsyncFunctionDef"
+      },
+      "create_batch_chat_completion": {
+        "line": 98,
+        "end": 110,
+        "kind": "AsyncFunctionDef"
+      },
+      "attach_router": {
+        "line": 113,
+        "end": 114,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/entrypoints/openai/chat_completion/serving.py": {
+      "_get_mm_token_counts": {
+        "line": 79,
+        "end": 93,
+        "kind": "FunctionDef"
+      },
+      "_make_prompt_tokens_details": {
+        "line": 96,
+        "end": 115,
+        "kind": "FunctionDef"
+      },
+      "_make_completion_tokens_details": {
+        "line": 118,
+        "end": 121,
+        "kind": "FunctionDef"
+      },
+      "OpenAIServingChat": {
+        "line": 124,
+        "end": 1290,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 125,
+        "end": 188,
+        "kind": "FunctionDef"
+      },
+      "_effective_chat_template_kwargs": {
+        "line": 190,
+        "end": 195,
+        "kind": "FunctionDef"
+      },
+      "_make_parser": {
+        "line": 197,
+        "end": 209,
+        "kind": "FunctionDef"
+      },
+      "_engine_chat_template_kwargs": {
+        "line": 211,
+        "end": 227,
+        "kind": "FunctionDef"
+      },
+      "_engine_reasoning_kwargs": {
+        "line": 229,
+        "end": 249,
+        "kind": "FunctionDef"
+      },
+      "render_chat_request": {
+        "line": 251,
+        "end": 277,
+        "kind": "AsyncFunctionDef"
+      },
+      "create_chat_completion": {
+        "line": 279,
+        "end": 303,
+        "kind": "AsyncFunctionDef"
+      },
+      "_create_chat_completion": {
+        "line": 305,
+        "end": 442,
+        "kind": "AsyncFunctionDef"
+      },
+      "get_chat_request_role": {
+        "line": 444,
+        "end": 445,
+        "kind": "FunctionDef"
+      },
+      "_create_chat_message": {
+        "line": 447,
+        "end": 456,
+        "kind": "FunctionDef"
+      },
+      "_finalize_response_message": {
+        "line": 458,
+        "end": 472,
+        "kind": "FunctionDef"
+      },
+      "chat_completion_stream_generator": {
+        "line": 474,
+        "end": 509,
+        "kind": "AsyncFunctionDef"
+      },
+      "chat_completion_stream_generator_raw": {
+        "line": 511,
+        "end": 972,
+        "kind": "AsyncFunctionDef"
+      },
+      "chat_completion_full_generator": {
+        "line": 974,
+        "end": 1198,
+        "kind": "AsyncFunctionDef"
+      },
+      "_get_top_logprobs": {
+        "line": 1200,
+        "end": 1224,
+        "kind": "FunctionDef"
+      },
+      "_create_chat_logprobs": {
+        "line": 1226,
+        "end": 1290,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/engine/core.py": {
+      "EngineCore": {
+        "line": 136,
+        "end": 1362,
+        "kind": "ClassDef"
+      },
+      "EngineShutdownState": {
+        "line": 1365,
+        "end": 1368,
+        "kind": "ClassDef"
+      },
+      "EngineCoreProc": {
+        "line": 1386,
+        "end": 2711,
+        "kind": "ClassDef"
+      },
+      "DPEngineCoreProc": {
+        "line": 2714,
+        "end": 3138,
+        "kind": "ClassDef"
+      },
+      "EngineCoreActorMixin": {
+        "line": 3141,
+        "end": 3264,
+        "kind": "ClassDef"
+      },
+      "DPMoEEngineCoreActor": {
+        "line": 3267,
+        "end": 3287,
+        "kind": "ClassDef"
+      },
+      "EngineCoreActor": {
+        "line": 3290,
+        "end": 3315,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 3293,
+        "end": 3315,
+        "kind": "FunctionDef"
+      },
+      "_initialize_kv_caches": {
+        "line": 301,
+        "end": 460,
+        "kind": "FunctionDef"
+      },
+      "_initialize_effective_attention_block_size": {
+        "line": 462,
+        "end": 475,
+        "kind": "FunctionDef"
+      },
+      "get_supported_tasks": {
+        "line": 477,
+        "end": 480,
+        "kind": "FunctionDef"
+      },
+      "_log_pooler_config": {
+        "line": 482,
+        "end": 534,
+        "kind": "FunctionDef"
+      },
+      "get_kv_cache_group_metadata": {
+        "line": 536,
+        "end": 541,
+        "kind": "FunctionDef"
+      },
+      "_kv_cache_group_metadata": {
+        "line": 543,
+        "end": 564,
+        "kind": "FunctionDef"
+      },
+      "add_request": {
+        "line": 2803,
+        "end": 2816,
+        "kind": "FunctionDef"
+      },
+      "abort_requests": {
+        "line": 612,
+        "end": 617,
+        "kind": "FunctionDef"
+      },
+      "log_error_detail": {
+        "line": 620,
+        "end": 633,
+        "kind": "FunctionDef"
+      },
+      "_untimed_iteration_details": {
+        "line": 635,
+        "end": 679,
+        "kind": "FunctionDef"
+      },
+      "_make_iteration_details_stats": {
+        "line": 681,
+        "end": 686,
+        "kind": "FunctionDef"
+      },
+      "_attach_iteration_details": {
+        "line": 688,
+        "end": 702,
+        "kind": "FunctionDef"
+      },
+      "_attach_weight_version": {
+        "line": 704,
+        "end": 707,
+        "kind": "FunctionDef"
+      },
+      "_should_throttle_prefills": {
+        "line": 2898,
+        "end": 2905,
+        "kind": "FunctionDef"
+      },
+      "step": {
+        "line": 715,
+        "end": 745,
+        "kind": "FunctionDef"
+      },
+      "_wait_for_new_request": {
+        "line": 747,
+        "end": 754,
+        "kind": "FunctionDef"
+      },
+      "_wait_for_output": {
+        "line": 756,
+        "end": 759,
+        "kind": "FunctionDef"
+      },
+      "_handle_inputs_while_waiting": {
+        "line": 2042,
+        "end": 2075,
+        "kind": "FunctionDef"
+      },
+      "post_step": {
+        "line": 768,
+        "end": 775,
+        "kind": "FunctionDef"
+      },
+      "step_with_batch_queue": {
+        "line": 777,
+        "end": 906,
+        "kind": "FunctionDef"
+      },
+      "_process_aborts_queue": {
+        "line": 908,
+        "end": 916,
+        "kind": "FunctionDef"
+      },
+      "shutdown": {
+        "line": 2780,
+        "end": 2783,
+        "kind": "FunctionDef"
+      },
+      "profile": {
+        "line": 936,
+        "end": 950,
+        "kind": "FunctionDef"
+      },
+      "reset_mm_cache": {
+        "line": 952,
+        "end": 965,
+        "kind": "FunctionDef"
+      },
+      "reset_prefix_cache": {
+        "line": 967,
+        "end": 972,
+        "kind": "FunctionDef"
+      },
+      "reset_encoder_cache": {
+        "line": 974,
+        "end": 992,
+        "kind": "FunctionDef"
+      },
+      "_set_kv_connector_handshake_metadata": {
+        "line": 994,
+        "end": 1014,
+        "kind": "FunctionDef"
+      },
+      "_reset_caches": {
+        "line": 1016,
+        "end": 1032,
+        "kind": "FunctionDef"
+      },
+      "_finish_pause": {
+        "line": 1034,
+        "end": 1064,
+        "kind": "FunctionDef"
+      },
+      "pause_scheduler": {
+        "line": 2543,
+        "end": 2589,
+        "kind": "FunctionDef"
+      },
+      "resume_scheduler": {
+        "line": 2818,
+        "end": 2846,
+        "kind": "FunctionDef"
+      },
+      "_set_kv_cache_reclaimable": {
+        "line": 1124,
+        "end": 1133,
+        "kind": "FunctionDef"
+      },
+      "is_scheduler_paused": {
+        "line": 1135,
+        "end": 1137,
+        "kind": "FunctionDef"
+      },
+      "sleep": {
+        "line": 1139,
+        "end": 1190,
+        "kind": "FunctionDef"
+      },
+      "wake_up": {
+        "line": 1192,
+        "end": 1221,
+        "kind": "FunctionDef"
+      },
+      "release_kv_cache_memory": {
+        "line": 1223,
+        "end": 1241,
+        "kind": "FunctionDef"
+      },
+      "checkpoint_state": {
+        "line": 1243,
+        "end": 1244,
+        "kind": "FunctionDef"
+      },
+      "_fail_checkpoint": {
+        "line": 1246,
+        "end": 1249,
+        "kind": "FunctionDef"
+      },
+      "is_sleeping": {
+        "line": 1251,
+        "end": 1253,
+        "kind": "FunctionDef"
+      },
+      "is_inference_ready": {
+        "line": 1255,
+        "end": 1261,
+        "kind": "FunctionDef"
+      },
+      "execute_dummy_batch": {
+        "line": 1962,
+        "end": 1967,
+        "kind": "FunctionDef"
+      },
+      "compute_weight_checksums": {
+        "line": 1266,
+        "end": 1267,
+        "kind": "FunctionDef"
+      },
+      "add_lora": {
+        "line": 1269,
+        "end": 1270,
+        "kind": "FunctionDef"
+      },
+      "remove_lora": {
+        "line": 1272,
+        "end": 1273,
+        "kind": "FunctionDef"
+      },
+      "list_loras": {
+        "line": 1275,
+        "end": 1276,
+        "kind": "FunctionDef"
+      },
+      "pin_lora": {
+        "line": 1278,
+        "end": 1279,
+        "kind": "FunctionDef"
+      },
+      "save_sharded_state": {
+        "line": 1281,
+        "end": 1289,
+        "kind": "FunctionDef"
+      },
+      "collective_rpc": {
+        "line": 1291,
+        "end": 1298,
+        "kind": "FunctionDef"
+      },
+      "set_weight_version": {
+        "line": 1300,
+        "end": 1301,
+        "kind": "FunctionDef"
+      },
+      "get_weight_version": {
+        "line": 1303,
+        "end": 1305,
+        "kind": "FunctionDef"
+      },
+      "preprocess_add_request": {
+        "line": 1307,
+        "end": 1354,
+        "kind": "FunctionDef"
+      },
+      "_eep_scale_up_before_kv_init": {
+        "line": 3121,
+        "end": 3138,
+        "kind": "FunctionDef"
+      },
+      "_eep_send_engine_core_notification": {
+        "line": 3091,
+        "end": 3119,
+        "kind": "FunctionDef"
+      },
+      "_perform_handshakes": {
+        "line": 3230,
+        "end": 3242,
+        "kind": "FunctionDef"
+      },
+      "_perform_handshake": {
+        "line": 1600,
+        "end": 1646,
+        "kind": "FunctionDef"
+      },
+      "startup_handshake": {
+        "line": 1649,
+        "end": 1707,
+        "kind": "FunctionDef"
+      },
+      "run_engine_core": {
+        "line": 1710,
+        "end": 1851,
+        "kind": "FunctionDef"
+      },
+      "_init_data_parallel": {
+        "line": 2764,
+        "end": 2778,
+        "kind": "FunctionDef"
+      },
+      "check_health_generate": {
+        "line": 1856,
+        "end": 1866,
+        "kind": "FunctionDef"
+      },
+      "_probe_forward": {
+        "line": 2848,
+        "end": 2853,
+        "kind": "FunctionDef"
+      },
+      "has_work": {
+        "line": 1871,
+        "end": 1877,
+        "kind": "FunctionDef"
+      },
+      "is_running": {
+        "line": 1879,
+        "end": 1881,
+        "kind": "FunctionDef"
+      },
+      "run_busy_loop": {
+        "line": 2908,
+        "end": 2995,
+        "kind": "FunctionDef"
+      },
+      "_maybe_publish_request_counts": {
+        "line": 2881,
+        "end": 2896,
+        "kind": "FunctionDef"
+      },
+      "_process_input_queue": {
+        "line": 1910,
+        "end": 1947,
+        "kind": "FunctionDef"
+      },
+      "_report_idle": {
+        "line": 1949,
+        "end": 1960,
+        "kind": "FunctionDef"
+      },
+      "_process_engine_step": {
+        "line": 1969,
+        "end": 1987,
+        "kind": "FunctionDef"
+      },
+      "_notify_idle_state_callbacks": {
+        "line": 1989,
+        "end": 1992,
+        "kind": "FunctionDef"
+      },
+      "_handle_shutdown": {
+        "line": 1994,
+        "end": 2040,
+        "kind": "FunctionDef"
+      },
+      "_handle_client_request": {
+        "line": 2861,
+        "end": 2879,
+        "kind": "FunctionDef"
+      },
+      "_reject_add_in_shutdown": {
+        "line": 2111,
+        "end": 2120,
+        "kind": "FunctionDef"
+      },
+      "_reject_add_while_paused": {
+        "line": 2122,
+        "end": 2142,
+        "kind": "FunctionDef"
+      },
+      "_reject_utility_in_shutdown": {
+        "line": 2144,
+        "end": 2158,
+        "kind": "FunctionDef"
+      },
+      "_invoke_utility_method": {
+        "line": 2161,
+        "end": 2177,
+        "kind": "FunctionDef"
+      },
+      "_convert_msgspec_args": {
+        "line": 2180,
+        "end": 2194,
+        "kind": "FunctionDef"
+      },
+      "_send_engine_dead": {
+        "line": 2196,
+        "end": 2207,
+        "kind": "FunctionDef"
+      },
+      "_config_hash": {
+        "line": 2209,
+        "end": 2216,
+        "kind": "FunctionDef"
+      },
+      "_make_ready_response": {
+        "line": 2218,
+        "end": 2295,
+        "kind": "FunctionDef"
+      },
+      "process_input_sockets": {
+        "line": 2297,
+        "end": 2402,
+        "kind": "FunctionDef"
+      },
+      "process_output_sockets": {
+        "line": 2404,
+        "end": 2470,
+        "kind": "FunctionDef"
+      },
+      "_handle_mm_cache_miss": {
+        "line": 2472,
+        "end": 2504,
+        "kind": "FunctionDef"
+      },
+      "_send_msg_tracking_payload": {
+        "line": 2507,
+        "end": 2521,
+        "kind": "FunctionDef"
+      },
+      "_handle_request_preproc_error": {
+        "line": 2523,
+        "end": 2530,
+        "kind": "FunctionDef"
+      },
+      "_handle_request_validation_error": {
+        "line": 2532,
+        "end": 2541,
+        "kind": "FunctionDef"
+      },
+      "pause_generation": {
+        "line": 2591,
+        "end": 2603,
+        "kind": "FunctionDef"
+      },
+      "checkpoint_prepare": {
+        "line": 2610,
+        "end": 2643,
+        "kind": "FunctionDef"
+      },
+      "checkpoint_restore": {
+        "line": 2645,
+        "end": 2668,
+        "kind": "FunctionDef"
+      },
+      "_pause_complete": {
+        "line": 2785,
+        "end": 2801,
+        "kind": "FunctionDef"
+      },
+      "_send_finish_outputs_to_client": {
+        "line": 2677,
+        "end": 2689,
+        "kind": "FunctionDef"
+      },
+      "_send_abort_outputs_to_client": {
+        "line": 2691,
+        "end": 2694,
+        "kind": "FunctionDef"
+      },
+      "_send_error_outputs_to_client": {
+        "line": 2696,
+        "end": 2699,
+        "kind": "FunctionDef"
+      },
+      "_send_abort_outputs": {
+        "line": 2701,
+        "end": 2711,
+        "kind": "FunctionDef"
+      },
+      "barrier": {
+        "line": 2855,
+        "end": 2859,
+        "kind": "FunctionDef"
+      },
+      "_has_global_unfinished_reqs": {
+        "line": 2997,
+        "end": 3027,
+        "kind": "FunctionDef"
+      },
+      "reinitialize_distributed": {
+        "line": 3029,
+        "end": 3081,
+        "kind": "FunctionDef"
+      },
+      "commit_prepared_elastic_ep": {
+        "line": 3083,
+        "end": 3089,
+        "kind": "FunctionDef"
+      },
+      "_set_nixl_side_channel_host": {
+        "line": 3187,
+        "end": 3194,
+        "kind": "FunctionDef"
+      },
+      "_set_visible_devices": {
+        "line": 3196,
+        "end": 3202,
+        "kind": "FunctionDef"
+      },
+      "_set_assigned_physical_gpu_ids": {
+        "line": 3204,
+        "end": 3227,
+        "kind": "FunctionDef"
+      },
+      "wait_for_init": {
+        "line": 3244,
+        "end": 3251,
+        "kind": "FunctionDef"
+      },
+      "run": {
+        "line": 3253,
+        "end": 3264,
+        "kind": "FunctionDef"
+      },
+      "log_field": {
+        "line": 513,
+        "end": 520,
+        "kind": "FunctionDef"
+      },
+      "pause_complete": {
+        "line": 1181,
+        "end": 1186,
+        "kind": "FunctionDef"
+      },
+      "engine_idle_callback": {
+        "line": 2566,
+        "end": 2572,
+        "kind": "FunctionDef"
+      },
+      "wakeup_engine": {
+        "line": 1763,
+        "end": 1768,
+        "kind": "FunctionDef"
+      },
+      "signal_handler": {
+        "line": 1770,
+        "end": 1788,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/engine/output_processor.py": {
+      "RequestOutputCollector": {
+        "line": 55,
+        "end": 115,
+        "kind": "ClassDef"
+      },
+      "_is_chunk_boundary": {
+        "line": 118,
+        "end": 127,
+        "kind": "FunctionDef"
+      },
+      "StreamingInputOutputCollector": {
+        "line": 130,
+        "end": 162,
+        "kind": "ClassDef"
+      },
+      "OutputProcessorOutput": {
+        "line": 166,
+        "end": 168,
+        "kind": "ClassDef"
+      },
+      "StreamingUpdate": {
+        "line": 172,
+        "end": 182,
+        "kind": "ClassDef"
+      },
+      "RequestState": {
+        "line": 185,
+        "end": 586,
+        "kind": "ClassDef"
+      },
+      "OutputProcessor": {
+        "line": 589,
+        "end": 1083,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 592,
+        "end": 609,
+        "kind": "FunctionDef"
+      },
+      "put": {
+        "line": 138,
+        "end": 148,
+        "kind": "FunctionDef"
+      },
+      "get": {
+        "line": 150,
+        "end": 155,
+        "kind": "AsyncFunctionDef"
+      },
+      "get_nowait": {
+        "line": 157,
+        "end": 162,
+        "kind": "FunctionDef"
+      },
+      "close": {
+        "line": 107,
+        "end": 110,
+        "kind": "FunctionDef"
+      },
+      "__del__": {
+        "line": 112,
+        "end": 115,
+        "kind": "FunctionDef"
+      },
+      "apply_streaming_update": {
+        "line": 261,
+        "end": 278,
+        "kind": "FunctionDef"
+      },
+      "observe_prefill": {
+        "line": 280,
+        "end": 296,
+        "kind": "FunctionDef"
+      },
+      "from_new_request": {
+        "line": 299,
+        "end": 377,
+        "kind": "FunctionDef"
+      },
+      "make_request_output": {
+        "line": 379,
+        "end": 454,
+        "kind": "FunctionDef"
+      },
+      "_new_request_output": {
+        "line": 456,
+        "end": 510,
+        "kind": "FunctionDef"
+      },
+      "_new_completion_output": {
+        "line": 512,
+        "end": 567,
+        "kind": "FunctionDef"
+      },
+      "track_weight_version": {
+        "line": 569,
+        "end": 574,
+        "kind": "FunctionDef"
+      },
+      "_weight_version_spans": {
+        "line": 576,
+        "end": 583,
+        "kind": "FunctionDef"
+      },
+      "_new_pooling_output": {
+        "line": 585,
+        "end": 586,
+        "kind": "FunctionDef"
+      },
+      "get_num_unfinished_requests": {
+        "line": 611,
+        "end": 612,
+        "kind": "FunctionDef"
+      },
+      "has_request": {
+        "line": 614,
+        "end": 615,
+        "kind": "FunctionDef"
+      },
+      "get_num_queued_tokens": {
+        "line": 617,
+        "end": 626,
+        "kind": "FunctionDef"
+      },
+      "has_unfinished_requests": {
+        "line": 628,
+        "end": 629,
+        "kind": "FunctionDef"
+      },
+      "propagate_error": {
+        "line": 631,
+        "end": 635,
+        "kind": "FunctionDef"
+      },
+      "abort_requests": {
+        "line": 637,
+        "end": 699,
+        "kind": "FunctionDef"
+      },
+      "add_request": {
+        "line": 701,
+        "end": 731,
+        "kind": "FunctionDef"
+      },
+      "_update_streaming_request_state": {
+        "line": 733,
+        "end": 764,
+        "kind": "FunctionDef"
+      },
+      "process_outputs": {
+        "line": 766,
+        "end": 932,
+        "kind": "FunctionDef"
+      },
+      "_trim_surplus_tokens": {
+        "line": 935,
+        "end": 951,
+        "kind": "FunctionDef"
+      },
+      "_finish_request": {
+        "line": 953,
+        "end": 968,
+        "kind": "FunctionDef"
+      },
+      "_update_admission_stats": {
+        "line": 970,
+        "end": 972,
+        "kind": "FunctionDef"
+      },
+      "update_scheduler_stats": {
+        "line": 974,
+        "end": 975,
+        "kind": "FunctionDef"
+      },
+      "do_tracing": {
+        "line": 977,
+        "end": 1037,
+        "kind": "FunctionDef"
+      },
+      "_update_stats_from_output": {
+        "line": 1039,
+        "end": 1058,
+        "kind": "FunctionDef"
+      },
+      "_update_stats_from_finished": {
+        "line": 1060,
+        "end": 1083,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/renderers/online_renderer.py": {
+      "ResponsesRenderResult": {
+        "line": 84,
+        "end": 86,
+        "kind": "ClassDef"
+      },
+      "_extract_allowed_tools_from_mcp_requests": {
+        "line": 89,
+        "end": 105,
+        "kind": "FunctionDef"
+      },
+      "_has_prompt_token_id_reuse_connector": {
+        "line": 118,
+        "end": 128,
+        "kind": "FunctionDef"
+      },
+      "_reused_prompt_token_ids": {
+        "line": 131,
+        "end": 207,
+        "kind": "FunctionDef"
+      },
+      "OnlineRenderer": {
+        "line": 210,
+        "end": 955,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 211,
+        "end": 245,
+        "kind": "FunctionDef"
+      },
+      "chat_template_config": {
+        "line": 248,
+        "end": 249,
+        "kind": "FunctionDef"
+      },
+      "warmup": {
+        "line": 251,
+        "end": 252,
+        "kind": "FunctionDef"
+      },
+      "effective_chat_template_kwargs": {
+        "line": 254,
+        "end": 262,
+        "kind": "FunctionDef"
+      },
+      "render_chat": {
+        "line": 264,
+        "end": 361,
+        "kind": "AsyncFunctionDef"
+      },
+      "render_responses": {
+        "line": 363,
+        "end": 433,
+        "kind": "AsyncFunctionDef"
+      },
+      "_renders_tool_reference": {
+        "line": 435,
+        "end": 456,
+        "kind": "FunctionDef"
+      },
+      "_render_responses_with_harmony": {
+        "line": 458,
+        "end": 537,
+        "kind": "FunctionDef"
+      },
+      "_get_harmony_builtin_tool_descriptions": {
+        "line": 539,
+        "end": 559,
+        "kind": "FunctionDef"
+      },
+      "render_responses_harmony_messages": {
+        "line": 561,
+        "end": 577,
+        "kind": "FunctionDef"
+      },
+      "_responses_render_result": {
+        "line": 579,
+        "end": 591,
+        "kind": "FunctionDef"
+      },
+      "adjust_harmony_request": {
+        "line": 593,
+        "end": 609,
+        "kind": "FunctionDef"
+      },
+      "_make_request_with_harmony": {
+        "line": 611,
+        "end": 677,
+        "kind": "FunctionDef"
+      },
+      "render_completion": {
+        "line": 679,
+        "end": 764,
+        "kind": "AsyncFunctionDef"
+      },
+      "create_error_response": {
+        "line": 766,
+        "end": 773,
+        "kind": "FunctionDef"
+      },
+      "validate_chat_template": {
+        "line": 775,
+        "end": 786,
+        "kind": "FunctionDef"
+      },
+      "preprocess_completion": {
+        "line": 788,
+        "end": 805,
+        "kind": "AsyncFunctionDef"
+      },
+      "preprocess_cmpl": {
+        "line": 807,
+        "end": 843,
+        "kind": "AsyncFunctionDef"
+      },
+      "preprocess_chat": {
+        "line": 845,
+        "end": 955,
+        "kind": "AsyncFunctionDef"
+      }
+    },
+    "vllm:vllm/renderers/base.py": {
+      "_SwappableExecutor": {
+        "line": 95,
+        "end": 117,
+        "kind": "ClassDef"
+      },
+      "BaseRenderer": {
+        "line": 120,
+        "end": 1761,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 123,
+        "end": 246,
+        "kind": "FunctionDef"
+      },
+      "submit": {
+        "line": 108,
+        "end": 109,
+        "kind": "FunctionDef"
+      },
+      "shutdown": {
+        "line": 483,
+        "end": 489,
+        "kind": "FunctionDef"
+      },
+      "replace_inner": {
+        "line": 114,
+        "end": 117,
+        "kind": "FunctionDef"
+      },
+      "set_chat_template_config": {
+        "line": 248,
+        "end": 250,
+        "kind": "FunctionDef"
+      },
+      "set_mm_request_policy": {
+        "line": 252,
+        "end": 253,
+        "kind": "FunctionDef"
+      },
+      "_prepare_tokenizer": {
+        "line": 255,
+        "end": 261,
+        "kind": "FunctionDef"
+      },
+      "is_mistral_tokenizer": {
+        "line": 264,
+        "end": 265,
+        "kind": "FunctionDef"
+      },
+      "get_tokenizer": {
+        "line": 267,
+        "end": 272,
+        "kind": "FunctionDef"
+      },
+      "render_completion_suffix": {
+        "line": 274,
+        "end": 276,
+        "kind": "FunctionDef"
+      },
+      "_decode": {
+        "line": 278,
+        "end": 279,
+        "kind": "FunctionDef"
+      },
+      "get_mm_processor": {
+        "line": 281,
+        "end": 285,
+        "kind": "FunctionDef"
+      },
+      "mm_processor_cache": {
+        "line": 288,
+        "end": 289,
+        "kind": "FunctionDef"
+      },
+      "stat_mm_cache": {
+        "line": 291,
+        "end": 298,
+        "kind": "FunctionDef"
+      },
+      "update_mm_cache_stats": {
+        "line": 300,
+        "end": 306,
+        "kind": "FunctionDef"
+      },
+      "clear_mm_cache": {
+        "line": 308,
+        "end": 314,
+        "kind": "FunctionDef"
+      },
+      "_warmup_mm_processor": {
+        "line": 316,
+        "end": 333,
+        "kind": "FunctionDef"
+      },
+      "warmup_mm": {
+        "line": 335,
+        "end": 364,
+        "kind": "FunctionDef"
+      },
+      "start_mm_warmup_in_background": {
+        "line": 366,
+        "end": 394,
+        "kind": "FunctionDef"
+      },
+      "_join_mm_warmup": {
+        "line": 396,
+        "end": 404,
+        "kind": "FunctionDef"
+      },
+      "warmup": {
+        "line": 406,
+        "end": 446,
+        "kind": "FunctionDef"
+      },
+      "clear_mm_cache_async": {
+        "line": 448,
+        "end": 451,
+        "kind": "AsyncFunctionDef"
+      },
+      "queue_mm_cache_invalidations": {
+        "line": 453,
+        "end": 462,
+        "kind": "FunctionDef"
+      },
+      "_drain_mm_cache_invalidations": {
+        "line": 464,
+        "end": 481,
+        "kind": "FunctionDef"
+      },
+      "get_bos_token_id": {
+        "line": 491,
+        "end": 498,
+        "kind": "FunctionDef"
+      },
+      "get_eos_token_id": {
+        "line": 500,
+        "end": 507,
+        "kind": "FunctionDef"
+      },
+      "validate_token_ids": {
+        "line": 509,
+        "end": 547,
+        "kind": "FunctionDef"
+      },
+      "get_dec_start_token_id": {
+        "line": 549,
+        "end": 567,
+        "kind": "FunctionDef"
+      },
+      "default_cmpl_tok_params": {
+        "line": 570,
+        "end": 582,
+        "kind": "FunctionDef"
+      },
+      "default_chat_tok_params": {
+        "line": 585,
+        "end": 597,
+        "kind": "FunctionDef"
+      },
+      "resolve_chat_params": {
+        "line": 599,
+        "end": 636,
+        "kind": "FunctionDef"
+      },
+      "resolve_responses_chat_params": {
+        "line": 638,
+        "end": 664,
+        "kind": "FunctionDef"
+      },
+      "validate_chat_template": {
+        "line": 666,
+        "end": 685,
+        "kind": "FunctionDef"
+      },
+      "validate_request_mm_kwargs": {
+        "line": 687,
+        "end": 696,
+        "kind": "FunctionDef"
+      },
+      "validate_request_chat_template": {
+        "line": 698,
+        "end": 699,
+        "kind": "FunctionDef"
+      },
+      "validate_request_chat_template_kwargs": {
+        "line": 702,
+        "end": 712,
+        "kind": "FunctionDef"
+      },
+      "render_prompt": {
+        "line": 715,
+        "end": 723,
+        "kind": "FunctionDef"
+      },
+      "render_prompts": {
+        "line": 725,
+        "end": 734,
+        "kind": "FunctionDef"
+      },
+      "_render_prompt_async": {
+        "line": 736,
+        "end": 746,
+        "kind": "AsyncFunctionDef"
+      },
+      "render_prompts_async": {
+        "line": 748,
+        "end": 759,
+        "kind": "AsyncFunctionDef"
+      },
+      "render_messages": {
+        "line": 762,
+        "end": 767,
+        "kind": "FunctionDef"
+      },
+      "render_messages_async": {
+        "line": 769,
+        "end": 774,
+        "kind": "AsyncFunctionDef"
+      },
+      "_can_produce_offsets": {
+        "line": 777,
+        "end": 783,
+        "kind": "FunctionDef"
+      },
+      "_wants_offsets": {
+        "line": 785,
+        "end": 795,
+        "kind": "FunctionDef"
+      },
+      "_build_tokens_prompt": {
+        "line": 798,
+        "end": 816,
+        "kind": "FunctionDef"
+      },
+      "_apply_prompt_char_offset": {
+        "line": 819,
+        "end": 837,
+        "kind": "FunctionDef"
+      },
+      "_tokenize_prompt": {
+        "line": 839,
+        "end": 854,
+        "kind": "FunctionDef"
+      },
+      "_tokenize_text_prompt": {
+        "line": 856,
+        "end": 867,
+        "kind": "FunctionDef"
+      },
+      "_detokenize_prompt": {
+        "line": 869,
+        "end": 873,
+        "kind": "FunctionDef"
+      },
+      "_detokenize_prompt_async": {
+        "line": 875,
+        "end": 880,
+        "kind": "AsyncFunctionDef"
+      },
+      "_tokenize_singleton_prompt": {
+        "line": 896,
+        "end": 934,
+        "kind": "FunctionDef"
+      },
+      "_tokenize_singleton_prompt_async": {
+        "line": 950,
+        "end": 990,
+        "kind": "AsyncFunctionDef"
+      },
+      "_tokenize_enc_dec_prompt": {
+        "line": 992,
+        "end": 1009,
+        "kind": "FunctionDef"
+      },
+      "_tokenize_enc_dec_prompt_async": {
+        "line": 1011,
+        "end": 1030,
+        "kind": "AsyncFunctionDef"
+      },
+      "tokenize_prompt": {
+        "line": 1032,
+        "end": 1040,
+        "kind": "FunctionDef"
+      },
+      "tokenize_prompts": {
+        "line": 1042,
+        "end": 1047,
+        "kind": "FunctionDef"
+      },
+      "tokenize_prompt_async": {
+        "line": 1049,
+        "end": 1057,
+        "kind": "AsyncFunctionDef"
+      },
+      "tokenize_prompts_async": {
+        "line": 1059,
+        "end": 1066,
+        "kind": "AsyncFunctionDef"
+      },
+      "_apply_prompt_extras": {
+        "line": 1069,
+        "end": 1079,
+        "kind": "FunctionDef"
+      },
+      "_validate_mm_uuids": {
+        "line": 1082,
+        "end": 1119,
+        "kind": "FunctionDef"
+      },
+      "_process_mm_uuids": {
+        "line": 1121,
+        "end": 1149,
+        "kind": "FunctionDef"
+      },
+      "_process_multimodal": {
+        "line": 1151,
+        "end": 1192,
+        "kind": "FunctionDef"
+      },
+      "_process_tokens": {
+        "line": 1194,
+        "end": 1233,
+        "kind": "FunctionDef"
+      },
+      "_process_embeds": {
+        "line": 1235,
+        "end": 1267,
+        "kind": "FunctionDef"
+      },
+      "_process_tokens_async": {
+        "line": 1269,
+        "end": 1305,
+        "kind": "AsyncFunctionDef"
+      },
+      "_truncate_expanded_prompt": {
+        "line": 1307,
+        "end": 1369,
+        "kind": "FunctionDef"
+      },
+      "_process_singleton": {
+        "line": 1371,
+        "end": 1386,
+        "kind": "FunctionDef"
+      },
+      "_process_singleton_async": {
+        "line": 1388,
+        "end": 1403,
+        "kind": "AsyncFunctionDef"
+      },
+      "_should_skip_decoder_start_token": {
+        "line": 1405,
+        "end": 1417,
+        "kind": "FunctionDef"
+      },
+      "_process_enc_dec": {
+        "line": 1419,
+        "end": 1439,
+        "kind": "FunctionDef"
+      },
+      "_copy_prompt_dict": {
+        "line": 1442,
+        "end": 1453,
+        "kind": "FunctionDef"
+      },
+      "_iter_media_io_targets": {
+        "line": 1455,
+        "end": 1468,
+        "kind": "FunctionDef"
+      },
+      "_apply_prompt_media_io_kwargs": {
+        "line": 1470,
+        "end": 1492,
+        "kind": "FunctionDef"
+      },
+      "_get_default_media_io_kwargs": {
+        "line": 1494,
+        "end": 1497,
+        "kind": "FunctionDef"
+      },
+      "_apply_chat_media_io_kwargs": {
+        "line": 1499,
+        "end": 1513,
+        "kind": "FunctionDef"
+      },
+      "_process_enc_dec_async": {
+        "line": 1515,
+        "end": 1540,
+        "kind": "AsyncFunctionDef"
+      },
+      "process_for_engine": {
+        "line": 1542,
+        "end": 1560,
+        "kind": "FunctionDef"
+      },
+      "process_for_engine_async": {
+        "line": 1562,
+        "end": 1583,
+        "kind": "AsyncFunctionDef"
+      },
+      "render_cmpl": {
+        "line": 1586,
+        "end": 1614,
+        "kind": "FunctionDef"
+      },
+      "render_cmpl_async": {
+        "line": 1616,
+        "end": 1646,
+        "kind": "AsyncFunctionDef"
+      },
+      "render_chat": {
+        "line": 1648,
+        "end": 1702,
+        "kind": "FunctionDef"
+      },
+      "render_chat_async": {
+        "line": 1704,
+        "end": 1761,
+        "kind": "AsyncFunctionDef"
+      }
+    },
+    "vllm:vllm/entrypoints/serve/utils/api_utils.py": {
+      "create_json_response": {
+        "line": 23,
+        "end": 47,
+        "kind": "FunctionDef"
+      },
+      "listen_for_disconnect": {
+        "line": 50,
+        "end": 62,
+        "kind": "AsyncFunctionDef"
+      },
+      "with_cancellation": {
+        "line": 65,
+        "end": 108,
+        "kind": "FunctionDef"
+      },
+      "_sse_event_schema": {
+        "line": 114,
+        "end": 140,
+        "kind": "FunctionDef"
+      },
+      "json_or_sse_responses": {
+        "line": 143,
+        "end": 176,
+        "kind": "FunctionDef"
+      },
+      "decrement_server_load": {
+        "line": 179,
+        "end": 180,
+        "kind": "FunctionDef"
+      },
+      "load_aware_call": {
+        "line": 183,
+        "end": 228,
+        "kind": "FunctionDef"
+      },
+      "get_max_tokens": {
+        "line": 231,
+        "end": 267,
+        "kind": "FunctionDef"
+      },
+      "should_include_usage": {
+        "line": 270,
+        "end": 282,
+        "kind": "FunctionDef"
+      },
+      "process_lora_modules": {
+        "line": 285,
+        "end": 303,
+        "kind": "FunctionDef"
+      },
+      "validate_json_request": {
+        "line": 306,
+        "end": 312,
+        "kind": "AsyncFunctionDef"
+      },
+      "wrapper": {
+        "line": 185,
+        "end": 226,
+        "kind": "AsyncFunctionDef"
+      }
+    },
+    "vllm:vllm/config/scheduler.py": {
+      "SchedulerConfig": {
+        "line": 24,
+        "end": 479,
+        "kind": "ClassDef"
+      },
+      "default_factory": {
+        "line": 320,
+        "end": 326,
+        "kind": "FunctionDef"
+      },
+      "get_scheduler_cls": {
+        "line": 328,
+        "end": 353,
+        "kind": "FunctionDef"
+      },
+      "compile_factors": {
+        "line": 355,
+        "end": 397,
+        "kind": "FunctionDef"
+      },
+      "_skip_none_validation": {
+        "line": 401,
+        "end": 403,
+        "kind": "FunctionDef"
+      },
+      "__post_init__": {
+        "line": 405,
+        "end": 432,
+        "kind": "FunctionDef"
+      },
+      "verify_max_model_len": {
+        "line": 434,
+        "end": 479,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/config/cache.py": {
+      "_layout_from_name": {
+        "line": 33,
+        "end": 41,
+        "kind": "FunctionDef"
+      },
+      "KVCacheDTypeHandler": {
+        "line": 78,
+        "end": 107,
+        "kind": "ClassDef"
+      },
+      "register_kv_cache_dtype": {
+        "line": 115,
+        "end": 159,
+        "kind": "FunctionDef"
+      },
+      "get_kv_cache_dtype_handler": {
+        "line": 162,
+        "end": 168,
+        "kind": "FunctionDef"
+      },
+      "is_known_kv_cache_dtype": {
+        "line": 171,
+        "end": 173,
+        "kind": "FunctionDef"
+      },
+      "CacheConfig": {
+        "line": 182,
+        "end": 534,
+        "kind": "ClassDef"
+      },
+      "torch_dtype": {
+        "line": 90,
+        "end": 98,
+        "kind": "FunctionDef"
+      },
+      "quant_mode": {
+        "line": 100,
+        "end": 107,
+        "kind": "FunctionDef"
+      },
+      "_decorate": {
+        "line": 142,
+        "end": 157,
+        "kind": "FunctionDef"
+      },
+      "device_memory_utilization": {
+        "line": 246,
+        "end": 247,
+        "kind": "FunctionDef"
+      },
+      "compile_factors": {
+        "line": 418,
+        "end": 460,
+        "kind": "FunctionDef"
+      },
+      "metrics_info": {
+        "line": 462,
+        "end": 465,
+        "kind": "FunctionDef"
+      },
+      "_skip_none_validation": {
+        "line": 475,
+        "end": 478,
+        "kind": "FunctionDef"
+      },
+      "_apply_block_size_default": {
+        "line": 481,
+        "end": 491,
+        "kind": "FunctionDef"
+      },
+      "resolved_gpu_memory_utilization": {
+        "line": 494,
+        "end": 500,
+        "kind": "FunctionDef"
+      },
+      "_validate_cache_dtype": {
+        "line": 504,
+        "end": 525,
+        "kind": "FunctionDef"
+      },
+      "get_resolved_kv_cache_layout": {
+        "line": 527,
+        "end": 534,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/config/model.py": {
+      "_modelopt_mixed_has_nvfp4": {
+        "line": 135,
+        "end": 147,
+        "kind": "FunctionDef"
+      },
+      "ModelConfig": {
+        "line": 156,
+        "end": 2604,
+        "kind": "ClassDef"
+      },
+      "get_served_model_name": {
+        "line": 2607,
+        "end": 2618,
+        "kind": "FunctionDef"
+      },
+      "iter_architecture_defaults": {
+        "line": 2644,
+        "end": 2645,
+        "kind": "FunctionDef"
+      },
+      "try_match_architecture_defaults": {
+        "line": 2648,
+        "end": 2665,
+        "kind": "FunctionDef"
+      },
+      "str_dtype_to_torch_dtype": {
+        "line": 2677,
+        "end": 2678,
+        "kind": "FunctionDef"
+      },
+      "_is_valid_dtype": {
+        "line": 2691,
+        "end": 2695,
+        "kind": "FunctionDef"
+      },
+      "_check_valid_dtype": {
+        "line": 2698,
+        "end": 2705,
+        "kind": "FunctionDef"
+      },
+      "_resolve_auto_dtype": {
+        "line": 2708,
+        "end": 2749,
+        "kind": "FunctionDef"
+      },
+      "_get_and_verify_dtype": {
+        "line": 2752,
+        "end": 2803,
+        "kind": "FunctionDef"
+      },
+      "_get_head_dtype": {
+        "line": 2806,
+        "end": 2827,
+        "kind": "FunctionDef"
+      },
+      "_get_and_verify_max_len": {
+        "line": 2830,
+        "end": 2972,
+        "kind": "FunctionDef"
+      },
+      "compile_factors": {
+        "line": 488,
+        "end": 556,
+        "kind": "FunctionDef"
+      },
+      "_update_nested": {
+        "line": 559,
+        "end": 585,
+        "kind": "FunctionDef"
+      },
+      "_apply_dict_overrides": {
+        "line": 588,
+        "end": 603,
+        "kind": "FunctionDef"
+      },
+      "__post_init__": {
+        "line": 605,
+        "end": 1003,
+        "kind": "FunctionDef"
+      },
+      "_supports_multimodal_inputs": {
+        "line": 1005,
+        "end": 1050,
+        "kind": "FunctionDef"
+      },
+      "_cached_supports_multimodal_inputs": {
+        "line": 1052,
+        "end": 1077,
+        "kind": "FunctionDef"
+      },
+      "_supports_multimodal_for_mm_prefix": {
+        "line": 1079,
+        "end": 1107,
+        "kind": "FunctionDef"
+      },
+      "get_model_arch_config": {
+        "line": 1109,
+        "end": 1121,
+        "kind": "FunctionDef"
+      },
+      "_skip_none_validation": {
+        "line": 1125,
+        "end": 1129,
+        "kind": "FunctionDef"
+      },
+      "_lowercase_tokenizer_mode": {
+        "line": 1132,
+        "end": 1133,
+        "kind": "FunctionDef"
+      },
+      "validate_quantization_before": {
+        "line": 1137,
+        "end": 1140,
+        "kind": "FunctionDef"
+      },
+      "validate_model_config_after": {
+        "line": 1143,
+        "end": 1163,
+        "kind": "FunctionDef"
+      },
+      "_resolve_mm_device_do_normalize": {
+        "line": 1165,
+        "end": 1208,
+        "kind": "FunctionDef"
+      },
+      "_get_transformers_backend_cls": {
+        "line": 1210,
+        "end": 1246,
+        "kind": "FunctionDef"
+      },
+      "using_transformers_backend": {
+        "line": 1248,
+        "end": 1252,
+        "kind": "FunctionDef"
+      },
+      "registry": {
+        "line": 1255,
+        "end": 1257,
+        "kind": "FunctionDef"
+      },
+      "_maybe_register_model_class_overrides": {
+        "line": 1259,
+        "end": 1282,
+        "kind": "FunctionDef"
+      },
+      "architectures": {
+        "line": 1285,
+        "end": 1286,
+        "kind": "FunctionDef"
+      },
+      "architecture": {
+        "line": 1289,
+        "end": 1291,
+        "kind": "FunctionDef"
+      },
+      "maybe_pull_model_tokenizer_for_runai": {
+        "line": 1293,
+        "end": 1339,
+        "kind": "FunctionDef"
+      },
+      "_get_encoder_config": {
+        "line": 1341,
+        "end": 1342,
+        "kind": "FunctionDef"
+      },
+      "maybe_untie_word_embeddings": {
+        "line": 1344,
+        "end": 1370,
+        "kind": "FunctionDef"
+      },
+      "_get_default_runner_type": {
+        "line": 1372,
+        "end": 1394,
+        "kind": "FunctionDef"
+      },
+      "_get_runner_type": {
+        "line": 1396,
+        "end": 1418,
+        "kind": "FunctionDef"
+      },
+      "_get_default_convert_type": {
+        "line": 1420,
+        "end": 1449,
+        "kind": "FunctionDef"
+      },
+      "_get_convert_type": {
+        "line": 1451,
+        "end": 1470,
+        "kind": "FunctionDef"
+      },
+      "_verify_quantization": {
+        "line": 1472,
+        "end": 1630,
+        "kind": "FunctionDef"
+      },
+      "_verify_masked_token_ids": {
+        "line": 1632,
+        "end": 1640,
+        "kind": "FunctionDef"
+      },
+      "_verify_cuda_graph": {
+        "line": 1642,
+        "end": 1651,
+        "kind": "FunctionDef"
+      },
+      "_verify_with_expert_parallelism": {
+        "line": 1653,
+        "end": 1658,
+        "kind": "FunctionDef"
+      },
+      "_try_verify_and_update_model_config": {
+        "line": 1660,
+        "end": 1675,
+        "kind": "FunctionDef"
+      },
+      "verify_with_parallel_config": {
+        "line": 1677,
+        "end": 1803,
+        "kind": "FunctionDef"
+      },
+      "verify_eplb_config": {
+        "line": 1805,
+        "end": 1875,
+        "kind": "FunctionDef"
+      },
+      "get_eplb_expert_counts": {
+        "line": 1877,
+        "end": 1889,
+        "kind": "FunctionDef"
+      },
+      "get_sliding_window": {
+        "line": 1891,
+        "end": 1893,
+        "kind": "FunctionDef"
+      },
+      "get_vocab_size": {
+        "line": 1895,
+        "end": 1896,
+        "kind": "FunctionDef"
+      },
+      "get_hidden_size": {
+        "line": 1898,
+        "end": 1899,
+        "kind": "FunctionDef"
+      },
+      "get_inputs_embeds_size": {
+        "line": 1901,
+        "end": 1908,
+        "kind": "FunctionDef"
+      },
+      "is_deepseek_mla": {
+        "line": 1911,
+        "end": 1912,
+        "kind": "FunctionDef"
+      },
+      "is_mm_prefix_lm": {
+        "line": 1915,
+        "end": 1916,
+        "kind": "FunctionDef"
+      },
+      "rswa_window": {
+        "line": 1919,
+        "end": 1920,
+        "kind": "FunctionDef"
+      },
+      "get_head_size": {
+        "line": 1922,
+        "end": 1923,
+        "kind": "FunctionDef"
+      },
+      "get_total_num_kv_heads": {
+        "line": 1925,
+        "end": 1927,
+        "kind": "FunctionDef"
+      },
+      "get_num_kv_heads": {
+        "line": 1929,
+        "end": 1949,
+        "kind": "FunctionDef"
+      },
+      "get_num_attention_heads": {
+        "line": 1951,
+        "end": 1963,
+        "kind": "FunctionDef"
+      },
+      "get_num_experts": {
+        "line": 1965,
+        "end": 1966,
+        "kind": "FunctionDef"
+      },
+      "get_num_experts_per_tok": {
+        "line": 1968,
+        "end": 1969,
+        "kind": "FunctionDef"
+      },
+      "get_total_num_hidden_layers": {
+        "line": 1971,
+        "end": 1972,
+        "kind": "FunctionDef"
+      },
+      "get_layers_start_end_indices": {
+        "line": 1974,
+        "end": 1991,
+        "kind": "FunctionDef"
+      },
+      "get_num_layers": {
+        "line": 1993,
+        "end": 1995,
+        "kind": "FunctionDef"
+      },
+      "get_num_layers_by_block_type": {
+        "line": 1997,
+        "end": 2066,
+        "kind": "FunctionDef"
+      },
+      "get_mamba_chunk_size": {
+        "line": 2068,
+        "end": 2080,
+        "kind": "FunctionDef"
+      },
+      "get_multimodal_config": {
+        "line": 2082,
+        "end": 2092,
+        "kind": "FunctionDef"
+      },
+      "try_get_generation_config": {
+        "line": 2094,
+        "end": 2127,
+        "kind": "FunctionDef"
+      },
+      "get_diff_sampling_param": {
+        "line": 2129,
+        "end": 2185,
+        "kind": "FunctionDef"
+      },
+      "get_pooling_task": {
+        "line": 2187,
+        "end": 2220,
+        "kind": "FunctionDef"
+      },
+      "is_encoder_decoder": {
+        "line": 2223,
+        "end": 2225,
+        "kind": "FunctionDef"
+      },
+      "is_diffusion": {
+        "line": 2228,
+        "end": 2230,
+        "kind": "FunctionDef"
+      },
+      "uses_alibi": {
+        "line": 2233,
+        "end": 2253,
+        "kind": "FunctionDef"
+      },
+      "uses_mrope": {
+        "line": 2256,
+        "end": 2257,
+        "kind": "FunctionDef"
+      },
+      "mrope_num_dims": {
+        "line": 2260,
+        "end": 2261,
+        "kind": "FunctionDef"
+      },
+      "is_multimodal_model": {
+        "line": 2264,
+        "end": 2265,
+        "kind": "FunctionDef"
+      },
+      "is_multimodal_raw_input_only_model": {
+        "line": 2268,
+        "end": 2269,
+        "kind": "FunctionDef"
+      },
+      "supports_multimodal_inputs": {
+        "line": 2272,
+        "end": 2273,
+        "kind": "FunctionDef"
+      },
+      "requires_raw_input_tokens": {
+        "line": 2276,
+        "end": 2277,
+        "kind": "FunctionDef"
+      },
+      "score_type": {
+        "line": 2280,
+        "end": 2295,
+        "kind": "FunctionDef"
+      },
+      "is_pp_supported": {
+        "line": 2298,
+        "end": 2299,
+        "kind": "FunctionDef"
+      },
+      "is_lora_supported": {
+        "line": 2302,
+        "end": 2303,
+        "kind": "FunctionDef"
+      },
+      "is_attention_free": {
+        "line": 2306,
+        "end": 2307,
+        "kind": "FunctionDef"
+      },
+      "is_hybrid": {
+        "line": 2310,
+        "end": 2318,
+        "kind": "FunctionDef"
+      },
+      "has_noops": {
+        "line": 2321,
+        "end": 2322,
+        "kind": "FunctionDef"
+      },
+      "supports_kv_cache_grouping": {
+        "line": 2325,
+        "end": 2326,
+        "kind": "FunctionDef"
+      },
+      "has_inner_state": {
+        "line": 2329,
+        "end": 2330,
+        "kind": "FunctionDef"
+      },
+      "speculator_config_class": {
+        "line": 2333,
+        "end": 2336,
+        "kind": "FunctionDef"
+      },
+      "may_use_target_embed": {
+        "line": 2339,
+        "end": 2342,
+        "kind": "FunctionDef"
+      },
+      "supports_replayssm": {
+        "line": 2345,
+        "end": 2346,
+        "kind": "FunctionDef"
+      },
+      "use_mla": {
+        "line": 2349,
+        "end": 2357,
+        "kind": "FunctionDef"
+      },
+      "is_matryoshka": {
+        "line": 2360,
+        "end": 2363,
+        "kind": "FunctionDef"
+      },
+      "matryoshka_dimensions": {
+        "line": 2366,
+        "end": 2367,
+        "kind": "FunctionDef"
+      },
+      "use_sep_token": {
+        "line": 2370,
+        "end": 2381,
+        "kind": "FunctionDef"
+      },
+      "head_dtype": {
+        "line": 2384,
+        "end": 2410,
+        "kind": "FunctionDef"
+      },
+      "embedding_size": {
+        "line": 2413,
+        "end": 2429,
+        "kind": "FunctionDef"
+      },
+      "get_and_verify_max_len": {
+        "line": 2431,
+        "end": 2455,
+        "kind": "FunctionDef"
+      },
+      "attn_type": {
+        "line": 2458,
+        "end": 2474,
+        "kind": "FunctionDef"
+      },
+      "is_chunked_prefill_supported": {
+        "line": 2477,
+        "end": 2520,
+        "kind": "FunctionDef"
+      },
+      "is_prefix_caching_supported": {
+        "line": 2523,
+        "end": 2575,
+        "kind": "FunctionDef"
+      },
+      "is_moe": {
+        "line": 2578,
+        "end": 2579,
+        "kind": "FunctionDef"
+      },
+      "is_quantized": {
+        "line": 2582,
+        "end": 2583,
+        "kind": "FunctionDef"
+      },
+      "is_nvfp4_quantized": {
+        "line": 2585,
+        "end": 2604,
+        "kind": "FunctionDef"
+      }
+    },
+    "llamacpp:common/common.cpp": {},
+    "llamacpp:tools/server/server-context.cpp": {
+      "update_slots": {
+        "line": 3540,
+        "kind": "method"
+      },
+      "pre_decode": {
+        "line": 3761,
+        "kind": "method"
+      }
+    },
+    "llamacpp:common/arg.cpp": {},
+    "nanogpt:model.py": {
+      "LayerNorm": {
+        "line": 18,
+        "end": 27,
+        "kind": "ClassDef"
+      },
+      "CausalSelfAttention": {
+        "line": 29,
+        "end": 76,
+        "kind": "ClassDef"
+      },
+      "MLP": {
+        "line": 78,
+        "end": 92,
+        "kind": "ClassDef"
+      },
+      "Block": {
+        "line": 94,
+        "end": 106,
+        "kind": "ClassDef"
+      },
+      "GPTConfig": {
+        "line": 109,
+        "end": 116,
+        "kind": "ClassDef"
+      },
+      "GPT": {
+        "line": 118,
+        "end": 330,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 120,
+        "end": 148,
+        "kind": "FunctionDef"
+      },
+      "forward": {
+        "line": 170,
+        "end": 193,
+        "kind": "FunctionDef"
+      },
+      "get_num_params": {
+        "line": 150,
+        "end": 160,
+        "kind": "FunctionDef"
+      },
+      "_init_weights": {
+        "line": 162,
+        "end": 168,
+        "kind": "FunctionDef"
+      },
+      "crop_block_size": {
+        "line": 195,
+        "end": 204,
+        "kind": "FunctionDef"
+      },
+      "from_pretrained": {
+        "line": 207,
+        "end": 261,
+        "kind": "FunctionDef"
+      },
+      "configure_optimizers": {
+        "line": 263,
+        "end": 287,
+        "kind": "FunctionDef"
+      },
+      "estimate_mfu": {
+        "line": 289,
+        "end": 303,
+        "kind": "FunctionDef"
+      },
+      "generate": {
+        "line": 306,
+        "end": 330,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/request.py": {
+      "StreamingUpdate": {
+        "line": 37,
+        "end": 60,
+        "kind": "ClassDef"
+      },
+      "Request": {
+        "line": 63,
+        "end": 426,
+        "kind": "ClassDef"
+      },
+      "RequestStatus": {
+        "line": 429,
+        "end": 456,
+        "kind": "ClassDef"
+      },
+      "from_request": {
+        "line": 51,
+        "end": 60,
+        "kind": "FunctionDef"
+      },
+      "__init__": {
+        "line": 64,
+        "end": 261,
+        "kind": "FunctionDef"
+      },
+      "from_engine_core_request": {
+        "line": 264,
+        "end": 292,
+        "kind": "FunctionDef"
+      },
+      "append_output_token_ids": {
+        "line": 294,
+        "end": 305,
+        "kind": "FunctionDef"
+      },
+      "update_block_hashes": {
+        "line": 307,
+        "end": 310,
+        "kind": "FunctionDef"
+      },
+      "truncate_block_hashes": {
+        "line": 312,
+        "end": 320,
+        "kind": "FunctionDef"
+      },
+      "use_structured_output": {
+        "line": 323,
+        "end": 324,
+        "kind": "FunctionDef"
+      },
+      "prefill_token_ids": {
+        "line": 327,
+        "end": 337,
+        "kind": "FunctionDef"
+      },
+      "num_tokens": {
+        "line": 340,
+        "end": 341,
+        "kind": "FunctionDef"
+      },
+      "num_tokens_with_spec": {
+        "line": 344,
+        "end": 345,
+        "kind": "FunctionDef"
+      },
+      "num_output_tokens": {
+        "line": 348,
+        "end": 349,
+        "kind": "FunctionDef"
+      },
+      "num_encoder_inputs": {
+        "line": 352,
+        "end": 353,
+        "kind": "FunctionDef"
+      },
+      "has_encoder_inputs": {
+        "line": 356,
+        "end": 357,
+        "kind": "FunctionDef"
+      },
+      "get_max_cache_hit_length": {
+        "line": 359,
+        "end": 363,
+        "kind": "FunctionDef"
+      },
+      "skip_reading_external_kv": {
+        "line": 366,
+        "end": 369,
+        "kind": "FunctionDef"
+      },
+      "get_prefix_cache_hit_limit": {
+        "line": 371,
+        "end": 384,
+        "kind": "FunctionDef"
+      },
+      "is_finished": {
+        "line": 451,
+        "end": 452,
+        "kind": "FunctionDef"
+      },
+      "get_finished_reason": {
+        "line": 455,
+        "end": 456,
+        "kind": "FunctionDef"
+      },
+      "get_num_encoder_embeds": {
+        "line": 392,
+        "end": 394,
+        "kind": "FunctionDef"
+      },
+      "record_event": {
+        "line": 396,
+        "end": 401,
+        "kind": "FunctionDef"
+      },
+      "take_events": {
+        "line": 403,
+        "end": 407,
+        "kind": "FunctionDef"
+      },
+      "take_prefill_stats": {
+        "line": 409,
+        "end": 414,
+        "kind": "FunctionDef"
+      },
+      "__lt__": {
+        "line": 416,
+        "end": 426,
+        "kind": "FunctionDef"
+      },
+      "__str__": {
+        "line": 447,
+        "end": 448,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/core/kv_cache_utils.py": {
+      "make_block_hash_with_group_id": {
+        "line": 58,
+        "end": 67,
+        "kind": "FunctionDef"
+      },
+      "get_block_hash": {
+        "line": 70,
+        "end": 72,
+        "kind": "FunctionDef"
+      },
+      "get_group_id": {
+        "line": 75,
+        "end": 77,
+        "kind": "FunctionDef"
+      },
+      "maybe_convert_block_hash": {
+        "line": 80,
+        "end": 83,
+        "kind": "FunctionDef"
+      },
+      "resolve_none_hash_seed": {
+        "line": 115,
+        "end": 128,
+        "kind": "FunctionDef"
+      },
+      "get_none_hash_seed": {
+        "line": 131,
+        "end": 141,
+        "kind": "FunctionDef"
+      },
+      "init_none_hash": {
+        "line": 144,
+        "end": 156,
+        "kind": "FunctionDef"
+      },
+      "KVCacheBlock": {
+        "line": 160,
+        "end": 214,
+        "kind": "ClassDef"
+      },
+      "null_head_len": {
+        "line": 217,
+        "end": 231,
+        "kind": "FunctionDef"
+      },
+      "trim_null_head": {
+        "line": 237,
+        "end": 240,
+        "kind": "FunctionDef"
+      },
+      "KVCacheBlockCopy": {
+        "line": 243,
+        "end": 245,
+        "kind": "ClassDef"
+      },
+      "FreeKVCacheBlockQueue": {
+        "line": 248,
+        "end": 559,
+        "kind": "ClassDef"
+      },
+      "_gen_mm_extra_hash_keys": {
+        "line": 562,
+        "end": 627,
+        "kind": "FunctionDef"
+      },
+      "_gen_lora_extra_hash_keys": {
+        "line": 630,
+        "end": 647,
+        "kind": "FunctionDef"
+      },
+      "_gen_prompt_embeds_extra_hash_keys": {
+        "line": 650,
+        "end": 674,
+        "kind": "FunctionDef"
+      },
+      "generate_block_hash_extra_keys": {
+        "line": 677,
+        "end": 715,
+        "kind": "FunctionDef"
+      },
+      "to_event_extra_keys": {
+        "line": 718,
+        "end": 744,
+        "kind": "FunctionDef"
+      },
+      "hash_block_tokens": {
+        "line": 747,
+        "end": 777,
+        "kind": "FunctionDef"
+      },
+      "resolve_dcp_kv_block_size": {
+        "line": 780,
+        "end": 782,
+        "kind": "FunctionDef"
+      },
+      "is_mamba_group": {
+        "line": 785,
+        "end": 788,
+        "kind": "FunctionDef"
+      },
+      "is_mamba_prefix_caching_group": {
+        "line": 791,
+        "end": 799,
+        "kind": "FunctionDef"
+      },
+      "_unsupported_fine_grained_managers": {
+        "line": 802,
+        "end": 821,
+        "kind": "FunctionDef"
+      },
+      "partial_hash_hits_enabled": {
+        "line": 824,
+        "end": 856,
+        "kind": "FunctionDef"
+      },
+      "resolve_kv_cache_block_sizes": {
+        "line": 859,
+        "end": 984,
+        "kind": "FunctionDef"
+      },
+      "resolve_cache_hit_alignment_tokens": {
+        "line": 987,
+        "end": 1010,
+        "kind": "FunctionDef"
+      },
+      "get_request_block_hasher": {
+        "line": 1013,
+        "end": 1098,
+        "kind": "FunctionDef"
+      },
+      "frontend_block_hashes": {
+        "line": 1101,
+        "end": 1121,
+        "kind": "FunctionDef"
+      },
+      "generate_lookahead_block_hash_extra_keys": {
+        "line": 1124,
+        "end": 1143,
+        "kind": "FunctionDef"
+      },
+      "get_max_concurrency_for_kv_cache_config": {
+        "line": 1146,
+        "end": 1171,
+        "kind": "FunctionDef"
+      },
+      "generate_scheduler_kv_cache_config": {
+        "line": 1174,
+        "end": 1188,
+        "kind": "FunctionDef"
+      },
+      "get_kv_cache_capacity": {
+        "line": 1191,
+        "end": 1199,
+        "kind": "FunctionDef"
+      },
+      "_kv_cache_device_name": {
+        "line": 1202,
+        "end": 1204,
+        "kind": "FunctionDef"
+      },
+      "update_kv_cache_capacity": {
+        "line": 1207,
+        "end": 1225,
+        "kind": "FunctionDef"
+      },
+      "BlockHashListWithBlockSize": {
+        "line": 1228,
+        "end": 1298,
+        "kind": "ClassDef"
+      },
+      "resolve_block_hashes": {
+        "line": 1304,
+        "end": 1334,
+        "kind": "FunctionDef"
+      },
+      "set_block_hash": {
+        "line": 186,
+        "end": 195,
+        "kind": "FunctionDef"
+      },
+      "reset_hash": {
+        "line": 197,
+        "end": 200,
+        "kind": "FunctionDef"
+      },
+      "__repr__": {
+        "line": 202,
+        "end": 214,
+        "kind": "FunctionDef"
+      },
+      "__init__": {
+        "line": 1262,
+        "end": 1270,
+        "kind": "FunctionDef"
+      },
+      "popleft": {
+        "line": 304,
+        "end": 343,
+        "kind": "FunctionDef"
+      },
+      "popleft_n": {
+        "line": 345,
+        "end": 395,
+        "kind": "FunctionDef"
+      },
+      "remove": {
+        "line": 397,
+        "end": 423,
+        "kind": "FunctionDef"
+      },
+      "append": {
+        "line": 425,
+        "end": 450,
+        "kind": "FunctionDef"
+      },
+      "prepend_n": {
+        "line": 452,
+        "end": 471,
+        "kind": "FunctionDef"
+      },
+      "append_n": {
+        "line": 473,
+        "end": 501,
+        "kind": "FunctionDef"
+      },
+      "insert_before_cached": {
+        "line": 503,
+        "end": 521,
+        "kind": "FunctionDef"
+      },
+      "reset_cached_head": {
+        "line": 523,
+        "end": 524,
+        "kind": "FunctionDef"
+      },
+      "get_all_free_blocks": {
+        "line": 526,
+        "end": 545,
+        "kind": "FunctionDef"
+      },
+      "iter_blocks_after": {
+        "line": 547,
+        "end": 559,
+        "kind": "FunctionDef"
+      },
+      "request_block_hasher": {
+        "line": 1033,
+        "end": 1096,
+        "kind": "FunctionDef"
+      },
+      "__len__": {
+        "line": 1272,
+        "end": 1273,
+        "kind": "FunctionDef"
+      },
+      "__getitem__": {
+        "line": 1281,
+        "end": 1289,
+        "kind": "FunctionDef"
+      },
+      "__iter__": {
+        "line": 1291,
+        "end": 1293,
+        "kind": "FunctionDef"
+      },
+      "_get_value_at": {
+        "line": 1295,
+        "end": 1298,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/engine/__init__.py": {
+      "CheckpointState": {
+        "line": 44,
+        "end": 61,
+        "kind": "ClassDef"
+      },
+      "EEPNotificationType": {
+        "line": 64,
+        "end": 66,
+        "kind": "ClassDef"
+      },
+      "EngineHealthState": {
+        "line": 69,
+        "end": 74,
+        "kind": "ClassDef"
+      },
+      "FinishReason": {
+        "line": 77,
+        "end": 98,
+        "kind": "ClassDef"
+      },
+      "PrefixHashConfig": {
+        "line": 102,
+        "end": 114,
+        "kind": "ClassDef"
+      },
+      "KVCacheGroupMetadata": {
+        "line": 118,
+        "end": 126,
+        "kind": "ClassDef"
+      },
+      "EngineCoreReadyResponse": {
+        "line": 130,
+        "end": 200,
+        "kind": "ClassDef"
+      },
+      "EngineCoreRequest": {
+        "line": 203,
+        "end": 273,
+        "kind": "ClassDef"
+      },
+      "EngineCoreEventType": {
+        "line": 276,
+        "end": 281,
+        "kind": "ClassDef"
+      },
+      "EngineCoreEvent": {
+        "line": 284,
+        "end": 300,
+        "kind": "ClassDef"
+      },
+      "EngineCoreOutput": {
+        "line": 303,
+        "end": 357,
+        "kind": "ClassDef"
+      },
+      "UtilityOutput": {
+        "line": 360,
+        "end": 369,
+        "kind": "ClassDef"
+      },
+      "EngineCoreOutputs": {
+        "line": 372,
+        "end": 408,
+        "kind": "ClassDef"
+      },
+      "EngineCoreRequestType": {
+        "line": 411,
+        "end": 423,
+        "kind": "ClassDef"
+      },
+      "ReconfigureDistributedRequest": {
+        "line": 426,
+        "end": 433,
+        "kind": "ClassDef"
+      },
+      "ReconfigureRankType": {
+        "line": 436,
+        "end": 440,
+        "kind": "ClassDef"
+      },
+      "EngineStatusType": {
+        "line": 443,
+        "end": 448,
+        "kind": "ClassDef"
+      },
+      "is_restored": {
+        "line": 58,
+        "end": 61,
+        "kind": "FunctionDef"
+      },
+      "__str__": {
+        "line": 97,
+        "end": 98,
+        "kind": "FunctionDef"
+      },
+      "params": {
+        "line": 268,
+        "end": 273,
+        "kind": "FunctionDef"
+      },
+      "new_event": {
+        "line": 296,
+        "end": 300,
+        "kind": "FunctionDef"
+      },
+      "finished": {
+        "line": 356,
+        "end": 357,
+        "kind": "FunctionDef"
+      },
+      "__post_init__": {
+        "line": 406,
+        "end": 408,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/sampling_params.py": {
+      "_verify_num_sequences": {
+        "line": 54,
+        "end": 67,
+        "kind": "FunctionDef"
+      },
+      "validate_thinking_token_budget": {
+        "line": 70,
+        "end": 90,
+        "kind": "FunctionDef"
+      },
+      "SamplingType": {
+        "line": 99,
+        "end": 102,
+        "kind": "ClassDef"
+      },
+      "StructuredOutputsParams": {
+        "line": 107,
+        "end": 173,
+        "kind": "ClassDef"
+      },
+      "RepetitionDetectionParams": {
+        "line": 177,
+        "end": 210,
+        "kind": "ClassDef"
+      },
+      "RequestOutputKind": {
+        "line": 213,
+        "end": 219,
+        "kind": "ClassDef"
+      },
+      "_exceeds_json_nesting": {
+        "line": 222,
+        "end": 244,
+        "kind": "FunctionDef"
+      },
+      "check_json_nesting": {
+        "line": 247,
+        "end": 265,
+        "kind": "FunctionDef"
+      },
+      "_is_non_tekken_mistral": {
+        "line": 268,
+        "end": 269,
+        "kind": "FunctionDef"
+      },
+      "_get_llg_tokenizer": {
+        "line": 272,
+        "end": 273,
+        "kind": "FunctionDef"
+      },
+      "SamplingParams": {
+        "line": 276,
+        "end": 1500,
+        "kind": "ClassDef"
+      },
+      "BeamSearchParams": {
+        "line": 1503,
+        "end": 1557,
+        "kind": "ClassDef"
+      },
+      "__post_init__": {
+        "line": 1525,
+        "end": 1532,
+        "kind": "FunctionDef"
+      },
+      "all_constraints_none": {
+        "line": 148,
+        "end": 160,
+        "kind": "FunctionDef"
+      },
+      "all_non_structural_tag_constraints_none": {
+        "line": 162,
+        "end": 173,
+        "kind": "FunctionDef"
+      },
+      "from_optional": {
+        "line": 465,
+        "end": 570,
+        "kind": "FunctionDef"
+      },
+      "_verify_args": {
+        "line": 674,
+        "end": 787,
+        "kind": "FunctionDef"
+      },
+      "_verify_extra_args": {
+        "line": 789,
+        "end": 807,
+        "kind": "FunctionDef"
+      },
+      "_verify_greedy_sampling": {
+        "line": 809,
+        "end": 813,
+        "kind": "FunctionDef"
+      },
+      "update_from_generation_config": {
+        "line": 815,
+        "end": 843,
+        "kind": "FunctionDef"
+      },
+      "update_from_tokenizer": {
+        "line": 845,
+        "end": 914,
+        "kind": "FunctionDef"
+      },
+      "sampling_type": {
+        "line": 917,
+        "end": 922,
+        "kind": "FunctionDef"
+      },
+      "eos_token_id": {
+        "line": 925,
+        "end": 926,
+        "kind": "FunctionDef"
+      },
+      "all_stop_token_ids": {
+        "line": 929,
+        "end": 930,
+        "kind": "FunctionDef"
+      },
+      "stop_token_ids_set": {
+        "line": 933,
+        "end": 934,
+        "kind": "FunctionDef"
+      },
+      "bad_words_token_ids": {
+        "line": 937,
+        "end": 939,
+        "kind": "FunctionDef"
+      },
+      "num_logprobs": {
+        "line": 942,
+        "end": 949,
+        "kind": "FunctionDef"
+      },
+      "clone": {
+        "line": 951,
+        "end": 956,
+        "kind": "FunctionDef"
+      },
+      "verify": {
+        "line": 958,
+        "end": 976,
+        "kind": "FunctionDef"
+      },
+      "_validate_logprobs": {
+        "line": 978,
+        "end": 1107,
+        "kind": "FunctionDef"
+      },
+      "_validate_stop_token_ids": {
+        "line": 1109,
+        "end": 1132,
+        "kind": "FunctionDef"
+      },
+      "_validate_logit_bias": {
+        "line": 1134,
+        "end": 1152,
+        "kind": "FunctionDef"
+      },
+      "_validate_trace_replay": {
+        "line": 1154,
+        "end": 1207,
+        "kind": "FunctionDef"
+      },
+      "_validate_allowed_token_ids": {
+        "line": 1209,
+        "end": 1238,
+        "kind": "FunctionDef"
+      },
+      "_validate_structured_outputs": {
+        "line": 1240,
+        "end": 1452,
+        "kind": "FunctionDef"
+      },
+      "__repr__": {
+        "line": 1454,
+        "end": 1481,
+        "kind": "FunctionDef"
+      },
+      "for_sampler_warmup": {
+        "line": 1484,
+        "end": 1500,
+        "kind": "FunctionDef"
+      },
+      "configure_logprobs": {
+        "line": 1534,
+        "end": 1557,
+        "kind": "FunctionDef"
+      }
+    }
+  },
+  "parameters": [
+    {
+      "name": "max_num_batched_tokens",
+      "default": "DEFAULT_MAX_NUM_BATCHED_TOKENS",
+      "type": "int",
+      "line": 47,
+      "doc": "Maximum number of tokens that can be processed in a single iteration.",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "category": "调度",
+      "meaning": "单步 Token 预算入口",
+      "note": "类字段的默认值主要便于测试；服务启动还会由 EngineArgs 推导。"
+    },
+    {
+      "name": "max_num_seqs",
+      "default": "DEFAULT_MAX_NUM_SEQS",
+      "type": "int",
+      "line": 61,
+      "doc": "Maximum number of sequences to be processed in a single iteration.",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "category": "调度",
+      "meaning": "单步序列容量",
+      "note": "类字段的默认值主要便于测试；不是无条件的服务默认并发数。"
+    },
+    {
+      "name": "long_prefill_token_threshold",
+      "default": "0",
+      "type": "int",
+      "line": 104,
+      "doc": "For chunked prefill, a request is considered long if the prompt is",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "category": "Prefill",
+      "meaning": "长 Prefill 限额",
+      "note": "0 表示不启用这项额外限额；仍有全局 Token 预算。"
+    },
+    {
+      "name": "enable_chunked_prefill",
+      "default": "True",
+      "type": "bool",
+      "line": 165,
+      "doc": "If True, prefill requests can be chunked based",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "category": "Prefill",
+      "meaning": "允许分块 Prefill",
+      "note": "类字段默认值主要便于测试；真实服务值由配置链决定。"
+    },
+    {
+      "name": "block_size",
+      "default": "None",
+      "type": "int",
+      "line": 188,
+      "doc": "Size of a contiguous cache block in number of tokens.",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "category": "存储",
+      "meaning": "KV 块的 Token 粒度",
+      "note": "声明是 None；构造后解析为具体整数，默认常量另行扫描。"
+    },
+    {
+      "name": "gpu_memory_utilization",
+      "default": "None",
+      "type": "float | None",
+      "line": 220,
+      "doc": "The fraction of GPU memory to be used for the model executor, which can",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "category": "存储",
+      "meaning": "显存使用比例入口",
+      "note": "需读取 resolved_gpu_memory_utilization，不能把所有场景说成固定 0.92。"
+    },
+    {
+      "name": "enable_prefix_caching",
+      "default": "True",
+      "type": "bool",
+      "line": 271,
+      "doc": "Whether to enable prefix caching.",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "category": "存储",
+      "meaning": "前缀缓存开关",
+      "note": "这是此固定提交的类字段默认；只表示功能开关，不保证每次都命中。"
+    },
+    {
+      "name": "cache_dtype",
+      "default": "'auto'",
+      "type": "CacheDType | str",
+      "line": 249,
+      "doc": "Data type for kv cache storage. If \"auto\", will use model data type.",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "category": "存储",
+      "meaning": "KV 元素的数据类型",
+      "note": "auto 随模型数据类型；影响 KV 大小公式中的 bytes_per_element。"
+    },
+    {
+      "name": "max_model_len",
+      "default": "None",
+      "type": "int",
+      "line": 267,
+      "doc": "Model context length (prompt and output). If unspecified, will be",
+      "project": "vllm",
+      "file": "vllm/config/model.py",
+      "class": "ModelConfig",
+      "category": "上下文",
+      "meaning": "Prompt 与输出总长度上限",
+      "note": "声明是 None；依据模型配置与参数推导，不是统一的 4096。"
+    },
+    {
+      "name": "max_tokens",
+      "default": "16",
+      "type": "int | None",
+      "line": 342,
+      "doc": "Maximum number of tokens to generate per output sequence.",
+      "project": "vllm",
+      "file": "vllm/sampling_params.py",
+      "class": "SamplingParams",
+      "category": "停止",
+      "meaning": "生成 Token 上限",
+      "note": "这里是离线 Python API 的字段默认；HTTP 协议可能另行覆盖。"
+    },
+    {
+      "name": "temperature",
+      "default": "1.0",
+      "type": "float",
+      "line": 313,
+      "doc": "Controls the randomness of the sampling. Lower values make the model",
+      "project": "vllm",
+      "file": "vllm/sampling_params.py",
+      "class": "SamplingParams",
+      "category": "采样",
+      "meaning": "Logits 温度",
+      "note": "0 表示贪心；不是生成的 Token 个数。"
+    },
+    {
+      "name": "top_p",
+      "default": "1.0",
+      "type": "float",
+      "line": 320,
+      "doc": "Controls the cumulative probability of the top tokens to consider. Must",
+      "project": "vllm",
+      "file": "vllm/sampling_params.py",
+      "class": "SamplingParams",
+      "category": "采样",
+      "meaning": "累积概率候选集",
+      "note": "候选筛选在 Logits 之后、抽样之前。"
+    },
+    {
+      "name": "top_k",
+      "default": "0",
+      "type": "int",
+      "line": 323,
+      "doc": "Controls the number of top tokens to consider. Set to 0 (or -1) to",
+      "project": "vllm",
+      "file": "vllm/sampling_params.py",
+      "class": "SamplingParams",
+      "category": "采样",
+      "meaning": "Top-K 候选集",
+      "note": "0 或 -1 表示考虑全部 Token，具体以字段注释为准。"
+    },
+    {
+      "name": "stop",
+      "default": "None",
+      "type": "str | list[str] | None",
+      "line": 332,
+      "doc": "String(s) that stop the generation when they are generated. The returned",
+      "project": "vllm",
+      "file": "vllm/sampling_params.py",
+      "class": "SamplingParams",
+      "category": "停止",
+      "meaning": "停止字符串",
+      "note": "输出处理器做增量解码时检查；停止字符串不返回。"
+    },
+    {
+      "name": "ignore_eos",
+      "default": "False",
+      "type": "bool",
+      "line": 339,
+      "doc": "Whether to ignore the EOS token and continue generating",
+      "project": "vllm",
+      "file": "vllm/sampling_params.py",
+      "class": "SamplingParams",
+      "category": "停止",
+      "meaning": "忽略 EOS",
+      "note": "会让模型越过 EOS 继续生成，仍受长度等其他条件约束。"
+    },
+    {
+      "name": "warmup",
+      "default": "true",
+      "line": 608,
+      "doc": "warmup run",
+      "project": "llamacpp",
+      "file": "common/common.h",
+      "class": "common_params",
+      "category": "Warmup",
+      "meaning": "启动临时前向",
+      "note": "默认 true；--no-warmup 关闭，清理与复位在 common.cpp。"
+    },
+    {
+      "name": "n_predict",
+      "default": "-1",
+      "line": 478,
+      "doc": "max. number of new tokens to predict, -1 == no limit",
+      "project": "llamacpp",
+      "file": "common/common.h",
+      "class": "common_params",
+      "category": "停止",
+      "meaning": "最大新 Token 数",
+      "note": "-1 表示不设这一层数量上限，仍受上下文等限制。"
+    },
+    {
+      "name": "n_ctx",
+      "default": "0",
+      "line": 479,
+      "doc": "context size, 0 == context the model was trained with",
+      "project": "llamacpp",
+      "file": "common/common.h",
+      "class": "common_params",
+      "category": "上下文",
+      "meaning": "上下文容量",
+      "note": "0 表示取模型上下文；服务器/模型预设还可能覆盖。"
+    },
+    {
+      "name": "n_parallel",
+      "default": "1",
+      "line": 484,
+      "doc": "number of parallel sequences to decode",
+      "project": "llamacpp",
+      "file": "common/common.h",
+      "class": "common_params",
+      "category": "调度",
+      "meaning": "并行序列数",
+      "note": "通用参数初始值为 1；服务器选项可设为 -1 自动，另有预设覆盖。"
+    },
+    {
+      "name": "top_k",
+      "default": "40",
+      "line": 237,
+      "doc": "<= 0 to use vocab size",
+      "project": "llamacpp",
+      "file": "common/common.h",
+      "class": "common_params_sampling",
+      "category": "采样",
+      "meaning": "Top-K 候选集",
+      "note": "与 vLLM 的字段默认值不同；不能跨引擎抄默认值。"
+    },
+    {
+      "name": "top_p",
+      "default": "0.95f",
+      "line": 238,
+      "doc": "1.0 = disabled",
+      "project": "llamacpp",
+      "file": "common/common.h",
+      "class": "common_params_sampling",
+      "category": "采样",
+      "meaning": "累积概率候选集",
+      "note": "默认 0.95 是这个 llama.cpp 基线的字段值。"
+    }
+  ],
+  "structures": [
+    {
+      "project": "vllm",
+      "name": "Request",
+      "file": "vllm/v1/request.py",
+      "description": "一个请求的进度与身份",
+      "fields": [
+        {
+          "name": "request_id",
+          "default": "request_id",
+          "type": "instance assignment",
+          "line": 88,
+          "doc": "",
+          "file": "vllm/v1/request.py",
+          "project": "vllm"
+        },
+        {
+          "name": "status",
+          "default": "RequestStatus.WAITING_FOR_STRUCTURED_OUTPUT_GRAMMAR",
+          "type": "instance assignment",
+          "line": 126,
+          "doc": "",
+          "file": "vllm/v1/request.py",
+          "project": "vllm"
+        },
+        {
+          "name": "max_tokens",
+          "default": "sampling_params.max_tokens",
+          "type": "instance assignment",
+          "line": 124,
+          "doc": "",
+          "file": "vllm/v1/request.py",
+          "project": "vllm"
+        },
+        {
+          "name": "prompt_token_ids",
+          "default": "TokenBuffer(prompt_token_ids) if prompt_token_ids is not None else None",
+          "type": "instance assignment",
+          "line": 144,
+          "doc": "",
+          "file": "vllm/v1/request.py",
+          "project": "vllm"
+        },
+        {
+          "name": "_output_token_ids",
+          "default": "[]",
+          "type": "instance assignment",
+          "line": 158,
+          "doc": "",
+          "file": "vllm/v1/request.py",
+          "project": "vllm"
+        },
+        {
+          "name": "num_computed_tokens",
+          "default": "0",
+          "type": "instance assignment",
+          "line": 198,
+          "doc": "",
+          "file": "vllm/v1/request.py",
+          "project": "vllm"
+        },
+        {
+          "name": "cache_salt",
+          "default": "cache_salt",
+          "type": "instance assignment",
+          "line": 199,
+          "doc": "",
+          "file": "vllm/v1/request.py",
+          "project": "vllm"
+        }
+      ]
+    },
+    {
+      "project": "vllm",
+      "name": "KVCacheBlock",
+      "file": "vllm/v1/core/kv_cache_utils.py",
+      "description": "一块 KV 的元数据，不是 KV 数值本体",
+      "fields": [
+        {
+          "name": "block_id",
+          "default": null,
+          "type": "int",
+          "line": 164,
+          "doc": "",
+          "file": "vllm/v1/core/kv_cache_utils.py",
+          "project": "vllm"
+        },
+        {
+          "name": "ref_cnt",
+          "default": "0",
+          "type": "int",
+          "line": 166,
+          "doc": "",
+          "file": "vllm/v1/core/kv_cache_utils.py",
+          "project": "vllm"
+        },
+        {
+          "name": "block_hash",
+          "default": "None",
+          "type": "BlockHashWithGroupId | None",
+          "line": 173,
+          "doc": "",
+          "file": "vllm/v1/core/kv_cache_utils.py",
+          "project": "vllm"
+        },
+        {
+          "name": "prev_free_block",
+          "default": "None",
+          "type": "'KVCacheBlock | None'",
+          "line": 180,
+          "doc": "",
+          "file": "vllm/v1/core/kv_cache_utils.py",
+          "project": "vllm"
+        },
+        {
+          "name": "next_free_block",
+          "default": "None",
+          "type": "'KVCacheBlock | None'",
+          "line": 181,
+          "doc": "",
+          "file": "vllm/v1/core/kv_cache_utils.py",
+          "project": "vllm"
+        },
+        {
+          "name": "is_null",
+          "default": "False",
+          "type": "bool",
+          "line": 184,
+          "doc": "",
+          "file": "vllm/v1/core/kv_cache_utils.py",
+          "project": "vllm"
+        }
+      ]
+    },
+    {
+      "project": "vllm",
+      "name": "EngineCoreRequest",
+      "file": "vllm/v1/engine/__init__.py",
+      "description": "前端进入引擎的结构化请求",
+      "fields": [
+        {
+          "name": "request_id",
+          "default": null,
+          "type": "str",
+          "line": 209,
+          "doc": "",
+          "file": "vllm/v1/engine/__init__.py",
+          "project": "vllm"
+        },
+        {
+          "name": "prompt_token_ids",
+          "default": "(运行时声明；输入由引擎构造)",
+          "type": "np.ndarray | None",
+          "line": 216,
+          "doc": "TYPE_CHECKING 的 else 分支，扫描器不假定条件恒真",
+          "file": "vllm/v1/engine/__init__.py",
+          "project": "vllm"
+        },
+        {
+          "name": "sampling_params",
+          "default": null,
+          "type": "SamplingParams | None",
+          "line": 218,
+          "doc": "",
+          "file": "vllm/v1/engine/__init__.py",
+          "project": "vllm"
+        },
+        {
+          "name": "cache_salt",
+          "default": null,
+          "type": "str | None",
+          "line": 222,
+          "doc": "",
+          "file": "vllm/v1/engine/__init__.py",
+          "project": "vllm"
+        },
+        {
+          "name": "block_hashes",
+          "default": "None",
+          "type": "list[bytes] | None",
+          "line": 265,
+          "doc": "",
+          "file": "vllm/v1/engine/__init__.py",
+          "project": "vllm"
+        }
+      ]
+    },
+    {
+      "project": "nanogpt",
+      "name": "GPTConfig",
+      "file": "model.py",
+      "description": "教学模型的形状配置；不代表推理引擎配置",
+      "fields": [
+        {
+          "name": "block_size",
+          "default": "1024",
+          "type": "int",
+          "line": 110,
+          "doc": "",
+          "file": "model.py",
+          "project": "nanogpt"
+        },
+        {
+          "name": "vocab_size",
+          "default": "50304",
+          "type": "int",
+          "line": 111,
+          "doc": "",
+          "file": "model.py",
+          "project": "nanogpt"
+        },
+        {
+          "name": "n_layer",
+          "default": "12",
+          "type": "int",
+          "line": 112,
+          "doc": "",
+          "file": "model.py",
+          "project": "nanogpt"
+        },
+        {
+          "name": "n_head",
+          "default": "12",
+          "type": "int",
+          "line": 113,
+          "doc": "",
+          "file": "model.py",
+          "project": "nanogpt"
+        },
+        {
+          "name": "n_embd",
+          "default": "768",
+          "type": "int",
+          "line": 114,
+          "doc": "",
+          "file": "model.py",
+          "project": "nanogpt"
+        },
+        {
+          "name": "dropout",
+          "default": "0.0",
+          "type": "float",
+          "line": 115,
+          "doc": "",
+          "file": "model.py",
+          "project": "nanogpt"
+        },
+        {
+          "name": "bias",
+          "default": "True",
+          "type": "bool",
+          "line": 116,
+          "doc": "",
+          "file": "model.py",
+          "project": "nanogpt"
+        }
+      ]
+    }
+  ],
+  "conditionals": [
+    {
+      "macro": "DEBUG_TIMINGS",
+      "enabled": false,
+      "basis": "define 被注释；默认启用 #else 的空 scoped_timer",
+      "refs": [
+        {
+          "project": "llamacpp",
+          "file": "tools/server/server-context.cpp",
+          "line": 3457,
+          "text": "// #define DEBUG_TIMINGS"
+        },
+        {
+          "project": "llamacpp",
+          "file": "tools/server/server-context.cpp",
+          "line": 3458,
+          "text": "#ifdef DEBUG_TIMINGS"
+        },
+        {
+          "project": "llamacpp",
+          "file": "tools/server/server-context.cpp",
+          "line": 3471,
+          "text": "#else"
+        },
+        {
+          "project": "llamacpp",
+          "file": "tools/server/server-context.cpp",
+          "line": 3473,
+          "text": "scoped_timer(int64_t &, int64_t &) {}"
+        },
+        {
+          "project": "llamacpp",
+          "file": "tools/server/server-context.cpp",
+          "line": 44,
+          "text": "#endif"
+        }
+      ]
+    }
+  ],
+  "constants": [
+    {
+      "name": "DEFAULT_MAX_NUM_BATCHED_TOKENS",
+      "default": "2048",
+      "type": "ClassVar[int]",
+      "line": 40,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "note": "类常量；服务配置还会推导"
+    },
+    {
+      "name": "DEFAULT_MAX_NUM_SEQS",
+      "default": "128",
+      "type": "ClassVar[int]",
+      "line": 42,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "note": "类常量；服务配置还会推导"
+    },
+    {
+      "name": "DEFAULT_BLOCK_SIZE",
+      "default": "64",
+      "type": "ClassVar[int]",
+      "line": 185,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "note": "块大小默认常量；实际值需经构造解析"
+    },
+    {
+      "name": "DEFAULT_GPU_MEMORY_UTILIZATION",
+      "default": "0.92",
+      "type": "ClassVar[float]",
+      "line": 186,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "note": "默认比例常量；某些扩展场景另取 1.0"
+    }
+  ]
+}

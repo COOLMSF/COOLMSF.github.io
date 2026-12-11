@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一次请求的完整旅程 · 从 Warmup、Prefill 到 Decode</title>
+<meta name="description" content="面向初学者的交互式大模型推理课：18 步请求旅程、Warmup 与 Prefill 的边界、冷 Prefill 与前缀命中、Chunked Prefill、Decode、SSE、KV 回收；三份固定源码，行号与参数默认值由脚本扫描。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%232563c9'/%3E%3Cpath d='M8 10h16M8 16h11M8 22h16' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#content">跳到正文</a>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="课程目录">
+    <div class="brand"><a href="/" class="home">← COOLMSF</a><span class="eyebrow">course / inference-journey</span><h1>一次请求的完整旅程</h1><p>从 Warmup、Prefill 到 Decode</p><span class="edition">通用概念 × 固定源码 · v1.0</span></div>
+    <nav id="nav" class="nav"></nav>
+    <a class="wiki-link" href="/page/wiki/">返回知识库 ↗</a>
+  </aside>
+  <main class="main" id="content">
+    <header class="topbar"><button class="btn menu-btn" id="menuBtn" aria-label="打开课程目录" aria-expanded="false">☰</button><div class="crumb" id="crumb"></div><span class="local-tag">无需后端</span><button class="btn" id="themeBtn" aria-label="切换深色或浅色主题">◐ 深色</button></header>
+    <div class="wrap" id="pages"></div>
+  </main>
+</div>
+<noscript><div class="noscript">这份课程需要浏览器启用 JavaScript，以显示主流程、参数手册和源码证据。</div></noscript>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
