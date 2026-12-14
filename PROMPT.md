@@ -52,7 +52,7 @@
 - 生成的结构性事实（字段表、行号映射、参数默认值）必须用脚本从源码/文档解析生成，不许手抄。
 
 【教程发布】
-上述生成的所有教程使用haxo发布到github wiki
+上述生成的所有教程使用hexo发布到github wiki
 /Users/cooldercoolder/git/COOLMSF.github.io
 /Users/cooldercoolder/git/hexo/source
 
