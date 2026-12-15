@@ -1,0 +1,57 @@
+{
+  "testRun": {
+    "status": "failed",
+    "detail": "隔离测试记录：560 通过、2 失败、11 跳过、1 排除。首次为 559 通过、4 失败、11 跳过；第二次为 561 通过、1 失败、11 跳过、1 排除。",
+    "scope": "Darwin 25.6.0 / Python 3.13.12；隔离虚拟环境；从仓库根目录运行，排除显式 ghidra 标记测试。不是生产或跨平台全量验证。",
+    "command": "cd ~/git/DeepZero && <venv>/bin/python -m pytest -q -m 'not ghidra' --basetemp <course>/.test-temp/<unique-id>",
+    "failures": [
+      "tests/test_liveness.py::test_a_recycled_pid_is_not_the_original_process：断言失败，详见原始输出",
+      "tests/test_semgrep_scanner.py::TestRulesPathResolution::test_validate_and_process_resolve_the_same_path：断言失败，详见原始输出"
+    ],
+    "failureNotes": [
+      "macOS 的 /proc/<pid>/stat 不可用，启动令牌为空时不能可靠识别 PID 复用。",
+      "Semgrep 规则路径断言暴露 /git 与 /Git 的大小写字符串差异；发生在本机大小写不敏感文件系统的课程临时目录，需另行评估路径规范化，不能直接推断规则未加载。"
+    ],
+    "counts": {
+      "failed": 2,
+      "passed": 560,
+      "skipped": 11,
+      "deselected": 1,
+      "warnings": 3
+    },
+    "seconds": 539.09,
+    "returncode": 1,
+    "recordedAt": "2026-12-15T03:36:58.027837+00:00",
+    "firstRun": {
+      "passed": 559,
+      "failed": 4,
+      "skipped": 11,
+      "seconds": 431.3,
+      "detail": "两项相对路径测试从错误工作目录启动；一项 Ghidra 集成测试缺 GHIDRA_INSTALL_DIR；一项 macOS PID 复用测试失败。"
+    },
+    "secondRun": {
+      "passed": 561,
+      "failed": 1,
+      "skipped": 11,
+      "deselected": 1,
+      "seconds": 430.19,
+      "detail": "从仓库根目录排除 Ghidra 后，仅剩 macOS PID 复用失败。"
+    },
+    "unverified": [
+      "真实 Ghidra/JDK 端到端反编译",
+      "真实驱动可利用性与模型分诊准确率",
+      "Windows、Linux 与其他环境的完整兼容性"
+    ]
+  },
+  "courseCheck": {
+    "status": "PASS",
+    "assertions": 3578,
+    "scope": "固定提交、哈希、引用、YAML 值、AST 字段、Click 选项、课程结构与本地资源"
+  },
+  "uiCheck": {
+    "status": "PASS",
+    "passed": 37,
+    "total": 37,
+    "scope": "JSDOM 功能测试；非真实浏览器像素渲染、屏幕阅读器或真机测试；未发送网络请求。"
+  }
+}

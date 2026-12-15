@@ -1,0 +1,45 @@
+{
+  "status": "failed",
+  "detail": "隔离测试记录：560 通过、2 失败、11 跳过、1 排除。首次为 559 通过、4 失败、11 跳过；第二次为 561 通过、1 失败、11 跳过、1 排除。",
+  "scope": "Darwin 25.6.0 / Python 3.13.12；隔离虚拟环境；从仓库根目录运行，排除显式 ghidra 标记测试。不是生产或跨平台全量验证。",
+  "command": "cd ~/git/DeepZero && <venv>/bin/python -m pytest -q -m 'not ghidra' --basetemp <course>/.test-temp/<unique-id>",
+  "failures": [
+    "tests/test_liveness.py::test_a_recycled_pid_is_not_the_original_process：断言失败，详见原始输出",
+    "tests/test_semgrep_scanner.py::TestRulesPathResolution::test_validate_and_process_resolve_the_same_path：断言失败，详见原始输出"
+  ],
+  "failureNotes": [
+    "macOS 的 /proc/<pid>/stat 不可用，启动令牌为空时不能可靠识别 PID 复用。",
+    "Semgrep 规则路径断言暴露 /git 与 /Git 的大小写字符串差异；发生在本机大小写不敏感文件系统的课程临时目录，需另行评估路径规范化，不能直接推断规则未加载。"
+  ],
+  "counts": {
+    "failed": 2,
+    "passed": 560,
+    "skipped": 11,
+    "deselected": 1,
+    "warnings": 3
+  },
+  "seconds": 539.09,
+  "returncode": 1,
+  "recordedAt": "2026-12-15T03:36:58.027837+00:00",
+  "firstRun": {
+    "passed": 559,
+    "failed": 4,
+    "skipped": 11,
+    "seconds": 431.3,
+    "detail": "两项相对路径测试从错误工作目录启动；一项 Ghidra 集成测试缺 GHIDRA_INSTALL_DIR；一项 macOS PID 复用测试失败。"
+  },
+  "secondRun": {
+    "passed": 561,
+    "failed": 1,
+    "skipped": 11,
+    "deselected": 1,
+    "seconds": 430.19,
+    "detail": "从仓库根目录排除 Ghidra 后，仅剩 macOS PID 复用失败。"
+  },
+  "unverified": [
+    "真实 Ghidra/JDK 端到端反编译",
+    "真实驱动可利用性与模型分诊准确率",
+    "Windows、Linux 与其他环境的完整兼容性"
+  ],
+  "outputTail": "/Users/cooldercoolder/WorkBuddy/2026-12-15-10-14-29/.venv-deepzero/lib/python3.13/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))\n........................................................................ [ 12%]\n........................................................................ [ 25%]\n.......................................................................F [ 37%]\n........................................................................ [ 50%]\n........................................................................ [ 62%]\n...........................................F............................ [ 75%]\nss...........................sssssssss.................................. [ 87%]\n.....................................................................    [100%]\n=================================== FAILURES ===================================\n_______________ test_a_recycled_pid_is_not_the_original_process ________________\n\n    def test_a_recycled_pid_is_not_the_original_process():\n        pid = os.getpid()\n>       assert liveness.is_running(pid, \"a-different-process\") is False\nE       AssertionError: assert True is False\nE        +  where True = <function is_running at 0x11053fd80>(76868, 'a-different-process')\nE        +    where <function is_running at 0x11053fd80> = liveness.is_running\n\ntests/test_liveness.py:30: AssertionError\n___ TestRulesPathResolution.test_validate_and_process_resolve_the_same_path ____\n\nself = <test_semgrep_scanner.TestRulesPathResolution object at 0x1111eac10>\ntmp_path = PosixPath('/Users/cooldercoolder/git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11d5f86e0>\n\n    def test_validate_and_process_resolve_the_same_path(self, tmp_path, monkeypatch):\n        # the check that approves a run and the run itself must agree on where\n        # the rules live, otherwise a scan can start with no rules loaded.\n        # pin cwd so the cwd-relative \"rules\" resolves deterministically.\n        monkeypatch.chdir(tmp_path)\n        rules = tmp_path / \"rules\"\n        rules.mkdir()\n        (rules / \"r.yaml\").write_text(\"rules: []\")\n        scanner = self._scanner(\"rules\")\n        ctx = _ctx(tmp_path)\n    \n        validation = scanner.validate(ctx)\n        # [] when semgrep is installed, else only the \"semgrep CLI not found\" note\n        assert validation == [] or \"semgrep CLI\" in validation[0]\n>       assert scanner._resolve_rules_path(ctx) == rules.resolve()\nE       AssertionError: assert PosixPath('/Users/cooldercoolder/Git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0/rules') == PosixPath('/Users/cooldercoolder/git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0/rules')\nE        +  where PosixPath('/Users/cooldercoolder/Git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0/rules') = _resolve_rules_path(ProcessorContext(pipeline_dir=PosixPath('/Users/cooldercoolder/git/hexo/source/course/deepzero/.test-temp/1841df82dcf2...ressReporter object at 0x11d6ad770>, shutdown_event=None, conclude=<function _conclusion_not_available at 0x110553240>))\nE        +    where _resolve_rules_path = <processors.semgrep_scanner.semgrep_scanner.SemgrepScanner object at 0x11d2df610>._resolve_rules_path\nE        +  and   PosixPath('/Users/cooldercoolder/git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0/rules') = resolve()\nE        +    where resolve = PosixPath('/Users/cooldercoolder/git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0/rules').resolve\n\n/Users/cooldercoolder/Git/DeepZero/tests/test_semgrep_scanner.py:40: AssertionError\n=============================== warnings summary ===============================\ntests/test_cli.py::TestValidateCommand::test_a_pipeline_naming_a_processor_that_does_not_exist_fails\n  /Users/cooldercoolder/Git/DeepZero/tests/test_cli.py:35: DeprecationWarning: 'isolated_filesystem' is deprecated and will be removed in Click 9.0. Use 'tempfile.TemporaryDirectory' or pytest's 'tmp_path' fixture with absolute paths instead.\n    with runner.isolated_filesystem() as tmp:\n\ntests/test_cli.py::TestInitCommand::test_init_creates_pipeline\n  /Users/cooldercoolder/Git/DeepZero/tests/test_cli.py:71: DeprecationWarning: 'isolated_filesystem' is deprecated and will be removed in Click 9.0. Use 'tempfile.TemporaryDirectory' or pytest's 'tmp_path' fixture with absolute paths instead.\n    with runner.isolated_filesystem(temp_dir=tmp_path):\n\ntests/test_cli.py::TestInitCommand::test_init_existing_dir\n  /Users/cooldercoolder/Git/DeepZero/tests/test_cli.py:80: DeprecationWarning: 'isolated_filesystem' is deprecated and will be removed in Click 9.0. Use 'tempfile.TemporaryDirectory' or pytest's 'tmp_path' fixture with absolute paths instead.\n    with runner.isolated_filesystem(temp_dir=tmp_path):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=========================== short test summary info ============================\nFAILED tests/test_liveness.py::test_a_recycled_pid_is_not_the_original_process\nFAILED tests/test_semgrep_scanner.py::TestRulesPathResolution::test_validate_and_process_resolve_the_same_path\n2 failed, 560 passed, 11 skipped, 1 deselected, 3 warnings in 539.09s (0:08:59)\n"
+}
