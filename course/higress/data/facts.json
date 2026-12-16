@@ -1,0 +1,2687 @@
+{
+  "meta": {
+    "commit": "6bfed3cca17398308f2ffda19337a876aa5520af|2026-12-10 17:31:52 +0800|fix(transformer): preserve JSON values when renaming and mapping (#5430)",
+    "consoleCommit": "e21e112bd800a62dc9f844a87926b2695fad5a64|2026-12-14 19:47:40 +0800|docs: adopt the issue-spec workflow for agent-assisted contributions (#824)",
+    "goFiles": 1186,
+    "goLines": 334194,
+    "repo": "/Users/cooldercoolder/git/higress",
+    "consoleRepo": "/Users/cooldercoolder/git/higress-console"
+  },
+  "symbols": {
+    "cmd/higress/main.go:main": "cmd/higress/main.go:26",
+    "pkg/cmd/server.go:getServerCommand": "pkg/cmd/server.go:59",
+    "pkg/bootstrap/server.go:NewServer": "pkg/bootstrap/server.go:152",
+    "pkg/bootstrap/server.go:initRegistryEventHandlers": "pkg/bootstrap/server.go:198",
+    "pkg/bootstrap/server.go:initConfigController": "pkg/bootstrap/server.go:220",
+    "pkg/bootstrap/server.go:Start": "pkg/bootstrap/server.go:264",
+    "pkg/bootstrap/server.go:waitForShutDown": "pkg/bootstrap/server.go:347",
+    "pkg/bootstrap/server.go:WaitUntilCompletion": "pkg/bootstrap/server.go:378",
+    "pkg/bootstrap/server.go:initXdsServer": "pkg/bootstrap/server.go:382",
+    "pkg/bootstrap/server.go:initGrpcServer": "pkg/bootstrap/server.go:409",
+    "pkg/bootstrap/server.go:initAuthenticators": "pkg/bootstrap/server.go:420",
+    "pkg/bootstrap/server.go:initAutomaticHttps": "pkg/bootstrap/server.go:432",
+    "pkg/bootstrap/server.go:initKubeClient": "pkg/bootstrap/server.go:452",
+    "pkg/bootstrap/server.go:initHttpServer": "pkg/bootstrap/server.go:472",
+    "pkg/bootstrap/server.go:withConditionalAuth": "pkg/bootstrap/server.go:485",
+    "pkg/bootstrap/server.go:readyHandler": "pkg/bootstrap/server.go:493",
+    "pkg/bootstrap/server.go:registryWatcherStatusHandler": "pkg/bootstrap/server.go:504",
+    "pkg/bootstrap/server.go:writeJSON": "pkg/bootstrap/server.go:527",
+    "pkg/bootstrap/server.go:cachesSynced": "pkg/bootstrap/server.go:542",
+    "pkg/bootstrap/server.go:waitForCacheSync": "pkg/bootstrap/server.go:546",
+    "pkg/bootstrap/server.go:pushContextReady": "pkg/bootstrap/server.go:569",
+    "pkg/ingress/config/ingress_config.go:getSecretValue": "pkg/ingress/config/ingress_config.go:171",
+    "pkg/ingress/config/ingress_config.go:NewIngressConfig": "pkg/ingress/config/ingress_config.go:191",
+    "pkg/ingress/config/ingress_config.go:RegisterEventHandler": "pkg/ingress/config/ingress_config.go:242",
+    "pkg/ingress/config/ingress_config.go:AddLocalCluster": "pkg/ingress/config/ingress_config.go:272",
+    "pkg/ingress/config/ingress_config.go:List": "pkg/ingress/config/ingress_config.go:290",
+    "pkg/ingress/config/ingress_config.go:listFromIngressControllers": "pkg/ingress/config/ingress_config.go:332",
+    "pkg/ingress/config/ingress_config.go:listFromGatewayControllers": "pkg/ingress/config/ingress_config.go:385",
+    "pkg/ingress/config/ingress_config.go:convertBuiltinInferenceEndpointPicker": "pkg/ingress/config/ingress_config.go:406",
+    "pkg/ingress/config/ingress_config.go:createWrapperConfigs": "pkg/ingress/config/ingress_config.go:448",
+    "pkg/ingress/config/ingress_config.go:convertGateways": "pkg/ingress/config/ingress_config.go:505",
+    "pkg/ingress/config/ingress_config.go:stripMcpServerConfigHeader": "pkg/ingress/config/ingress_config.go:560",
+    "pkg/ingress/config/ingress_config.go:stripMcpServerConfigHeaderFromConfigs": "pkg/ingress/config/ingress_config.go:592",
+    "pkg/ingress/config/ingress_config.go:convertVirtualService": "pkg/ingress/config/ingress_config.go:604",
+    "pkg/ingress/config/ingress_config.go:virtualServiceNameAndClusterID": "pkg/ingress/config/ingress_config.go:753",
+    "pkg/ingress/config/ingress_config.go:preparePassthroughTLSHostOwners": "pkg/ingress/config/ingress_config.go:763",
+    "pkg/ingress/config/ingress_config.go:ingressRuleHosts": "pkg/ingress/config/ingress_config.go:798",
+    "pkg/ingress/config/ingress_config.go:ingressRootPathHosts": "pkg/ingress/config/ingress_config.go:809",
+    "pkg/ingress/config/ingress_config.go:ingressV1RuleHosts": "pkg/ingress/config/ingress_config.go:820",
+    "pkg/ingress/config/ingress_config.go:ingressV1Beta1RuleHosts": "pkg/ingress/config/ingress_config.go:828",
+    "pkg/ingress/config/ingress_config.go:ingressV1RootPathHosts": "pkg/ingress/config/ingress_config.go:836",
+    "pkg/ingress/config/ingress_config.go:ingressV1Beta1RootPathHosts": "pkg/ingress/config/ingress_config.go:847",
+    "pkg/ingress/config/ingress_config.go:hasV1RootHTTPIngressPath": "pkg/ingress/config/ingress_config.go:858",
+    "pkg/ingress/config/ingress_config.go:hasV1Beta1RootHTTPIngressPath": "pkg/ingress/config/ingress_config.go:867",
+    "pkg/ingress/config/ingress_config.go:convertEnvoyFilter": "pkg/ingress/config/ingress_config.go:876",
+    "pkg/ingress/config/ingress_config.go:convertWasmPlugin": "pkg/ingress/config/ingress_config.go:964",
+    "pkg/ingress/config/ingress_config.go:convertServiceEntry": "pkg/ingress/config/ingress_config.go:988",
+    "pkg/ingress/config/ingress_config.go:convertDestinationRule": "pkg/ingress/config/ingress_config.go:1030",
+    "pkg/ingress/config/ingress_config.go:applyAppRoot": "pkg/ingress/config/ingress_config.go:1169",
+    "pkg/ingress/config/ingress_config.go:applyInternalActiveRedirect": "pkg/ingress/config/ingress_config.go:1197",
+    "pkg/ingress/config/ingress_config.go:convertIstioWasmPlugin": "pkg/ingress/config/ingress_config.go:1256",
+    "pkg/ingress/config/ingress_config.go:isBoolValueTrue": "pkg/ingress/config/ingress_config.go:1404",
+    "pkg/ingress/config/ingress_config.go:AddOrUpdateWasmPlugin": "pkg/ingress/config/ingress_config.go:1408",
+    "pkg/ingress/config/ingress_config.go:DeleteWasmPlugin": "pkg/ingress/config/ingress_config.go:1448",
+    "pkg/ingress/config/ingress_config.go:AddOrUpdateMcpBridge": "pkg/ingress/config/ingress_config.go:1474",
+    "pkg/ingress/config/ingress_config.go:DeleteMcpBridge": "pkg/ingress/config/ingress_config.go:1555",
+    "pkg/ingress/config/ingress_config.go:AddOrUpdateHttp2Rpc": "pkg/ingress/config/ingress_config.go:1566",
+    "pkg/ingress/config/ingress_config.go:DeleteHttp2Rpc": "pkg/ingress/config/ingress_config.go:1595",
+    "pkg/ingress/config/ingress_config.go:ReflectSecretChanges": "pkg/ingress/config/ingress_config.go:1625",
+    "pkg/ingress/config/ingress_config.go:normalizeWeightedCluster": "pkg/ingress/config/ingress_config.go:1650",
+    "pkg/ingress/config/ingress_config.go:applyCanaryIngresses": "pkg/ingress/config/ingress_config.go:1689",
+    "pkg/ingress/config/ingress_config.go:constructHttp2RpcEnvoyFilter": "pkg/ingress/config/ingress_config.go:1709",
+    "pkg/ingress/config/ingress_config.go:constructHttp2RpcMethods": "pkg/ingress/config/ingress_config.go:1819",
+    "pkg/ingress/config/ingress_config.go:buildPatchStruct": "pkg/ingress/config/ingress_config.go:1904",
+    "pkg/ingress/config/ingress_config.go:constructBasicAuthEnvoyFilter": "pkg/ingress/config/ingress_config.go:1913",
+    "pkg/ingress/config/ingress_config.go:constructProxyEnvoyFilters": "pkg/ingress/config/ingress_config.go:1996",
+    "pkg/ingress/config/ingress_config.go:validateServiceWrapperForProxy": "pkg/ingress/config/ingress_config.go:2132",
+    "pkg/ingress/config/ingress_config.go:Run": "pkg/ingress/config/ingress_config.go:2146",
+    "pkg/ingress/config/ingress_config.go:HasSynced": "pkg/ingress/config/ingress_config.go:2161",
+    "pkg/ingress/config/ingress_config.go:SetWatchErrorHandler": "pkg/ingress/config/ingress_config.go:2190",
+    "pkg/ingress/config/ingress_config.go:GetIngressRoutes": "pkg/ingress/config/ingress_config.go:2195",
+    "pkg/ingress/config/ingress_config.go:GetIngressDomains": "pkg/ingress/config/ingress_config.go:2201",
+    "pkg/ingress/config/ingress_config.go:CheckIngress": "pkg/ingress/config/ingress_config.go:2207",
+    "pkg/ingress/config/ingress_config.go:Services": "pkg/ingress/config/ingress_config.go:2211",
+    "pkg/ingress/config/ingress_config.go:IngressControllers": "pkg/ingress/config/ingress_config.go:2215",
+    "pkg/ingress/config/ingress_config.go:Schemas": "pkg/ingress/config/ingress_config.go:2219",
+    "pkg/ingress/config/ingress_config.go:Get": "pkg/ingress/config/ingress_config.go:2223",
+    "pkg/ingress/config/ingress_config.go:Create": "pkg/ingress/config/ingress_config.go:2227",
+    "pkg/ingress/config/ingress_config.go:Update": "pkg/ingress/config/ingress_config.go:2231",
+    "pkg/ingress/config/ingress_config.go:UpdateStatus": "pkg/ingress/config/ingress_config.go:2235",
+    "pkg/ingress/config/ingress_config.go:Patch": "pkg/ingress/config/ingress_config.go:2239",
+    "pkg/ingress/config/ingress_config.go:Delete": "pkg/ingress/config/ingress_config.go:2243",
+    "pkg/ingress/config/ingress_config.go:constructMcpSseStatefulSessionEnvoyFilter": "pkg/ingress/config/ingress_config.go:2247",
+    "pkg/ingress/config/ingress_config.go:notifyXDSFullUpdate": "pkg/ingress/config/ingress_config.go:2340",
+    "plugins/wasm-go/extensions/model-router/main.go:main": "plugins/wasm-go/extensions/model-router/main.go:30",
+    "plugins/wasm-go/extensions/model-router/main.go:init": "plugins/wasm-go/extensions/model-router/main.go:32",
+    "plugins/wasm-go/extensions/model-router/main.go:parseConfig": "plugins/wasm-go/extensions/model-router/main.go:60",
+    "plugins/wasm-go/extensions/model-router/main.go:onHttpRequestHeaders": "plugins/wasm-go/extensions/model-router/main.go:123",
+    "plugins/wasm-go/extensions/model-router/main.go:onHttpRequestBody": "plugins/wasm-go/extensions/model-router/main.go:155",
+    "plugins/wasm-go/extensions/model-router/main.go:extractLastUserMessage": "plugins/wasm-go/extensions/model-router/main.go:171",
+    "plugins/wasm-go/extensions/model-router/main.go:matchAutoRoutingRule": "plugins/wasm-go/extensions/model-router/main.go:197",
+    "plugins/wasm-go/extensions/model-router/main.go:handleJsonBody": "plugins/wasm-go/extensions/model-router/main.go:207",
+    "plugins/wasm-go/extensions/model-router/main.go:handleMultipartBody": "plugins/wasm-go/extensions/model-router/main.go:302",
+    "plugins/wasm-go/extensions/model-mapper/main.go:main": "plugins/wasm-go/extensions/model-mapper/main.go:24",
+    "plugins/wasm-go/extensions/model-mapper/main.go:init": "plugins/wasm-go/extensions/model-mapper/main.go:26",
+    "plugins/wasm-go/extensions/model-mapper/main.go:parseConfig": "plugins/wasm-go/extensions/model-mapper/main.go:50",
+    "plugins/wasm-go/extensions/model-mapper/main.go:onHttpRequestHeaders": "plugins/wasm-go/extensions/model-mapper/main.go:130",
+    "plugins/wasm-go/extensions/model-mapper/main.go:onHttpRequestBody": "plugins/wasm-go/extensions/model-mapper/main.go:165",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:main": "plugins/wasm-go/extensions/ai-proxy/main.go:108",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:init": "plugins/wasm-go/extensions/ai-proxy/main.go:110",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:parseGlobalConfig": "plugins/wasm-go/extensions/ai-proxy/main.go:123",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:parseOverrideRuleConfig": "plugins/wasm-go/extensions/ai-proxy/main.go:139",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:initContext": "plugins/wasm-go/extensions/ai-proxy/main.go:157",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:saveContextsToHeaders": "plugins/wasm-go/extensions/ai-proxy/main.go:200",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:onHttpRequestHeader": "plugins/wasm-go/extensions/ai-proxy/main.go:221",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:requestContentLengthExceedsLimit": "plugins/wasm-go/extensions/ai-proxy/main.go:329",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:contentLengthExceedsLimit": "plugins/wasm-go/extensions/ai-proxy/main.go:347",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:onHttpRequestBody": "plugins/wasm-go/extensions/ai-proxy/main.go:363",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:onHttpResponseHeaders": "plugins/wasm-go/extensions/ai-proxy/main.go:426",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:onStreamingResponseBody": "plugins/wasm-go/extensions/ai-proxy/main.go:497",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:onHttpResponseBody": "plugins/wasm-go/extensions/ai-proxy/main.go:606",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:shouldLogUpstreamErrorResponse": "plugins/wasm-go/extensions/ai-proxy/main.go:658",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:logUpstreamErrorResponse": "plugins/wasm-go/extensions/ai-proxy/main.go:666",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:responseHeaderValue": "plugins/wasm-go/extensions/ai-proxy/main.go:685",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:errorResponseBodyForLog": "plugins/wasm-go/extensions/ai-proxy/main.go:693",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:needsClaudeResponseConversion": "plugins/wasm-go/extensions/ai-proxy/main.go:705",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:convertStreamingResponseToClaude": "plugins/wasm-go/extensions/ai-proxy/main.go:711",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:promoteThinkingInStreamingChunk": "plugins/wasm-go/extensions/ai-proxy/main.go:742",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:convertResponseBodyToClaude": "plugins/wasm-go/extensions/ai-proxy/main.go:783",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:normalizeOpenAiRequestBody": "plugins/wasm-go/extensions/ai-proxy/main.go:796",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:checkStream": "plugins/wasm-go/extensions/ai-proxy/main.go:811",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:getApiName": "plugins/wasm-go/extensions/ai-proxy/main.go:822",
+    "plugins/wasm-go/extensions/ai-proxy/main.go:isSupportedRequestContentType": "plugins/wasm-go/extensions/ai-proxy/main.go:840",
+    "plugins/wasm-go/extensions/ai-proxy/config/config.go:FromJson": "plugins/wasm-go/extensions/ai-proxy/config/config.go:33",
+    "plugins/wasm-go/extensions/ai-proxy/config/config.go:Validate": "plugins/wasm-go/extensions/ai-proxy/config/config.go:67",
+    "plugins/wasm-go/extensions/ai-proxy/config/config.go:Complete": "plugins/wasm-go/extensions/ai-proxy/config/config.go:77",
+    "plugins/wasm-go/extensions/ai-proxy/config/config.go:GetProvider": "plugins/wasm-go/extensions/ai-proxy/config/config.go:94",
+    "plugins/wasm-go/extensions/ai-proxy/config/config.go:GetProviderConfig": "plugins/wasm-go/extensions/ai-proxy/config/config.go:98",
+    "plugins/wasm-go/extensions/ai-proxy/config/config.go:SetActiveProviderForTest": "plugins/wasm-go/extensions/ai-proxy/config/config.go:103",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:GetId": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:534",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:GetType": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:538",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:IsStreamUsageStatsDisabled": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:542",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:GetProtocol": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:546",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:GetVllmCustomUrl": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:550",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:GetVllmServerHost": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:554",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:GetContextCleanupCommands": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:558",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:IsOpenAIProtocol": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:562",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:supportsMessageReasoningContent": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:566",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:FromJson": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:578",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:Validate": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:793",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:GetOrSetTokenWithContext": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:822",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:selectApiToken": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:834",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:getConsumerFromContext": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:856",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:GetRandomToken": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:864",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:isStatefulAPI": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:878",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:GetTokenWithConsumerAffinity": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:900",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:IsOriginal": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:921",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:IsGeneric": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:925",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:GetPromoteThinkingOnEmpty": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:929",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:GetLogUpstreamErrorResponseBody": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:933",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:ReplaceByCustomSettings": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:937",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:CreateProvider": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:941",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:applyProviderBasePath": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:950",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:prependBasePath": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:965",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:parseRequestAndMapModel": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:975",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:setRequestModel": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1016",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:mapModel": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1037",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:getMappedModel": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1053",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:doGetMappedModel": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1061",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:isDeveloperRoleSupported": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1103",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:convertDeveloperRoleToSystem": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1109",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:ExtractStreamingEvents": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1130",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:isSupportedAPI": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1208",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:IsSupportedAPI": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1216",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:setDefaultCapabilities": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1220",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:handleRequestBody": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1231",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:stripClaudeInternalMessageFields": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1351",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:handleRequestHeaders": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1387",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:defaultTransformRequestBody": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1443",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:defaultTransformMultipartRequestBody": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1467",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:DefaultTransformResponseHeaders": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1489",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:isStreamingAPI": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1497",
+    "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:needToProcessRequestBody": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:1515",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:FromJson": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:84",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:Validate": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:114",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:initVariable": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:121",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:parseConfig": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:135",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:SetApiTokensFailover": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:139",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:generateUrl": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:226",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:transformRequestHeadersAndBody": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:230",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:createHttpContext": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:256",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:generateRequestHeadersAndBody": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:264",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:tryAcquireOrRenewLease": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:292",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:setLease": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:325",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:generateVMID": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:343",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:handleAvailableApiToken": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:349",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:handleUnavailableApiToken": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:370",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:addApiToken": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:405",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:removeApiToken": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:409",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:modifyApiToken": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:413",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:getApiTokens": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:448",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:setApiTokens": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:468",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:removeElement": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:476",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:containsElement": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:486",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:getApiTokenRequestCount": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:495",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:addApiTokenRequestCount": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:516",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:resetApiTokenRequestCount": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:520",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:ResetApiTokenRequestFailureCount": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:524",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:modifyApiTokenRequestCount": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:537",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:initApiTokens": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:568",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:getApiTokenUnavailableSince": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:573",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:setApiTokenUnavailableSince": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:592",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:removeApiTokenUnavailableSince": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:615",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:GetGlobalRandomToken": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:641",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:GetAvailableApiToken": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:665",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:SetAvailableApiTokens": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:671",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:isFailoverEnabled": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:681",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:resetSharedData": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:685",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:OnRequestFailed": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:698",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:isNotStreamingResponse": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:715",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:GetApiTokenInUse": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:719",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:SetApiTokenInUse": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:724",
+    "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:setHealthCheckEndpoint": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:736",
+    "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:FromJson": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:32",
+    "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:IsRetryOnFailureEnabled": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:51",
+    "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:retryFailedRequest": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:55",
+    "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:transformResponseHeadersAndBody": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:63",
+    "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:retryCall": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:81",
+    "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:sendRetryRequest": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:120",
+    "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:createRetryClient": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:155",
+    "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:removeApiTokenFromRetryList": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:160",
+    "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:GetRandomToken": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:172",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:main": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:37",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:init": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:39",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:parseConfig": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:137",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:onHttpRequestHeaders": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:151",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:onHttpResponseHeaders": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:236",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:onHttpStreamingBody": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:254",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:onHttpResponseBody": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:258",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:processResponseBody": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:274",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:processTokenUsage": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:301",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:collectMatchedRules": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:367",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:hitRateRuleItem": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:399",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:logDebugAndReturnEmpty": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:461",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:findMatchingItem": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:466",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:getDownStreamIp": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:485",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:generateMetricName": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:524",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:rejected": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:528",
+    "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:rejectedInvalidClientIP": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:544",
+    "plugins/wasm-go/extensions/ai-cache/main.go:main": "plugins/wasm-go/extensions/ai-cache/main.go:32",
+    "plugins/wasm-go/extensions/ai-cache/main.go:init": "plugins/wasm-go/extensions/ai-cache/main.go:34",
+    "plugins/wasm-go/extensions/ai-cache/main.go:parseConfig": "plugins/wasm-go/extensions/ai-cache/main.go:46",
+    "plugins/wasm-go/extensions/ai-cache/main.go:onHttpRequestHeaders": "plugins/wasm-go/extensions/ai-cache/main.go:62",
+    "plugins/wasm-go/extensions/ai-cache/main.go:onHttpRequestBody": "plugins/wasm-go/extensions/ai-cache/main.go:98",
+    "plugins/wasm-go/extensions/ai-cache/main.go:onHttpResponseHeaders": "plugins/wasm-go/extensions/ai-cache/main.go:152",
+    "plugins/wasm-go/extensions/ai-cache/main.go:onHttpResponseBody": "plugins/wasm-go/extensions/ai-cache/main.go:174",
+    "plugins/wasm-go/extensions/ai-cache/core.go:CheckCacheForKey": "plugins/wasm-go/extensions/ai-cache/core.go:19",
+    "plugins/wasm-go/extensions/ai-cache/core.go:handleCacheResponse": "plugins/wasm-go/extensions/ai-cache/core.go:45",
+    "plugins/wasm-go/extensions/ai-cache/core.go:processCacheHit": "plugins/wasm-go/extensions/ai-cache/core.go:68",
+    "plugins/wasm-go/extensions/ai-cache/core.go:performSimilaritySearch": "plugins/wasm-go/extensions/ai-cache/core.go:93",
+    "plugins/wasm-go/extensions/ai-cache/core.go:performStringQuery": "plugins/wasm-go/extensions/ai-cache/core.go:118",
+    "plugins/wasm-go/extensions/ai-cache/core.go:performEmbeddingQuery": "plugins/wasm-go/extensions/ai-cache/core.go:130",
+    "plugins/wasm-go/extensions/ai-cache/core.go:firstResultForConsumer": "plugins/wasm-go/extensions/ai-cache/core.go:158",
+    "plugins/wasm-go/extensions/ai-cache/core.go:handleQueryResults": "plugins/wasm-go/extensions/ai-cache/core.go:171",
+    "plugins/wasm-go/extensions/ai-cache/core.go:logAndReturnError": "plugins/wasm-go/extensions/ai-cache/core.go:216",
+    "plugins/wasm-go/extensions/ai-cache/core.go:handleInternalError": "plugins/wasm-go/extensions/ai-cache/core.go:223",
+    "plugins/wasm-go/extensions/ai-cache/core.go:cacheResponse": "plugins/wasm-go/extensions/ai-cache/core.go:234",
+    "plugins/wasm-go/extensions/ai-cache/core.go:uploadEmbeddingAndAnswer": "plugins/wasm-go/extensions/ai-cache/core.go:253",
+    "plugins/wasm-go/extensions/ai-cache/core.go:compare": "plugins/wasm-go/extensions/ai-cache/core.go:304",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:add": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:130",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:list": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:151",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:query": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:162",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:delete": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:174",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:update": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:186",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:configMap2AiRoute": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:207",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:fillDefaultValues": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:215",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:fillDefaultWeights": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:232",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:writeAiRouteResources": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:242",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:writeAiRouteFallbackResources": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:252",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:writeModelRouterResources": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:312",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:writeModelMappingResources": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:343",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:writeAiStatisticsResources": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:383",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:buildRoute": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:404",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:getRouteFallbackEnvoyFilterConfig": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:469",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:setUpstreams": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:477",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:deleteAiRouteResources": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:493",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:deleteFallbackRouteResources": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:508",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:saveRoute": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:523",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:buildRouteResourceName": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:533",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:buildFallbackRouteResourceName": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:537",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:add": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:106",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:addOrUpdate": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:111",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:save": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:115",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:list": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:272",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:query": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:277",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:delete": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:282",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:buildUpstreamService": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:359",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:syncRelatedAiRoutes": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:374",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:hasProvider": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:398",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:getProviders": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:410",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:extractProvider": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:439",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:fillProxyInfo": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:458",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:mergeExistedSecrets": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:482",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:normalizeTokens": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:500",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:mergeExistedRawSecret": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:516",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:fillDefaultValues": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/LlmProviderServiceImpl.java:529",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/model/ai/AiRoute.java:validate": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/model/ai/AiRoute.java:75",
+    "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/model/ai/AiRouteFallbackConfig.java:validate": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/model/ai/AiRouteFallbackConfig.java:47"
+  },
+  "structs": [
+    {
+      "key": "pkg/bootstrap/server.go:XdsOptions",
+      "cls": "XdsOptions",
+      "loc": "pkg/bootstrap/server.go:59",
+      "fields": [
+        {
+          "name": "DebounceAfter",
+          "json": "DebounceAfter",
+          "type": "time.Duration",
+          "default": null,
+          "doc": "DebounceAfter is the delay added to events to wait after a registry/config event for debouncing. This will delay the push by at least this interval, plus the time getting subsequent events. If no change is detected the push will happen, otherwise we'll keep delaying until things settle.",
+          "line": 63
+        },
+        {
+          "name": "DebounceMax",
+          "json": "DebounceMax",
+          "type": "time.Duration",
+          "default": null,
+          "doc": "DebounceMax is the maximum time to wait for events while debouncing. Defaults to 10 seconds. If events keep showing up with no break for this time, we'll trigger a push.",
+          "line": 66
+        },
+        {
+          "name": "EnableEDSDebounce",
+          "json": "EnableEDSDebounce",
+          "type": "bool",
+          "default": null,
+          "doc": "EnableEDSDebounce indicates whether EDS pushes should be debounced.",
+          "line": 68
+        },
+        {
+          "name": "KeepConfigLabels",
+          "json": "KeepConfigLabels",
+          "type": "bool",
+          "default": null,
+          "doc": "KeepConfigLabels indicates whether to keep all the labels when converting configs to xDS resources.",
+          "line": 70
+        },
+        {
+          "name": "KeepConfigAnnotations",
+          "json": "KeepConfigAnnotations",
+          "type": "bool",
+          "default": null,
+          "doc": "KeepConfigAnnotations indicates whether to keep all the annotations when converting configs to xDS resources.",
+          "line": 72
+        }
+      ]
+    },
+    {
+      "key": "pkg/bootstrap/server.go:RegistryOptions",
+      "cls": "RegistryOptions",
+      "loc": "pkg/bootstrap/server.go:78",
+      "fields": [
+        {
+          "name": "FileDir",
+          "json": "FileDir",
+          "type": "string",
+          "default": null,
+          "doc": "If FileDir is set, the below kubernetes options are ignored",
+          "line": 80
+        },
+        {
+          "name": "Registries",
+          "json": "Registries",
+          "type": "[]string",
+          "default": null,
+          "doc": "",
+          "line": 82
+        },
+        {
+          "name": "KubeOptions",
+          "json": "KubeOptions",
+          "type": "kubecontroller.Options",
+          "default": null,
+          "doc": "Kubernetes controller options",
+          "line": 85
+        },
+        {
+          "name": "ClusterRegistriesNamespace",
+          "json": "ClusterRegistriesNamespace",
+          "type": "string",
+          "default": null,
+          "doc": "ClusterRegistriesNamespace specifies where the multi-cluster secret resides",
+          "line": 87
+        },
+        {
+          "name": "KubeConfig",
+          "json": "KubeConfig",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 88
+        },
+        {
+          "name": "DistributionCacheRetention",
+          "json": "DistributionCacheRetention",
+          "type": "time.Duration",
+          "default": null,
+          "doc": "DistributionTracking control",
+          "line": 91
+        },
+        {
+          "name": "DistributionTrackingEnabled",
+          "json": "DistributionTrackingEnabled",
+          "type": "bool",
+          "default": null,
+          "doc": "DistributionTracking control",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "key": "pkg/bootstrap/server.go:ServerArgs",
+      "cls": "ServerArgs",
+      "loc": "pkg/bootstrap/server.go:97",
+      "fields": [
+        {
+          "name": "Debug",
+          "json": "Debug",
+          "type": "bool",
+          "default": null,
+          "doc": "",
+          "line": 98
+        },
+        {
+          "name": "MeshId",
+          "json": "MeshId",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 99
+        },
+        {
+          "name": "RegionId",
+          "json": "RegionId",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 100
+        },
+        {
+          "name": "NativeIstio",
+          "json": "NativeIstio",
+          "type": "bool",
+          "default": null,
+          "doc": "",
+          "line": 101
+        },
+        {
+          "name": "HttpAddress",
+          "json": "HttpAddress",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 102
+        },
+        {
+          "name": "GrpcAddress",
+          "json": "GrpcAddress",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 103
+        },
+        {
+          "name": "IngressClass",
+          "json": "IngressClass",
+          "type": "string",
+          "default": null,
+          "doc": "IngressClass filters which ingress resources the higress controller watches. The default ingress class is higress. There are some special cases for special ingress class. 1. When the ingress class is set as nginx, the higress controller will watch ingress resources with the nginx ingress class or without any ingress class. 2. When the ingress class is set empty, the higress controller will watch all ingress resources in the k8s cluster.",
+          "line": 112
+        },
+        {
+          "name": "GatewayClass",
+          "json": "GatewayClass",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 113
+        },
+        {
+          "name": "EnableStatus",
+          "json": "EnableStatus",
+          "type": "bool",
+          "default": null,
+          "doc": "",
+          "line": 114
+        },
+        {
+          "name": "WatchNamespace",
+          "json": "WatchNamespace",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 115
+        },
+        {
+          "name": "GrpcKeepAliveOptions",
+          "json": "GrpcKeepAliveOptions",
+          "type": "*keepalive.Options",
+          "default": null,
+          "doc": "",
+          "line": 116
+        },
+        {
+          "name": "XdsOptions",
+          "json": "XdsOptions",
+          "type": "XdsOptions",
+          "default": null,
+          "doc": "",
+          "line": 117
+        },
+        {
+          "name": "RegistryOptions",
+          "json": "RegistryOptions",
+          "type": "RegistryOptions",
+          "default": null,
+          "doc": "",
+          "line": 118
+        },
+        {
+          "name": "KeepStaleWhenEmpty",
+          "json": "KeepStaleWhenEmpty",
+          "type": "bool",
+          "default": null,
+          "doc": "",
+          "line": 119
+        },
+        {
+          "name": "GatewaySelectorKey",
+          "json": "GatewaySelectorKey",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 120
+        },
+        {
+          "name": "GatewaySelectorValue",
+          "json": "GatewaySelectorValue",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 121
+        },
+        {
+          "name": "GatewayHttpPort",
+          "json": "GatewayHttpPort",
+          "type": "uint32",
+          "default": null,
+          "doc": "",
+          "line": 122
+        },
+        {
+          "name": "GatewayHttpsPort",
+          "json": "GatewayHttpsPort",
+          "type": "uint32",
+          "default": null,
+          "doc": "",
+          "line": 123
+        },
+        {
+          "name": "EnableAutomaticHttps",
+          "json": "EnableAutomaticHttps",
+          "type": "bool",
+          "default": null,
+          "doc": "",
+          "line": 124
+        },
+        {
+          "name": "AutomaticHttpsEmail",
+          "json": "AutomaticHttpsEmail",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 125
+        },
+        {
+          "name": "CertHttpAddress",
+          "json": "CertHttpAddress",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 126
+        }
+      ]
+    },
+    {
+      "key": "pkg/bootstrap/server.go:Server",
+      "cls": "Server",
+      "loc": "pkg/bootstrap/server.go:136",
+      "fields": [
+        {
+          "name": "environment",
+          "json": "environment",
+          "type": "*model.Environment",
+          "default": null,
+          "doc": "",
+          "line": 139
+        },
+        {
+          "name": "kubeClient",
+          "json": "kubeClient",
+          "type": "higresskube.Client",
+          "default": null,
+          "doc": "",
+          "line": 140
+        },
+        {
+          "name": "configController",
+          "json": "configController",
+          "type": "model.ConfigStoreController",
+          "default": null,
+          "doc": "",
+          "line": 141
+        },
+        {
+          "name": "configStores",
+          "json": "configStores",
+          "type": "[]model.ConfigStoreController",
+          "default": null,
+          "doc": "",
+          "line": 142
+        },
+        {
+          "name": "httpServer",
+          "json": "httpServer",
+          "type": "*http.Server",
+          "default": null,
+          "doc": "",
+          "line": 143
+        },
+        {
+          "name": "httpMux",
+          "json": "httpMux",
+          "type": "*http.ServeMux",
+          "default": null,
+          "doc": "",
+          "line": 144
+        },
+        {
+          "name": "grpcServer",
+          "json": "grpcServer",
+          "type": "*grpc.Server",
+          "default": null,
+          "doc": "",
+          "line": 145
+        },
+        {
+          "name": "xdsServer",
+          "json": "xdsServer",
+          "type": "*xds.DiscoveryServer",
+          "default": null,
+          "doc": "",
+          "line": 146
+        },
+        {
+          "name": "server",
+          "json": "server",
+          "type": "server.Instance",
+          "default": null,
+          "doc": "",
+          "line": 147
+        },
+        {
+          "name": "readinessProbes",
+          "json": "readinessProbes",
+          "type": "map[string]readinessProbe",
+          "default": null,
+          "doc": "",
+          "line": 148
+        },
+        {
+          "name": "certServer",
+          "json": "certServer",
+          "type": "*cert.Server",
+          "default": null,
+          "doc": "",
+          "line": 149
+        }
+      ]
+    },
+    {
+      "key": "pkg/ingress/config/ingress_config.go:IngressConfig",
+      "cls": "IngressConfig",
+      "loc": "pkg/ingress/config/ingress_config.go:106",
+      "fields": [
+        {
+          "name": "remoteIngressControllers",
+          "json": "remoteIngressControllers",
+          "type": "map[cluster.ID]common.IngressController",
+          "default": null,
+          "doc": "",
+          "line": 107
+        },
+        {
+          "name": "remoteGatewayControllers",
+          "json": "remoteGatewayControllers",
+          "type": "map[cluster.ID]common.GatewayController",
+          "default": null,
+          "doc": "",
+          "line": 108
+        },
+        {
+          "name": "mutex",
+          "json": "mutex",
+          "type": "sync.RWMutex",
+          "default": null,
+          "doc": "",
+          "line": 109
+        },
+        {
+          "name": "ingressRouteCache",
+          "json": "ingressRouteCache",
+          "type": "istiomodel.IngressRouteCollection",
+          "default": null,
+          "doc": "",
+          "line": 111
+        },
+        {
+          "name": "ingressDomainCache",
+          "json": "ingressDomainCache",
+          "type": "istiomodel.IngressDomainCollection",
+          "default": null,
+          "doc": "",
+          "line": 112
+        },
+        {
+          "name": "localKubeClient",
+          "json": "localKubeClient",
+          "type": "kube.Client",
+          "default": null,
+          "doc": "",
+          "line": 114
+        },
+        {
+          "name": "virtualServiceHandlers",
+          "json": "virtualServiceHandlers",
+          "type": "[]istiomodel.EventHandler",
+          "default": null,
+          "doc": "",
+          "line": 116
+        },
+        {
+          "name": "gatewayHandlers",
+          "json": "gatewayHandlers",
+          "type": "[]istiomodel.EventHandler",
+          "default": null,
+          "doc": "",
+          "line": 117
+        },
+        {
+          "name": "destinationRuleHandlers",
+          "json": "destinationRuleHandlers",
+          "type": "[]istiomodel.EventHandler",
+          "default": null,
+          "doc": "",
+          "line": 118
+        },
+        {
+          "name": "envoyFilterHandlers",
+          "json": "envoyFilterHandlers",
+          "type": "[]istiomodel.EventHandler",
+          "default": null,
+          "doc": "",
+          "line": 119
+        },
+        {
+          "name": "serviceEntryHandlers",
+          "json": "serviceEntryHandlers",
+          "type": "[]istiomodel.EventHandler",
+          "default": null,
+          "doc": "",
+          "line": 120
+        },
+        {
+          "name": "wasmPluginHandlers",
+          "json": "wasmPluginHandlers",
+          "type": "[]istiomodel.EventHandler",
+          "default": null,
+          "doc": "",
+          "line": 121
+        },
+        {
+          "name": "watchErrorHandler",
+          "json": "watchErrorHandler",
+          "type": "cache.WatchErrorHandler",
+          "default": null,
+          "doc": "",
+          "line": 122
+        },
+        {
+          "name": "cachedEnvoyFilters",
+          "json": "cachedEnvoyFilters",
+          "type": "[]config.Config",
+          "default": null,
+          "doc": "",
+          "line": 124
+        },
+        {
+          "name": "watchedSecretSet",
+          "json": "watchedSecretSet",
+          "type": "sets.Set[string]",
+          "default": null,
+          "doc": "",
+          "line": 126
+        },
+        {
+          "name": "RegistryReconciler",
+          "json": "RegistryReconciler",
+          "type": "*reconcile.Reconciler",
+          "default": null,
+          "doc": "",
+          "line": 128
+        },
+        {
+          "name": "mcpbridgeController",
+          "json": "mcpbridgeController",
+          "type": "mcpbridge.McpBridgeController",
+          "default": null,
+          "doc": "",
+          "line": 130
+        },
+        {
+          "name": "mcpbridgeLister",
+          "json": "mcpbridgeLister",
+          "type": "netlisterv1.McpBridgeLister",
+          "default": null,
+          "doc": "",
+          "line": 132
+        },
+        {
+          "name": "wasmPluginController",
+          "json": "wasmPluginController",
+          "type": "wasmplugin.WasmPluginController",
+          "default": null,
+          "doc": "",
+          "line": 134
+        },
+        {
+          "name": "wasmPluginLister",
+          "json": "wasmPluginLister",
+          "type": "extlisterv1.WasmPluginLister",
+          "default": null,
+          "doc": "",
+          "line": 136
+        },
+        {
+          "name": "wasmPlugins",
+          "json": "wasmPlugins",
+          "type": "map[string]*extensions.WasmPlugin",
+          "default": null,
+          "doc": "",
+          "line": 138
+        },
+        {
+          "name": "http2rpcController",
+          "json": "http2rpcController",
+          "type": "http2rpc.Http2RpcController",
+          "default": null,
+          "doc": "",
+          "line": 140
+        },
+        {
+          "name": "http2rpcLister",
+          "json": "http2rpcLister",
+          "type": "netlisterv1.Http2RpcLister",
+          "default": null,
+          "doc": "",
+          "line": 142
+        },
+        {
+          "name": "http2rpcs",
+          "json": "http2rpcs",
+          "type": "map[string]*higressv1.Http2Rpc",
+          "default": null,
+          "doc": "",
+          "line": 144
+        },
+        {
+          "name": "configmapMgr",
+          "json": "configmapMgr",
+          "type": "*configmap.ConfigmapMgr",
+          "default": null,
+          "doc": "",
+          "line": 146
+        },
+        {
+          "name": "XDSUpdater",
+          "json": "XDSUpdater",
+          "type": "istiomodel.XDSUpdater",
+          "default": null,
+          "doc": "",
+          "line": 148
+        },
+        {
+          "name": "annotationHandler",
+          "json": "annotationHandler",
+          "type": "annotations.AnnotationHandler",
+          "default": null,
+          "doc": "",
+          "line": 150
+        },
+        {
+          "name": "globalGatewayName",
+          "json": "globalGatewayName",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 152
+        },
+        {
+          "name": "namespace",
+          "json": "namespace",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 154
+        },
+        {
+          "name": "clusterId",
+          "json": "clusterId",
+          "type": "cluster.ID",
+          "default": null,
+          "doc": "",
+          "line": 156
+        },
+        {
+          "name": "httpsConfigMgr",
+          "json": "httpsConfigMgr",
+          "type": "*cert.ConfigMgr",
+          "default": null,
+          "doc": "",
+          "line": 158
+        },
+        {
+          "name": "commonOptions",
+          "json": "commonOptions",
+          "type": "common.Options",
+          "default": null,
+          "doc": "",
+          "line": 160
+        },
+        {
+          "name": "templateProcessor",
+          "json": "templateProcessor",
+          "type": "*TemplateProcessor",
+          "default": null,
+          "doc": "templateProcessor processes template variables in config",
+          "line": 162
+        },
+        {
+          "name": "secretConfigMgr",
+          "json": "secretConfigMgr",
+          "type": "*SecretConfigMgr",
+          "default": null,
+          "doc": "secretConfigMgr manages secret dependencies",
+          "line": 165
+        },
+        {
+          "name": "mcpServerCache",
+          "json": "mcpServerCache",
+          "type": "mcpserver.McpServerCache",
+          "default": null,
+          "doc": "",
+          "line": 167
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/model-router/main.go:AutoRoutingRule",
+      "cls": "AutoRoutingRule",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:43",
+      "fields": [
+        {
+          "name": "Pattern",
+          "json": "Pattern",
+          "type": "*regexp.Regexp",
+          "default": null,
+          "doc": "",
+          "line": 44
+        },
+        {
+          "name": "Model",
+          "json": "Model",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 45
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/model-router/main.go:ModelRouterConfig",
+      "cls": "ModelRouterConfig",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:48",
+      "fields": [
+        {
+          "name": "modelKey",
+          "json": "modelKey",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 49
+        },
+        {
+          "name": "addProviderHeader",
+          "json": "addProviderHeader",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 50
+        },
+        {
+          "name": "modelToHeader",
+          "json": "modelToHeader",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 51
+        },
+        {
+          "name": "enableOnPathSuffix",
+          "json": "enableOnPathSuffix",
+          "type": "[]string",
+          "default": null,
+          "doc": "",
+          "line": 52
+        },
+        {
+          "name": "keepOriginalModelName",
+          "json": "keepOriginalModelName",
+          "type": "bool",
+          "default": null,
+          "doc": "",
+          "line": 53
+        },
+        {
+          "name": "enableAutoRouting",
+          "json": "enableAutoRouting",
+          "type": "bool",
+          "default": null,
+          "doc": "Auto routing configuration",
+          "line": 55
+        },
+        {
+          "name": "autoRoutingRules",
+          "json": "autoRoutingRules",
+          "type": "[]AutoRoutingRule",
+          "default": null,
+          "doc": "",
+          "line": 56
+        },
+        {
+          "name": "defaultModel",
+          "json": "defaultModel",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 57
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/model-mapper/main.go:ModelMapping",
+      "cls": "ModelMapping",
+      "loc": "plugins/wasm-go/extensions/model-mapper/main.go:36",
+      "fields": [
+        {
+          "name": "Prefix",
+          "json": "Prefix",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 37
+        },
+        {
+          "name": "Target",
+          "json": "Target",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/model-mapper/main.go:Config",
+      "cls": "Config",
+      "loc": "plugins/wasm-go/extensions/model-mapper/main.go:41",
+      "fields": [
+        {
+          "name": "modelKey",
+          "json": "modelKey",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 42
+        },
+        {
+          "name": "exactModelMapping",
+          "json": "exactModelMapping",
+          "type": "map[string]string",
+          "default": null,
+          "doc": "",
+          "line": 43
+        },
+        {
+          "name": "prefixModelMapping",
+          "json": "prefixModelMapping",
+          "type": "[]ModelMapping",
+          "default": null,
+          "doc": "",
+          "line": 44
+        },
+        {
+          "name": "defaultModel",
+          "json": "defaultModel",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 45
+        },
+        {
+          "name": "enableOnPathSuffix",
+          "json": "enableOnPathSuffix",
+          "type": "[]string",
+          "default": null,
+          "doc": "",
+          "line": 46
+        },
+        {
+          "name": "modelToHeader",
+          "json": "modelToHeader",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 47
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/ai-proxy/config/config.go:PluginConfig",
+      "cls": "PluginConfig",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/config/config.go:24",
+      "fields": [
+        {
+          "name": "providerConfigs",
+          "json": "providers",
+          "type": "[]provider.ProviderConfig",
+          "default": null,
+          "doc": "@Title zh-CN AI服务提供商配置 @Description zh-CN AI服务提供商配置，包含API接口、模型和知识库文件等信息",
+          "line": 27
+        },
+        {
+          "name": "activeProviderConfig",
+          "json": "-",
+          "type": "*provider.ProviderConfig",
+          "default": null,
+          "doc": "",
+          "line": 29
+        },
+        {
+          "name": "activeProvider",
+          "json": "-",
+          "type": "provider.Provider",
+          "default": null,
+          "doc": "",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:ProviderConfig",
+      "cls": "ProviderConfig",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:324",
+      "fields": [
+        {
+          "name": "id",
+          "json": "id",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN ID @Description zh-CN AI服务提供商标识",
+          "line": 327
+        },
+        {
+          "name": "typ",
+          "json": "type",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 类型 @Description zh-CN AI服务提供商类型",
+          "line": 330
+        },
+        {
+          "name": "apiTokens",
+          "json": "apiTokens",
+          "type": "[]string",
+          "default": null,
+          "doc": "@Title zh-CN API Tokens @Description zh-CN 在请求AI服务时用于认证的API Token列表。不同的AI服务提供商可能有不同的名称。部分供应商只支持配置一个API Token（如Azure OpenAI）。",
+          "line": 333
+        },
+        {
+          "name": "timeout",
+          "json": "timeout",
+          "type": "uint32",
+          "default": null,
+          "doc": "@Title zh-CN 请求超时 @Description zh-CN 请求AI服务的超时时间，单位为毫秒。默认值为120000，即2分钟。此项配置目前仅用于获取上下文信息，并不影响实际转发大模型请求。",
+          "line": 336
+        },
+        {
+          "name": "failover",
+          "json": "failover",
+          "type": "*failover",
+          "default": null,
+          "doc": "@Title zh-CN apiToken 故障切换 @Description zh-CN 当 apiToken 不可用时移出 apiTokens 列表，对移除的 apiToken 进行健康检查，当重新可用后加回 apiTokens 列表",
+          "line": 339
+        },
+        {
+          "name": "retryOnFailure",
+          "json": "retryOnFailure",
+          "type": "*retryOnFailure",
+          "default": null,
+          "doc": "@Title zh-CN 失败请求重试 @Description zh-CN 对失败的请求立即进行重试",
+          "line": 342
+        },
+        {
+          "name": "disableStreamUsageStats",
+          "json": "disableStreamUsageStats",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN 禁用流式使用统计 @Description zh-CN 禁用后流式请求不会注入 stream_options.include_usage 字段。启用此选项后，流式请求的 token 使用统计将不可用，影响 ai-statistics/access-log 的 usage 字段。适用于不支持 stream_options 的旧版推理引擎（如 vLLM 0.4.3）。",
+          "line": 345
+        },
+        {
+          "name": "reasoningContentMode",
+          "json": "reasoningContentMode",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 推理内容处理方式 @Description zh-CN 如何处理大模型服务返回的推理内容。目前支持以下取值：passthrough（正常输出推理内容）、ignore（不输出推理内容）、concat（将推理内容拼接在常规输出内容之前）。默认为 normal。仅支持通义千问服务。",
+          "line": 348
+        },
+        {
+          "name": "openaiCustomUrl",
+          "json": "openaiCustomUrl",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 基于OpenAI协议的自定义后端URL @Description zh-CN 仅适用于支持 openai 协议的服务。",
+          "line": 351
+        },
+        {
+          "name": "moonshotFileId",
+          "json": "moonshotFileId",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Moonshot File ID @Description zh-CN 仅适用于Moonshot AI服务。Moonshot AI服务的文件ID，其内容用于补充AI请求上下文",
+          "line": 354
+        },
+        {
+          "name": "azureServiceUrl",
+          "json": "azureServiceUrl",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Azure OpenAI Service URL @Description zh-CN 仅适用于Azure OpenAI服务。要请求的OpenAI服务的完整URL，包含api-version等参数",
+          "line": 357
+        },
+        {
+          "name": "qwenFileIds",
+          "json": "qwenFileIds",
+          "type": "[]string",
+          "default": null,
+          "doc": "@Title zh-CN 通义千问File ID @Description zh-CN 仅适用于通义千问服务。上传到Dashscope的文件ID，其内容用于补充AI请求上下文。仅支持qwen-long模型。",
+          "line": 360
+        },
+        {
+          "name": "qwenEnableSearch",
+          "json": "qwenEnableSearch",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN 启用通义千问搜索服务 @Description zh-CN 仅适用于通义千问服务，表示是否启用通义千问的互联网搜索功能。",
+          "line": 363
+        },
+        {
+          "name": "qwenDomain",
+          "json": "qwenDomain",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 通义千问服务域名 @Description zh-CN 仅适用于通义千问服务，默认转发域名为 dashscope.aliyuncs.com, 当使用金融云服务时，可以设置为 dashscope-finance.aliyuncs.com",
+          "line": 366
+        },
+        {
+          "name": "qwenEnableCompatible",
+          "json": "qwenEnableCompatible",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN 开启通义千问兼容模式 @Description zh-CN 启用通义千问兼容模式后，将调用千问的兼容模式接口，同时对请求/响应不做修改。",
+          "line": 369
+        },
+        {
+          "name": "ollamaServerHost",
+          "json": "ollamaServerHost",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Ollama Server IP/Domain @Description zh-CN 仅适用于 Ollama 服务。Ollama 服务器的主机地址。",
+          "line": 372
+        },
+        {
+          "name": "ollamaServerPort",
+          "json": "ollamaServerPort",
+          "type": "uint32",
+          "default": null,
+          "doc": "@Title zh-CN Ollama Server Port @Description zh-CN 仅适用于 Ollama 服务。Ollama 服务器的端口号。",
+          "line": 375
+        },
+        {
+          "name": "hunyuanAuthKey",
+          "json": "hunyuanAuthKey",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN hunyuan api key for authorization @Description zh-CN 仅适用于Hun Yuan AI服务鉴权，API key/id 参考：https://cloud.tencent.com/document/api/1729/101843#Golang",
+          "line": 378
+        },
+        {
+          "name": "hunyuanAuthId",
+          "json": "hunyuanAuthId",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN hunyuan api id for authorization @Description zh-CN 仅适用于Hun Yuan AI服务鉴权",
+          "line": 381
+        },
+        {
+          "name": "awsAccessKey",
+          "json": "awsAccessKey",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Amazon Bedrock AccessKey for authorization @Description zh-CN 仅适用于Amazon Bedrock服务鉴权，API key/id 参考：https://docs.aws.amazon.com/zh_cn/IAM/latest/UserGuide/reference_sigv.html",
+          "line": 384
+        },
+        {
+          "name": "awsSecretKey",
+          "json": "awsSecretKey",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Amazon Bedrock SecretKey for authorization @Description zh-CN 仅适用于Amazon Bedrock服务鉴权",
+          "line": 387
+        },
+        {
+          "name": "awsRegion",
+          "json": "awsRegion",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Amazon Bedrock Region @Description zh-CN 仅适用于Amazon Bedrock服务访问",
+          "line": 390
+        },
+        {
+          "name": "bedrockAdditionalFields",
+          "json": "bedrockAdditionalFields",
+          "type": "map[string]interface{}",
+          "default": null,
+          "doc": "@Title zh-CN Amazon Bedrock 额外模型请求参数 @Description zh-CN 仅适用于Amazon Bedrock服务，用于设置模型特定的推理参数",
+          "line": 393
+        },
+        {
+          "name": "bedrockPromptCachePointPositions",
+          "json": "bedrockPromptCachePointPositions",
+          "type": "map[string]bool",
+          "default": null,
+          "doc": "@Title zh-CN Amazon Bedrock Prompt CachePoint 插入位置 @Description zh-CN 仅适用于Amazon Bedrock服务。用于配置 cachePoint 插入位置，支持多选：systemPrompt、lastUserMessage、lastMessage。值为 true 表示启用该位置。",
+          "line": 396
+        },
+        {
+          "name": "promptCacheRetention",
+          "json": "promptCacheRetention",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Amazon Bedrock Prompt Cache 保留策略（默认值） @Description zh-CN 仅适用于Amazon Bedrock服务。作为请求中 prompt_cache_retention 缺省时的默认值，支持 in_memory 和 24h。",
+          "line": 399
+        },
+        {
+          "name": "minimaxApiType",
+          "json": "minimaxApiType",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN minimax API type @Description zh-CN 仅适用于 minimax 服务。minimax API 类型，v2 和 pro 中选填一项，默认值为 v2",
+          "line": 402
+        },
+        {
+          "name": "minimaxGroupId",
+          "json": "minimaxGroupId",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN minimax group id @Description zh-CN 仅适用于 minimax 服务。minimax API 类型为 pro 时必填",
+          "line": 405
+        },
+        {
+          "name": "modelMapping",
+          "json": "modelMapping",
+          "type": "map[string]string",
+          "default": null,
+          "doc": "@Title zh-CN 模型名称映射表 @Description zh-CN 用于将请求中的模型名称映射为目标AI服务商支持的模型名称。支持通过“*”来配置全局映射",
+          "line": 408
+        },
+        {
+          "name": "protocol",
+          "json": "protocol",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 对外接口协议 @Description zh-CN 通过本插件对外提供的AI服务接口协议。默认值为“openai”，即OpenAI的接口协议。如需保留原有接口协议，可配置为“original\"",
+          "line": 411
+        },
+        {
+          "name": "context",
+          "json": "context",
+          "type": "*ContextConfig",
+          "default": null,
+          "doc": "@Title zh-CN 模型对话上下文 @Description zh-CN 配置一个外部获取对话上下文的文件来源，用于在AI请求中补充对话上下文",
+          "line": 414
+        },
+        {
+          "name": "apiVersion",
+          "json": "apiVersion",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 版本 @Description zh-CN 请求AI服务的版本，目前仅适用于 Gemini 和 Claude AI服务",
+          "line": 417
+        },
+        {
+          "name": "cloudflareAccountId",
+          "json": "cloudflareAccountId",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Cloudflare Account ID @Description zh-CN 仅适用于 Cloudflare Workers AI 服务。参考：https://developers.cloudflare.com/workers-ai/get-started/rest-api/#2-run-a-model-via-api",
+          "line": 420
+        },
+        {
+          "name": "geminiSafetySetting",
+          "json": "geminiSafetySetting",
+          "type": "map[string]string",
+          "default": null,
+          "doc": "@Title zh-CN Gemini AI内容过滤和安全级别设定 @Description zh-CN 仅适用于 Gemini AI 服务。参考：https://ai.google.dev/gemini-api/docs/safety-settings",
+          "line": 423
+        },
+        {
+          "name": "geminiThinkingBudget",
+          "json": "geminiThinkingBudget",
+          "type": "int64",
+          "default": null,
+          "doc": "@Title zh-CN Gemini Thinking Budget 配置 @Description zh-CN 仅适用于 Gemini AI 服务，用于控制思考预算",
+          "line": 426
+        },
+        {
+          "name": "vertexRegion",
+          "json": "vertexRegion",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Vertex AI访问区域 @Description zh-CN 仅适用于Vertex AI服务。如需查看支持的区域的完整列表，请参阅https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations?hl=zh-cn#available-regions",
+          "line": 429
+        },
+        {
+          "name": "vertexProjectId",
+          "json": "vertexProjectId",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Vertex AI项目Id @Description zh-CN 仅适用于Vertex AI服务。创建和管理项目请参阅https://cloud.google.com/resource-manager/docs/creating-managing-projects?hl=zh-cn#identifiers",
+          "line": 432
+        },
+        {
+          "name": "vertexAuthKey",
+          "json": "vertexAuthKey",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Vertex 认证秘钥 @Description zh-CN 用于Google服务账号认证的完整JSON密钥文件内容，获取可参考https://cloud.google.com/iam/docs/keys-create-delete?hl=zh-cn#iam-service-account-keys-create-console",
+          "line": 435
+        },
+        {
+          "name": "vertexAuthServiceName",
+          "json": "vertexAuthServiceName",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Vertex 认证服务名 @Description zh-CN 用于Google服务账号认证的服务,DNS类型的服务名",
+          "line": 438
+        },
+        {
+          "name": "vertexTokenRefreshAhead",
+          "json": "vertexTokenRefreshAhead",
+          "type": "int64",
+          "default": null,
+          "doc": "@Title zh-CN Vertex token刷新提前时间 @Description zh-CN 用于Google服务账号认证，access token过期时间判定提前刷新，单位为秒，默认值为60秒",
+          "line": 441
+        },
+        {
+          "name": "klingAccessKey",
+          "json": "klingAccessKey",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Kling Access Key @Description zh-CN 仅适用于KlingAI官方服务鉴权，用于生成JWT Token",
+          "line": 444
+        },
+        {
+          "name": "klingSecretKey",
+          "json": "klingSecretKey",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Kling Secret Key @Description zh-CN 仅适用于KlingAI官方服务鉴权，用于签名JWT Token",
+          "line": 447
+        },
+        {
+          "name": "klingTokenRefreshAhead",
+          "json": "klingTokenRefreshAhead",
+          "type": "int64",
+          "default": null,
+          "doc": "@Title zh-CN Kling token刷新提前时间 @Description zh-CN Kling JWT过期前提前刷新的时间，单位为秒，默认值为60秒",
+          "line": 450
+        },
+        {
+          "name": "vertexOpenAICompatible",
+          "json": "vertexOpenAICompatible",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN Vertex AI OpenAI兼容模式 @Description zh-CN 启用后将使用Vertex AI的OpenAI兼容API，请求和响应均使用OpenAI格式，无需协议转换。与Express Mode(apiTokens)互斥。",
+          "line": 453
+        },
+        {
+          "name": "targetLang",
+          "json": "targetLang",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 翻译服务需指定的目标语种 @Description zh-CN 翻译结果的语种，目前仅适用于DeepL服务。",
+          "line": 456
+        },
+        {
+          "name": "responseJsonSchema",
+          "json": "responseJsonSchema",
+          "type": "map[string]interface{}",
+          "default": null,
+          "doc": "@Title zh-CN  指定服务返回的响应需满足的JSON Schema @Description zh-CN 目前仅适用于OpenAI部分模型服务。参考：https://platform.openai.com/docs/guides/structured-outputs",
+          "line": 459
+        },
+        {
+          "name": "authHeaderKey",
+          "json": "authHeaderKey",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 自定义认证Header名称 @Description zh-CN 用于从请求中提取认证token的自定义header名称。如不配置，则按默认优先级检查 x-api-key、x-authorization、anthropic-api-key 和 Authorization header。",
+          "line": 462
+        },
+        {
+          "name": "customSettings",
+          "json": "customSettings",
+          "type": "[]CustomSetting",
+          "default": null,
+          "doc": "@Title zh-CN 自定义大模型参数配置 @Description zh-CN 用于填充或者覆盖大模型调用时的参数",
+          "line": 465
+        },
+        {
+          "name": "difyApiUrl",
+          "json": "difyApiUrl",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN dify私有化部署的url",
+          "line": 467
+        },
+        {
+          "name": "botType",
+          "json": "botType",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN dify的应用类型，Chat/Completion/Agent/Workflow",
+          "line": 469
+        },
+        {
+          "name": "inputVariable",
+          "json": "inputVariable",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN dify中应用类型为workflow时需要设置输入变量，当botType为workflow时一起使用",
+          "line": 471
+        },
+        {
+          "name": "outputVariable",
+          "json": "outputVariable",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN dify中应用类型为workflow时需要设置输出变量，当botType为workflow时一起使用",
+          "line": 473
+        },
+        {
+          "name": "capabilities",
+          "json": "capabilities",
+          "type": "map[string]string",
+          "default": null,
+          "doc": "@Title zh-CN 额外支持的ai能力 @Description zh-CN 开放的ai能力和urlpath映射，例如： {\"openai/v1/chatcompletions\": \"/v1/chat/completions\"}",
+          "line": 476
+        },
+        {
+          "name": "basePath",
+          "json": "basePath",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 如果配置了basePath，可用于在请求path中移除该前缀，或添加至请求path中，默认为进行移除",
+          "line": 478
+        },
+        {
+          "name": "basePathHandling",
+          "json": "basePathHandling",
+          "type": "basePathHandling",
+          "default": null,
+          "doc": "@Title zh-CN basePathHandling用于指定basePath的处理方式，可选值：removePrefix、prepend",
+          "line": 480
+        },
+        {
+          "name": "genericHost",
+          "json": "genericHost",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN generic Provider 对应的Host @Description zh-CN 仅适用于generic provider，用于覆盖请求转发的目标Host",
+          "line": 483
+        },
+        {
+          "name": "contextCleanupCommands",
+          "json": "contextCleanupCommands",
+          "type": "[]string",
+          "default": null,
+          "doc": "@Title zh-CN 上下文清理命令 @Description zh-CN 配置清理命令文本列表，当请求的 messages 中存在完全匹配任意一个命令的 user 消息时，将该消息及之前所有非 system 消息清理掉，实现主动清理上下文的效果",
+          "line": 486
+        },
+        {
+          "name": "firstByteTimeout",
+          "json": "firstByteTimeout",
+          "type": "uint32",
+          "default": null,
+          "doc": "@Title zh-CN 首包超时 @Description zh-CN 流式请求中收到上游服务第一个响应包的超时时间，单位为毫秒。默认值为 0，表示不开启首包超时",
+          "line": 489
+        },
+        {
+          "name": "tritonModelVersion",
+          "json": "tritonModelVersion",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Triton Model Version @Description 仅适用于 NVIDIA Triton Interference Server :path 中的 modelVersion 参考：\"https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/protocol/extension_generate.html\"",
+          "line": 492
+        },
+        {
+          "name": "tritonDomain",
+          "json": "tritonDomain",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Triton Server 部署的 Domain @Description 仅适用于 NVIDIA Triton Interference Server :path 中的 modelVersion 参考：\"https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/protocol/extension_generate.html\"",
+          "line": 495
+        },
+        {
+          "name": "vllmCustomUrl",
+          "json": "vllmCustomUrl",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN vLLM自定义后端URL @Description zh-CN 仅适用于vLLM服务。vLLM服务的完整URL，包含协议、域名、端口等",
+          "line": 498
+        },
+        {
+          "name": "vllmServerHost",
+          "json": "vllmServerHost",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN vLLM主机地址 @Description zh-CN 仅适用于vLLM服务，指定vLLM服务器的主机地址，例如：vllm-service.cluster.local",
+          "line": 501
+        },
+        {
+          "name": "doubaoDomain",
+          "json": "doubaoDomain",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 豆包服务域名 @Description zh-CN 仅适用于豆包服务，默认转发域名为 ark.cn-beijing.volces.com",
+          "line": 504
+        },
+        {
+          "name": "claudeCodeMode",
+          "json": "claudeCodeMode",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN Claude Code 模式 @Description zh-CN 仅适用于Claude服务。启用后将伪装成Claude Code客户端发起请求，支持使用Claude Code的OAuth Token进行认证。",
+          "line": 507
+        },
+        {
+          "name": "zhipuDomain",
+          "json": "zhipuDomain",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 智谱AI服务域名 @Description zh-CN 仅适用于智谱AI服务。默认为 open.bigmodel.cn（中国），可配置为 api.z.ai（国际）",
+          "line": 510
+        },
+        {
+          "name": "zhipuCodePlanMode",
+          "json": "zhipuCodePlanMode",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN 智谱AI Code Plan 模式 @Description zh-CN 仅适用于智谱AI服务。启用后将使用 /api/coding/paas/v4/chat/completions 接口",
+          "line": 513
+        },
+        {
+          "name": "mergeConsecutiveMessages",
+          "json": "mergeConsecutiveMessages",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN 合并连续同角色消息 @Description zh-CN 开启后，若请求的 messages 中存在连续的同角色消息（如连续两条 user 消息），将其内容合并为一条，以满足要求严格轮流交替（user→assistant→user→...）的模型服务商的要求。",
+          "line": 516
+        },
+        {
+          "name": "providerDomain",
+          "json": "providerDomain",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 通用 Provider 域名 @Description zh-CN 通用的 Provider 服务域名配置，适用于所有 Provider。当配置此字段时，将优先使用此域名覆盖默认的硬编码域名。常用于代理服务器场景",
+          "line": 519
+        },
+        {
+          "name": "promoteThinkingOnEmpty",
+          "json": "promoteThinkingOnEmpty",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN 空内容时提升思考为正文 @Description zh-CN 开启后，若模型响应只包含 reasoning_content/thinking 而没有正文内容，将 reasoning 内容提升为正文内容返回，避免客户端收到空回复。",
+          "line": 522
+        },
+        {
+          "name": "logUpstreamErrorResponseBody",
+          "json": "logUpstreamErrorResponseBody",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN 记录上游错误响应体 @Description zh-CN 开启后，将上游 4xx/5xx 响应体以 warn 日志输出，便于排查 provider 兼容性问题。默认关闭，避免误记录敏感错误内容。",
+          "line": 525
+        },
+        {
+          "name": "hiclawMode",
+          "json": "hiclawMode",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN HiClaw 模式 @Description zh-CN 开启后同时启用 mergeConsecutiveMessages 和 promoteThinkingOnEmpty，适用于 HiClaw 多 Agent 协作场景。",
+          "line": 528
+        },
+        {
+          "name": "providerBasePath",
+          "json": "providerBasePath",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN Provider 基础路径 @Description zh-CN 当配置了此值时，各个 Provider 在改写请求路径时会将其添加到路径前面，例如配置\"/api/ai\"后，请求路径\"/v1/chat/completions\"会被改写为\"/api/ai/v1/chat/completions\"",
+          "line": 531
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:failover",
+      "cls": "failover",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:21",
+      "fields": [
+        {
+          "name": "enabled",
+          "json": "enabled",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN 是否启用 apiToken 的 failover 机制",
+          "line": 23
+        },
+        {
+          "name": "failureThreshold",
+          "json": "failureThreshold",
+          "type": "int64",
+          "default": null,
+          "doc": "@Title zh-CN 触发 failover 连续请求失败的阈值",
+          "line": 25
+        },
+        {
+          "name": "successThreshold",
+          "json": "successThreshold",
+          "type": "int64",
+          "default": null,
+          "doc": "@Title zh-CN 健康检测的成功阈值",
+          "line": 27
+        },
+        {
+          "name": "healthCheckInterval",
+          "json": "healthCheckInterval",
+          "type": "int64",
+          "default": null,
+          "doc": "@Title zh-CN 健康检测的间隔时间，单位毫秒",
+          "line": 29
+        },
+        {
+          "name": "healthCheckTimeout",
+          "json": "healthCheckTimeout",
+          "type": "int64",
+          "default": null,
+          "doc": "@Title zh-CN 健康检测的超时时间，单位毫秒",
+          "line": 31
+        },
+        {
+          "name": "healthCheckModel",
+          "json": "healthCheckModel",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 健康检测使用的模型",
+          "line": 33
+        },
+        {
+          "name": "cooldownDuration",
+          "json": "cooldownDuration",
+          "type": "int64",
+          "default": null,
+          "doc": "@Title zh-CN apiToken 不可用后的冷却恢复时间，单位毫秒，配置后无需健康检测即可自动恢复",
+          "line": 35
+        },
+        {
+          "name": "failoverOnStatus",
+          "json": "failoverOnStatus",
+          "type": "[]string",
+          "default": null,
+          "doc": "@Title zh-CN 需要进行 failover 的原始请求的状态码，支持正则表达式匹配",
+          "line": 37
+        },
+        {
+          "name": "ctxApiTokenInUse",
+          "json": "ctxApiTokenInUse",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 本次请求使用的 apiToken",
+          "line": 39
+        },
+        {
+          "name": "ctxAvailableApiTokensInRequest",
+          "json": "ctxAvailableApiTokensInRequest",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 记录本次请求时所有可用的 apiToken",
+          "line": 41
+        },
+        {
+          "name": "ctxApiTokenRequestFailureCount",
+          "json": "ctxApiTokenRequestFailureCount",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 记录 apiToken 请求失败的次数，key 为 apiToken，value 为失败次数",
+          "line": 43
+        },
+        {
+          "name": "ctxApiTokenRequestSuccessCount",
+          "json": "ctxApiTokenRequestSuccessCount",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 记录 apiToken 健康检测成功的次数，key 为 apiToken，value 为成功次数",
+          "line": 45
+        },
+        {
+          "name": "ctxApiTokens",
+          "json": "ctxApiTokens",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 记录所有可用的 apiToken 列表",
+          "line": 47
+        },
+        {
+          "name": "ctxUnavailableApiTokens",
+          "json": "ctxUnavailableApiTokens",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 记录所有不可用的 apiToken 列表",
+          "line": 49
+        },
+        {
+          "name": "ctxHealthCheckEndpoint",
+          "json": "ctxHealthCheckEndpoint",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 记录请求的 cluster, host 和 path，用于在健康检测时构建请求",
+          "line": 51
+        },
+        {
+          "name": "ctxVmLease",
+          "json": "ctxVmLease",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 健康检测选主，只有选到主的 Wasm VM 才执行健康检测",
+          "line": 53
+        },
+        {
+          "name": "ctxApiTokenUnavailableSince",
+          "json": "ctxApiTokenUnavailableSince",
+          "type": "string",
+          "default": null,
+          "doc": "@Title zh-CN 记录 apiToken 被标记为不可用的时间戳，用于冷却恢复",
+          "line": 55
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:Lease",
+      "cls": "Lease",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:58",
+      "fields": [
+        {
+          "name": "VMID",
+          "json": "vmID",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 59
+        },
+        {
+          "name": "Timestamp",
+          "json": "timestamp",
+          "type": "int64",
+          "default": null,
+          "doc": "",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:HealthCheckEndpoint",
+      "cls": "HealthCheckEndpoint",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:63",
+      "fields": [
+        {
+          "name": "Host",
+          "json": "host",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 64
+        },
+        {
+          "name": "Path",
+          "json": "path",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 65
+        },
+        {
+          "name": "Cluster",
+          "json": "cluster",
+          "type": "string",
+          "default": null,
+          "doc": "",
+          "line": 66
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:retryOnFailure",
+      "cls": "retryOnFailure",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:21",
+      "fields": [
+        {
+          "name": "enabled",
+          "json": "enabled",
+          "type": "bool",
+          "default": null,
+          "doc": "@Title zh-CN 是否启用请求重试",
+          "line": 23
+        },
+        {
+          "name": "maxRetries",
+          "json": "maxRetries",
+          "type": "int64",
+          "default": null,
+          "doc": "@Title zh-CN 重试次数",
+          "line": 25
+        },
+        {
+          "name": "retryTimeout",
+          "json": "retryTimeout",
+          "type": "int64",
+          "default": null,
+          "doc": "@Title zh-CN 重试超时时间",
+          "line": 27
+        },
+        {
+          "name": "retryOnStatus",
+          "json": "retryOnStatus",
+          "type": "[]string",
+          "default": null,
+          "doc": "@Title zh-CN 需要进行重试的原始请求的状态码，支持正则表达式匹配",
+          "line": 29
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:LimitContext",
+      "cls": "LimitContext",
+      "loc": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:119",
+      "fields": [
+        {
+          "name": "count",
+          "json": "count",
+          "type": "int",
+          "default": null,
+          "doc": "",
+          "line": 120
+        },
+        {
+          "name": "remaining",
+          "json": "remaining",
+          "type": "int",
+          "default": null,
+          "doc": "",
+          "line": 121
+        },
+        {
+          "name": "reset",
+          "json": "reset",
+          "type": "int",
+          "default": null,
+          "doc": "",
+          "line": 122
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:MatchedRule",
+      "cls": "MatchedRule",
+      "loc": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:126",
+      "fields": [
+        {
+          "name": "key",
+          "json": "key",
+          "type": "string // 完整 Redis key",
+          "default": null,
+          "doc": "",
+          "line": 127
+        },
+        {
+          "name": "count",
+          "json": "count",
+          "type": "int64  // 时间窗口内的限额（与 LimitConfigItem.Count / GlobalThreshold.Count 同义）",
+          "default": null,
+          "doc": "",
+          "line": 128
+        },
+        {
+          "name": "window",
+          "json": "window",
+          "type": "int64  // 时间窗口大小（秒）",
+          "default": null,
+          "doc": "",
+          "line": 129
+        }
+      ]
+    },
+    {
+      "key": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:LimitRedisContext",
+      "cls": "LimitRedisContext",
+      "loc": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:133",
+      "fields": [
+        {
+          "name": "rules",
+          "json": "rules",
+          "type": "[]MatchedRule",
+          "default": null,
+          "doc": "",
+          "line": 134
+        }
+      ]
+    },
+    {
+      "key": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/model/ai/AiRoute.java:AiRoute",
+      "cls": "AiRoute",
+      "loc": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/model/ai/AiRoute.java:42",
+      "fields": [
+        {
+          "name": "name",
+          "json": "name",
+          "type": "String",
+          "default": null,
+          "doc": "Route name",
+          "line": 45
+        },
+        {
+          "name": "version",
+          "json": "version",
+          "type": "String",
+          "default": null,
+          "doc": "Route version. Required when updating.",
+          "line": 47
+        },
+        {
+          "name": "domains",
+          "json": "domains",
+          "type": "List<String>",
+          "default": null,
+          "doc": "Domains that the route applies to. If empty, the route applies to all domains.",
+          "line": 49
+        },
+        {
+          "name": "pathPredicate",
+          "json": "pathPredicate",
+          "type": "RoutePredicate",
+          "default": null,
+          "doc": "Path predicate",
+          "line": 51
+        },
+        {
+          "name": "headerPredicates",
+          "json": "headerPredicates",
+          "type": "List<KeyedRoutePredicate>",
+          "default": null,
+          "doc": "Header predicates",
+          "line": 53
+        },
+        {
+          "name": "urlParamPredicates",
+          "json": "urlParamPredicates",
+          "type": "List<KeyedRoutePredicate>",
+          "default": null,
+          "doc": "URL parameter predicates",
+          "line": 55
+        },
+        {
+          "name": "upstreams",
+          "json": "upstreams",
+          "type": "List<AiUpstream>",
+          "default": null,
+          "doc": "Route upstreams",
+          "line": 57
+        },
+        {
+          "name": "modelPredicates",
+          "json": "modelPredicates",
+          "type": "List<AiModelPredicate>",
+          "default": null,
+          "doc": "Model predicates",
+          "line": 59
+        },
+        {
+          "name": "authConfig",
+          "json": "authConfig",
+          "type": "RouteAuthConfig",
+          "default": null,
+          "doc": "Route auth configuration",
+          "line": 61
+        },
+        {
+          "name": "fallbackConfig",
+          "json": "fallbackConfig",
+          "type": "AiRouteFallbackConfig",
+          "default": null,
+          "doc": "Route fallback configuration",
+          "line": 63
+        },
+        {
+          "name": "cors",
+          "json": "cors",
+          "type": "CorsConfig",
+          "default": null,
+          "doc": "CORS configuration",
+          "line": 65
+        },
+        {
+          "name": "headerControl",
+          "json": "headerControl",
+          "type": "HeaderControlConfig",
+          "default": null,
+          "doc": "Header control configuration",
+          "line": 67
+        },
+        {
+          "name": "proxyNextUpstream",
+          "json": "proxyNextUpstream",
+          "type": "ProxyNextUpstreamConfig",
+          "default": null,
+          "doc": "Proxy next upstream configuration",
+          "line": 69
+        },
+        {
+          "name": "customConfigs",
+          "json": "customConfigs",
+          "type": "Map<String, String>",
+          "default": null,
+          "doc": "Custom configurations, e.g., custom annotations",
+          "line": 71
+        },
+        {
+          "name": "customLabels",
+          "json": "customLabels",
+          "type": "Map<String, String>",
+          "default": null,
+          "doc": "Custom labels",
+          "line": 73
+        }
+      ]
+    },
+    {
+      "key": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/model/ai/AiRouteFallbackConfig.java:AiRouteFallbackConfig",
+      "cls": "AiRouteFallbackConfig",
+      "loc": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/model/ai/AiRouteFallbackConfig.java:36",
+      "fields": [
+        {
+          "name": "enabled",
+          "json": "enabled",
+          "type": "Boolean",
+          "default": null,
+          "doc": "Whether fallback is enabled",
+          "line": 39
+        },
+        {
+          "name": "upstreams",
+          "json": "upstreams",
+          "type": "List<AiUpstream>",
+          "default": null,
+          "doc": "Fallback upstreams. Only one upstream is allowed when fallbackStrategy is SEQ.",
+          "line": 41
+        },
+        {
+          "name": "fallbackStrategy",
+          "json": "fallbackStrategy",
+          "type": "String",
+          "default": null,
+          "doc": "Fallback strategy",
+          "line": 43
+        },
+        {
+          "name": "responseCodes",
+          "json": "responseCodes",
+          "type": "List<String>",
+          "default": null,
+          "doc": "response codes that need fallback",
+          "line": 45
+        }
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "name": "model-router.modelKey",
+      "default": "\"model\"",
+      "source": "\"model\"",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:63"
+    },
+    {
+      "name": "model-router.defaultHeader",
+      "default": "\"x-higress-llm-model\"",
+      "source": "\"x-higress-llm-model\"",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:27"
+    },
+    {
+      "name": "model-router.autoModel",
+      "default": "\"higress/auto\"",
+      "source": "\"higress/auto\"",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:26"
+    },
+    {
+      "name": "model-router.maxBodyBytes",
+      "default": "100 MiB (104857600 bytes)",
+      "source": "100 * 1024 * 1024",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:25"
+    },
+    {
+      "name": "model-router.rebuildMaxMemBytes",
+      "default": "200 MiB (209715200 bytes)",
+      "source": "200*1024*1024",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:38"
+    },
+    {
+      "name": "model-mapper.modelToHeader",
+      "default": "\"x-higress-llm-model-final\"",
+      "source": "\"x-higress-llm-model-final\"",
+      "loc": "plugins/wasm-go/extensions/model-mapper/main.go:58"
+    },
+    {
+      "name": "model-mapper.modelKey",
+      "default": "\"model\"",
+      "source": "\"model\"",
+      "loc": "plugins/wasm-go/extensions/model-mapper/main.go:53"
+    },
+    {
+      "name": "ai-proxy.maxBodyBytes",
+      "default": "100 MiB (104857600 bytes)",
+      "source": "100 * 1024 * 1024",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/main.go:31"
+    },
+    {
+      "name": "ai-proxy.errorBufferBytes",
+      "default": "64 KiB (65536 bytes)",
+      "source": "64 * 1024",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/main.go:32"
+    },
+    {
+      "name": "ai-proxy.errorLogBytes",
+      "default": "16 KiB (16384 bytes)",
+      "source": "16 * 1024",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/main.go:33"
+    },
+    {
+      "name": "ai-proxy.rebuildMaxMemBytes",
+      "default": "200 MiB (209715200 bytes)",
+      "source": "200*1024*1024",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/main.go:119"
+    },
+    {
+      "name": "ai-proxy.streamUsage",
+      "default": "true",
+      "source": "true",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/main.go:803"
+    },
+    {
+      "name": "provider.protocol",
+      "default": "\"openai\"",
+      "source": "\"openai\"",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:169"
+    },
+    {
+      "name": "provider.timeout",
+      "default": "120000",
+      "source": "2 * 60 * 1000",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/provider.go:217"
+    },
+    {
+      "name": "failover.failureThreshold",
+      "default": "3",
+      "source": "3",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:88"
+    },
+    {
+      "name": "failover.successThreshold",
+      "default": "1",
+      "source": "1",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:92"
+    },
+    {
+      "name": "failover.healthCheckInterval",
+      "default": "5000",
+      "source": "5000",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:96"
+    },
+    {
+      "name": "failover.healthCheckTimeout",
+      "default": "5000",
+      "source": "5000",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:100"
+    },
+    {
+      "name": "failover.onStatus",
+      "default": "[]string{\"4.*\", \"5.*\"}",
+      "source": "[]string{\"4.*\", \"5.*\"}",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:110"
+    },
+    {
+      "name": "failover.casMaxRetries",
+      "default": "10",
+      "source": "10",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/failover.go:70"
+    },
+    {
+      "name": "retry.maxRetries",
+      "default": "1",
+      "source": "1",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:36"
+    },
+    {
+      "name": "retry.timeout",
+      "default": "30000",
+      "source": "30 * 1000",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:18"
+    },
+    {
+      "name": "retry.onStatus",
+      "default": "[]string{\"4.*\", \"5.*\"}",
+      "source": "[]string{\"4.*\", \"5.*\"}",
+      "loc": "plugins/wasm-go/extensions/ai-proxy/provider/retry.go:47"
+    },
+    {
+      "name": "ratelimit.responseBufferBytes",
+      "default": "100 MiB (104857600 bytes)",
+      "source": "100 * 1024 * 1024",
+      "loc": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:52"
+    },
+    {
+      "name": "ratelimit.redisPrefix",
+      "default": "\"higress-token-ratelimit\"",
+      "source": "\"higress-token-ratelimit\"",
+      "loc": "plugins/wasm-go/extensions/ai-token-ratelimit/main.go:54"
+    },
+    {
+      "name": "cache.maxBodyBytes",
+      "default": "100 MiB (104857600 bytes)",
+      "source": "100 * 1024 * 1024",
+      "loc": "plugins/wasm-go/extensions/ai-cache/main.go:29"
+    },
+    {
+      "name": "serve.httpAddress",
+      "default": "\":8888\"",
+      "source": "\":8888\"",
+      "loc": "pkg/cmd/server.go:92"
+    },
+    {
+      "name": "serve.certHttpAddress",
+      "default": "\":8889\"",
+      "source": "\":8889\"",
+      "loc": "pkg/cmd/server.go:93"
+    },
+    {
+      "name": "serve.grpcAddress",
+      "default": "\":15051\"",
+      "source": "\":15051\"",
+      "loc": "pkg/cmd/server.go:94"
+    },
+    {
+      "name": "serve.debug",
+      "default": "true",
+      "source": "true",
+      "loc": "pkg/cmd/server.go:90"
+    },
+    {
+      "name": "serve.kubernetesApiQPS",
+      "default": "80.0",
+      "source": "80.0",
+      "loc": "pkg/cmd/server.go:126"
+    },
+    {
+      "name": "serve.kubernetesApiBurst",
+      "default": "160",
+      "source": "160",
+      "loc": "pkg/cmd/server.go:129"
+    },
+    {
+      "name": "serve.gatewayHttpPort",
+      "default": "80",
+      "source": "80",
+      "loc": "pkg/cmd/server.go:131"
+    },
+    {
+      "name": "serve.gatewayHttpsPort",
+      "default": "443",
+      "source": "443",
+      "loc": "pkg/cmd/server.go:133"
+    },
+    {
+      "name": "serve.enableAutomaticHttps",
+      "default": "false",
+      "source": "false",
+      "loc": "pkg/cmd/server.go:136"
+    },
+    {
+      "name": "wasm.goVersion",
+      "default": "1.24.4",
+      "source": "1.24.4",
+      "loc": "plugins/wasm-go/Makefile:5"
+    },
+    {
+      "name": "wasm.tinygoVersion",
+      "default": "0.29.0",
+      "source": "0.29.0",
+      "loc": "plugins/wasm-go/Makefile:6"
+    },
+    {
+      "name": "wasm.target",
+      "default": "GOOS=wasip1 GOARCH=wasm",
+      "source": "GOOS=wasip1 GOARCH=wasm",
+      "loc": "plugins/wasm-go/Makefile:68"
+    },
+    {
+      "name": "console.proxyNextUpstream",
+      "default": "new ProxyNextUpstreamConfig(true, 3, 120, new String[] {\"error\", \"timeout\", \"non_idempotent\"})",
+      "source": "new ProxyNextUpstreamConfig(true, 3, 120, new String[] {\"error\", \"timeout\", \"non_idempotent\"})",
+      "loc": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:81"
+    },
+    {
+      "name": "console.fallback.defaultStrategy",
+      "default": "RANDOM",
+      "source": "RANDOM",
+      "loc": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:224"
+    },
+    {
+      "name": "console.singleUpstreamWeight",
+      "default": "100",
+      "source": "100",
+      "loc": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:238"
+    },
+    {
+      "name": "console.fallback.randomWeight",
+      "default": "1",
+      "source": "1",
+      "loc": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/service/ai/AiRouteServiceImpl.java:278"
+    },
+    {
+      "name": "console.fallback.header",
+      "default": "\"x-higress-fallback-from\"",
+      "source": "\"x-higress-fallback-from\"",
+      "loc": "higress-console/backend/sdk/src/main/java/com/alibaba/higress/sdk/constant/HigressConstants.java:30"
+    },
+    {
+      "name": "console.fallback.maxInternalRedirects",
+      "default": "10",
+      "source": "10",
+      "loc": "higress-console/backend/sdk/src/main/resources/templates/envoyfilter-route-fallback.yaml:72"
+    },
+    {
+      "name": "console.fallback.maxRequestBytes",
+      "default": "1000 KiB (1024000 bytes)",
+      "source": "1024000",
+      "loc": "higress-console/backend/sdk/src/main/resources/templates/envoyfilter-route-fallback.yaml:94"
+    },
+    {
+      "name": "console.fallback.defaultResponseCodes",
+      "default": "[\"4xx\", \"5xx\"]",
+      "source": "[\"4xx\", \"5xx\"]",
+      "loc": "higress-console/backend/sdk/src/main/resources/templates/envoyfilter-route-fallback.yaml:40"
+    },
+    {
+      "name": "console.fallback.useOriginalRequestUri",
+      "default": "true",
+      "source": "true",
+      "loc": "higress-console/backend/sdk/src/main/resources/templates/envoyfilter-route-fallback.yaml:74"
+    },
+    {
+      "name": "console.fallback.useOriginalRequestBody",
+      "default": "true",
+      "source": "true",
+      "loc": "higress-console/backend/sdk/src/main/resources/templates/envoyfilter-route-fallback.yaml:78"
+    },
+    {
+      "name": "console.fallback.keepOriginalResponseCode",
+      "default": "false",
+      "source": "false",
+      "loc": "higress-console/backend/sdk/src/main/resources/templates/envoyfilter-route-fallback.yaml:76"
+    },
+    {
+      "name": "console.fallback.onlyRedirectUpstreamCode",
+      "default": "false",
+      "source": "false",
+      "loc": "higress-console/backend/sdk/src/main/resources/templates/envoyfilter-route-fallback.yaml:80"
+    }
+  ],
+  "routes": [
+    {
+      "method": "SUFFIX",
+      "path": "/completions",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:77"
+    },
+    {
+      "method": "SUFFIX",
+      "path": "/embeddings",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:78"
+    },
+    {
+      "method": "SUFFIX",
+      "path": "/images/generations",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:79"
+    },
+    {
+      "method": "SUFFIX",
+      "path": "/audio/speech",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:80"
+    },
+    {
+      "method": "SUFFIX",
+      "path": "/fine_tuning/jobs",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:81"
+    },
+    {
+      "method": "SUFFIX",
+      "path": "/moderations",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:82"
+    },
+    {
+      "method": "SUFFIX",
+      "path": "/image-synthesis",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:83"
+    },
+    {
+      "method": "SUFFIX",
+      "path": "/video-synthesis",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:84"
+    },
+    {
+      "method": "SUFFIX",
+      "path": "/rerank",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:85"
+    },
+    {
+      "method": "SUFFIX",
+      "path": "/messages",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:86"
+    },
+    {
+      "method": "SUFFIX",
+      "path": "/responses",
+      "loc": "plugins/wasm-go/extensions/model-router/main.go:87"
+    }
+  ],
+  "buildTags": [
+    {
+      "path": "client/pkg/apis/extensions/v1alpha1/zz_generated.deepcopy.gen.go",
+      "line": 1,
+      "text": "//go:build !ignore_autogenerated"
+    },
+    {
+      "path": "client/pkg/apis/networking/v1/zz_generated.deepcopy.gen.go",
+      "line": 1,
+      "text": "//go:build !ignore_autogenerated"
+    },
+    {
+      "path": "hgctl/pkg/plugin/build/signal.go",
+      "line": 15,
+      "text": "//go:build linux || darwin || bsd"
+    },
+    {
+      "path": "hgctl/pkg/plugin/build/signal_windows.go",
+      "line": 15,
+      "text": "//go:build windows"
+    },
+    {
+      "path": "plugins/wasm-go/extensions/waf/init_tinygo.go",
+      "line": 4,
+      "text": "//go:build tinygo"
+    },
+    {
+      "path": "plugins/wasm-go/extensions/waf/mage.go",
+      "line": 1,
+      "text": "//go:build ignore"
+    },
+    {
+      "path": "plugins/golang-filter/mcp-server/servers/higress/nginx-migration/integration/server.go",
+      "line": 1,
+      "text": "//go:build higress_integration"
+    },
+    {
+      "path": "plugins/golang-filter/mcp-server/servers/higress/nginx-migration/integration/mcptools/lua_tools.go",
+      "line": 1,
+      "text": "//go:build higress_integration"
+    },
+    {
+      "path": "plugins/golang-filter/mcp-server/servers/higress/nginx-migration/integration/mcptools/adapter.go",
+      "line": 1,
+      "text": "//go:build higress_integration"
+    },
+    {
+      "path": "plugins/golang-filter/mcp-server/servers/higress/nginx-migration/integration/mcptools/tool_chain.go",
+      "line": 1,
+      "text": "//go:build higress_integration"
+    },
+    {
+      "path": "plugins/golang-filter/mcp-server/servers/higress/nginx-migration/integration/mcptools/nginx_tools.go",
+      "line": 1,
+      "text": "//go:build higress_integration"
+    },
+    {
+      "path": "plugins/golang-filter/mcp-server/servers/higress/nginx-migration/integration/mcptools/context.go",
+      "line": 1,
+      "text": "//go:build higress_integration"
+    },
+    {
+      "path": "test/e2e/scale/scale_test.go",
+      "line": 1,
+      "text": "//go:build scale"
+    },
+    {
+      "path": "tools/src/kind/pin.go",
+      "line": 15,
+      "text": "//go:build pin"
+    },
+    {
+      "path": "tools/src/kustomize/pin.go",
+      "line": 15,
+      "text": "//go:build pin"
+    },
+    {
+      "path": "tools/src/controller-gen/pin.go",
+      "line": 15,
+      "text": "//go:build pin"
+    },
+    {
+      "path": "tools/src/setup-envtest/pin.go",
+      "line": 15,
+      "text": "//go:build pin"
+    },
+    {
+      "path": "tools/src/kind-gateway-api/pin.go",
+      "line": 15,
+      "text": "//go:build pin"
+    }
+  ]
+}
