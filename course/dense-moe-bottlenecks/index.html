@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU 没到 100%：Dense 与 MoE 的推理瓶颈并不一样</title>
+<meta name="description" content="面向初学者的 Dense 与 MoE 推理瓶颈交互课：双路径动画、路由倾斜实验、FLOPs 与权重读取估算、显存/KV 计算器、诊断树、参数手册、术语表；固定 vLLM 源码与 NVIDIA 官方指标定义。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%232563c9'/%3E%3Cpath d='M7 9h7v5H7zM18 9h7v5h-7zM7 18h7v5H7zM18 18h7v5h-7z' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#content">跳到正文</a>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="课程目录">
+    <div class="brand"><a href="/" class="home">← COOLMSF</a><span class="eyebrow">course / dense-moe-bottlenecks</span><h1>Dense vs MoE<br>推理瓶颈全景课</h1><p>GPU 没到 100%，先别急着下结论</p><span class="edition">固定源码 × 官方文档 × 教学实验 · v1.0</span></div>
+    <nav id="nav" class="nav"></nav>
+    <a class="wiki-link" href="/page/wiki/">返回知识库 ↗</a>
+  </aside>
+  <main class="main" id="content">
+    <header class="topbar"><button class="btn menu-btn" id="menuBtn" aria-label="打开课程目录" aria-expanded="false">☰</button><div class="crumb" id="crumb"></div><span class="local-tag">无后端 · 无外部 JS/CSS</span><button class="btn" id="themeBtn" aria-label="切换深色或浅色主题">◐ 深色</button></header>
+    <div class="wrap" id="pages"></div>
+  </main>
+</div>
+<noscript><div class="noscript">这份课程需要浏览器启用 JavaScript，以显示双路径动画、实验台、参数手册和源码证据。</div></noscript>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

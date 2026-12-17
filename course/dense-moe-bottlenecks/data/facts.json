@@ -1,0 +1,4738 @@
+{
+  "schema": 1,
+  "repos": {
+    "vllm": {
+      "dir": "vllm",
+      "commit": "f07ca06331e194be6b7ef56504f38a0f258535ee",
+      "url": "https://github.com/vllm-project/vllm",
+      "folder": "/Users/cooldercoolder/git/vllm",
+      "date": "2026-12-08"
+    }
+  },
+  "anchors": {
+    "vllm:vllm/model_executor/layers/fused_moe/layer.py": {},
+    "vllm:vllm/distributed/eplb/policy/default.py": {},
+    "vllm:vllm/model_executor/models/llama.py": {
+      "dense_gate_up": {
+        "project": "vllm",
+        "file": "vllm/model_executor/models/llama.py",
+        "line": 119,
+        "text": "x, _ = self.gate_up_proj(x)"
+      },
+      "dense_act": {
+        "project": "vllm",
+        "file": "vllm/model_executor/models/llama.py",
+        "line": 120,
+        "text": "x = maybe_fused_act_quant(self.act_fn, x, self.down_proj)"
+      },
+      "dense_down": {
+        "project": "vllm",
+        "file": "vllm/model_executor/models/llama.py",
+        "line": 121,
+        "text": "x, _ = self.down_proj(x)"
+      }
+    },
+    "vllm:vllm/model_executor/models/mixtral.py": {
+      "router_logits": {
+        "project": "vllm",
+        "file": "vllm/model_executor/models/mixtral.py",
+        "line": 139,
+        "text": "router_logits, _ = self.gate(hidden_states)"
+      },
+      "experts_call": {
+        "project": "vllm",
+        "file": "vllm/model_executor/models/mixtral.py",
+        "line": 140,
+        "text": "final_hidden_states = self.experts(hidden_states, router_logits)"
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/modular_kernel.py": {
+      "pipeline": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+        "line": 60,
+        "text": "# [Router] → [Quantize-Dispatch] → [Permute-Experts-Unpermute] → [Combine]"
+      },
+      "modular_goal": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+        "line": 55,
+        "text": "# The goal is to be able to utilize different communication mechanisms with"
+      },
+      "type_checking": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+        "line": 50,
+        "text": "if TYPE_CHECKING:"
+      },
+      "workspace_reuse": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+        "line": 1324,
+        "text": "# Reuse workspace13 for the output since there is only one chunk."
+      },
+      "empty_rank": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+        "line": 1491,
+        "text": "if M_full == 0 and not self.moe_parallel_config.use_passthrough_all2all:"
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/moe_align_block_size.py": {
+      "padding_doc": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+        "line": 107,
+        "text": "This function pads the number of tokens that each expert needs to process"
+      },
+      "padding_example": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+        "line": 117,
+        "text": "- As block_size is 4, we pad 1 token for each expert."
+      },
+      "max_padding": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+        "line": 137,
+        "text": "max_num_tokens_padded = topk_ids.numel() + num_experts * (block_size - 1)"
+      },
+      "align_op": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+        "line": 153,
+        "text": "ops.moe_align_block_size("
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/fused_moe.py": {
+      "expert_weight_doc": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+        "line": 136,
+        "text": "block. It determines which expert matrix from B should be used for"
+      },
+      "expert_load": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+        "line": 171,
+        "text": "off_experts = tl.load(expert_ids_ptr + pid_m).to(tl.int64)"
+      },
+      "moe_sum": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+        "line": 2091,
+        "text": "ops.moe_sum("
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py": {
+      "fixed_capacity": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+        "line": 13,
+        "text": "over fixed-capacity all_to_all_single collectives. A token is sent to a"
+      },
+      "prepare_a2a": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+        "line": 145,
+        "text": "recv_x = comm.all_to_all_single(send_x.reshape(world, cap * h)).reshape("
+      },
+      "finalize_a2a": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+        "line": 234,
+        "text": "send_out = comm.all_to_all_single("
+      },
+      "combine_sum": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+        "line": 238,
+        "text": "# Sum each token's per-rank partials."
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/config.py": {
+      "all2all_gate": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/config.py",
+        "line": 1094,
+        "text": "return self.use_ep and ("
+      },
+      "ep_weight_layout": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/config.py",
+        "line": 1305,
+        "text": "# In EP, each device owns a set of experts fully. There is no tensor"
+      },
+      "ep_tp_one": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/config.py",
+        "line": 1310,
+        "text": "tp_size=1,"
+      },
+      "ep_size": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/config.py",
+        "line": 1307,
+        "text": "ep_size = tp_size"
+      }
+    },
+    "vllm:vllm/config/parallel.py": {
+      "auto_condition": {
+        "project": "vllm",
+        "file": "vllm/config/parallel.py",
+        "line": 146,
+        "text": "if not _prefers_one_sided_all2all(config):"
+      },
+      "auto_fallback": {
+        "project": "vllm",
+        "file": "vllm/config/parallel.py",
+        "line": 147,
+        "text": "return \"allgather_reducescatter\""
+      },
+      "backend_type": {
+        "project": "vllm",
+        "file": "vllm/config/parallel.py",
+        "line": 53,
+        "text": "All2AllBackend = Literal["
+      }
+    },
+    "vllm:vllm/distributed/eplb/eplb_state.py": {
+      "logical_expert": {
+        "project": "vllm",
+        "file": "vllm/distributed/eplb/eplb_state.py",
+        "line": 7,
+        "text": "- **Logical Expert**: An expert that is part of the model's logical structure."
+      },
+      "redundant_expert": {
+        "project": "vllm",
+        "file": "vllm/distributed/eplb/eplb_state.py",
+        "line": 10,
+        "text": "- **Redundant Expert**: To achieve load balancing, for some popular logical"
+      },
+      "busiest_rank": {
+        "project": "vllm",
+        "file": "vllm/distributed/eplb/eplb_state.py",
+        "line": 85,
+        "text": "Each MoE layer waits for its busiest rank, so the sum of per-layer maxima"
+      },
+      "load_window": {
+        "project": "vllm",
+        "file": "vllm/distributed/eplb/eplb_state.py",
+        "line": 185,
+        "text": "A sliding window of expert load."
+      }
+    },
+    "vllm:vllm/v1/metrics/perf.py": {
+      "dense_flops": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/perf.py",
+        "line": 1226,
+        "text": "flops[\"dense_ffn\"] = 2 * D * 3 * DI * T * Ld"
+      },
+      "moe_flops": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/perf.py",
+        "line": 1230,
+        "text": "flops[\"routed_ffn\"] = 2 * D * 3 * MI * num_activated_tokens * Lm"
+      },
+      "shared_flops": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/perf.py",
+        "line": 1234,
+        "text": "flops[\"shared_ffn\"] = 2 * D * 3 * MI * S * T * Lm"
+      },
+      "perfect_balance": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/perf.py",
+        "line": 1289,
+        "text": "# FIXME: Assume perfect load balancing for now."
+      },
+      "activated_experts": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/perf.py",
+        "line": 1290,
+        "text": "num_activated_experts = min(num_activated_tokens, num_experts)"
+      }
+    },
+    "vllm:vllm/v1/worker/gpu_worker.py": {
+      "profile_run": {
+        "project": "vllm",
+        "file": "vllm/v1/worker/gpu_worker.py",
+        "line": 774,
+        "text": "self.model_runner.profile_run(randomize_inputs=self.randomize_dummy_inputs)"
+      },
+      "cudagraph_zero": {
+        "project": "vllm",
+        "file": "vllm/v1/worker/gpu_worker.py",
+        "line": 785,
+        "text": "cudagraph_memory_estimate = 0"
+      },
+      "available_kv": {
+        "project": "vllm",
+        "file": "vllm/v1/worker/gpu_worker.py",
+        "line": 819,
+        "text": "self.available_kv_cache_memory_bytes = ("
+      },
+      "non_kv": {
+        "project": "vllm",
+        "file": "vllm/v1/worker/gpu_worker.py",
+        "line": 821,
+        "text": "- profile_result.non_kv_cache_memory"
+      },
+      "graph_kv": {
+        "project": "vllm",
+        "file": "vllm/v1/worker/gpu_worker.py",
+        "line": 822,
+        "text": "- cudagraph_memory_estimate"
+      }
+    },
+    "vllm:vllm/config/scheduler.py": {
+      "testing_default": {
+        "project": "vllm",
+        "file": "vllm/config/scheduler.py",
+        "line": 50,
+        "text": "The default value here is mainly for convenience when testing."
+      },
+      "budget_relation": {
+        "project": "vllm",
+        "file": "vllm/config/scheduler.py",
+        "line": 448,
+        "text": "if self.max_num_batched_tokens < self.max_num_seqs:"
+      }
+    },
+    "vllm:vllm/config/cache.py": {
+      "memory_resolution_doc": {
+        "project": "vllm",
+        "file": "vllm/config/cache.py",
+        "line": 230,
+        "text": "If unspecified, 1.0 with the extensible KV cache (sized from measured"
+      },
+      "resolved_extensible": {
+        "project": "vllm",
+        "file": "vllm/config/cache.py",
+        "line": 499,
+        "text": "return 1.0"
+      },
+      "resolved_default": {
+        "project": "vllm",
+        "file": "vllm/config/cache.py",
+        "line": 500,
+        "text": "return self.DEFAULT_GPU_MEMORY_UTILIZATION"
+      }
+    },
+    "vllm:vllm/engine/arg_utils.py": {
+      "hardware_default": {
+        "project": "vllm",
+        "file": "vllm/engine/arg_utils.py",
+        "line": 3045,
+        "text": "# Use different default values for different hardware."
+      },
+      "large_gpu": {
+        "project": "vllm",
+        "file": "vllm/engine/arg_utils.py",
+        "line": 3067,
+        "text": "if device_memory >= 160 * GiB_bytes:"
+      },
+      "dp_default": {
+        "project": "vllm",
+        "file": "vllm/engine/arg_utils.py",
+        "line": 3261,
+        "text": "if parallel_config.use_batched_dp_moe:"
+      },
+      "throughput_mode": {
+        "project": "vllm",
+        "file": "vllm/engine/arg_utils.py",
+        "line": 3278,
+        "text": "if self.performance_mode == \"throughput\":"
+      },
+      "model_len_cap": {
+        "project": "vllm",
+        "file": "vllm/engine/arg_utils.py",
+        "line": 3315,
+        "text": "self.max_num_batched_tokens = min("
+      },
+      "seq_cap": {
+        "project": "vllm",
+        "file": "vllm/engine/arg_utils.py",
+        "line": 3328,
+        "text": "self.max_num_seqs = min(self.max_num_seqs, self.max_num_batched_tokens)"
+      }
+    },
+    "vllm:vllm/v1/metrics/loggers.py": {
+      "kv_metric": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/loggers.py",
+        "line": 634,
+        "text": "name=\"vllm:kv_cache_usage_perc\","
+      },
+      "iteration_metric": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/loggers.py",
+        "line": 902,
+        "text": "name=\"vllm:iteration_tokens_total\","
+      },
+      "ttft_metric": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/loggers.py",
+        "line": 945,
+        "text": "name=\"vllm:time_to_first_token_seconds\","
+      },
+      "itl_metric": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/loggers.py",
+        "line": 955,
+        "text": "name=\"vllm:inter_token_latency_seconds\","
+      },
+      "tpot_metric": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/loggers.py",
+        "line": 965,
+        "text": "name=\"vllm:request_time_per_output_token_seconds\","
+      },
+      "queue_metric": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/loggers.py",
+        "line": 985,
+        "text": "name=\"vllm:request_queue_time_seconds\","
+      },
+      "prefill_metric": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/loggers.py",
+        "line": 1005,
+        "text": "name=\"vllm:request_prefill_time_seconds\","
+      },
+      "decode_metric": {
+        "project": "vllm",
+        "file": "vllm/v1/metrics/loggers.py",
+        "line": 1015,
+        "text": "name=\"vllm:request_decode_time_seconds\","
+      }
+    },
+    "vllm:vllm/v1/worker/iteration_timing.py": {
+      "timing_scope": {
+        "project": "vllm",
+        "file": "vllm/v1/worker/iteration_timing.py",
+        "line": 8,
+        "text": "including host submission gaps."
+      },
+      "cuda_events": {
+        "project": "vllm",
+        "file": "vllm/v1/worker/iteration_timing.py",
+        "line": 5,
+        "text": "An iteration is timed between two CUDA events recorded on the output worker's"
+      }
+    },
+    "vllm:vllm/benchmarks/forward/profile.py": {
+      "profiler_doc": {
+        "project": "vllm",
+        "file": "vllm/benchmarks/forward/profile.py",
+        "line": 6,
+        "text": "`torch.profiler` after timing. Each rank writes a Perfetto trace and a kernel"
+      },
+      "perfetto_doc": {
+        "project": "vllm",
+        "file": "vllm/benchmarks/forward/profile.py",
+        "line": 7,
+        "text": "summary (`<case>.rank<r>.kernels.json`): per-kernel time per forward, sorted."
+      },
+      "nsys_doc": {
+        "project": "vllm",
+        "file": "vllm/benchmarks/forward/profile.py",
+        "line": 14,
+        "text": "`nsys profile --capture-range=cudaProfilerApi --capture-range-end=repeat"
+      },
+      "torch_profile": {
+        "project": "vllm",
+        "file": "vllm/benchmarks/forward/profile.py",
+        "line": 179,
+        "text": "with torch.profiler.profile(activities=activities) as prof:"
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py": {
+      "distributions": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py",
+        "line": 55,
+        "text": "distributions for testing different routing patterns."
+      },
+      "uniform_sampling": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py",
+        "line": 157,
+        "text": "if self.distribution == \"uniform\":"
+      },
+      "normal_sampling": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py",
+        "line": 163,
+        "text": "elif self.distribution == \"normal\":"
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/routed_experts_capturer.py": {
+      "capture_hook": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py",
+        "line": 80,
+        "text": "Layer-level hooks call `capture` inside the forward pass. Routing"
+      },
+      "capture_method": {
+        "project": "vllm",
+        "file": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py",
+        "line": 123,
+        "text": "def capture(self, layer_id: int, topk_ids: torch.Tensor) -> None:"
+      }
+    },
+    "vllm:vllm/entrypoints/openai/chat_completion/api_router.py": {
+      "chat_route": {
+        "project": "vllm",
+        "file": "vllm/entrypoints/openai/chat_completion/api_router.py",
+        "line": 41,
+        "text": "\"/v1/chat/completions\","
+      },
+      "sse_response": {
+        "project": "vllm",
+        "file": "vllm/entrypoints/openai/chat_completion/api_router.py",
+        "line": 79,
+        "text": "return StreamingResponse("
+      },
+      "sse_media": {
+        "project": "vllm",
+        "file": "vllm/entrypoints/openai/chat_completion/api_router.py",
+        "line": 81,
+        "text": "media_type=\"text/event-stream\","
+      }
+    }
+  },
+  "symbols": {
+    "vllm:vllm/model_executor/layers/fused_moe/layer.py": {
+      "make_parallel_config": {
+        "line": 50,
+        "end": 76,
+        "kind": "FunctionDef"
+      },
+      "determine_expert_counts": {
+        "line": 79,
+        "end": 92,
+        "kind": "FunctionDef"
+      },
+      "FusedMoEFactory": {
+        "line": 95,
+        "end": 493,
+        "kind": "FunctionDef"
+      },
+      "fused_moe_make_expert_params_mapping": {
+        "line": 496,
+        "end": 514,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/distributed/eplb/policy/default.py": {
+      "DefaultEplbPolicy": {
+        "line": 20,
+        "end": 311,
+        "kind": "ClassDef"
+      },
+      "balanced_packing": {
+        "line": 22,
+        "end": 72,
+        "kind": "FunctionDef"
+      },
+      "replicate_experts": {
+        "line": 75,
+        "end": 100,
+        "kind": "FunctionDef"
+      },
+      "rebalance_experts_hierarchical": {
+        "line": 103,
+        "end": 188,
+        "kind": "FunctionDef"
+      },
+      "preserve_intragpu_slots": {
+        "line": 191,
+        "end": 270,
+        "kind": "FunctionDef"
+      },
+      "rebalance_experts": {
+        "line": 272,
+        "end": 311,
+        "kind": "FunctionDef"
+      },
+      "inverse": {
+        "line": 133,
+        "end": 138,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/model_executor/models/llama.py": {
+      "LlamaMLP": {
+        "line": 82,
+        "end": 122,
+        "kind": "ClassDef"
+      },
+      "LlamaAttention": {
+        "line": 125,
+        "end": 248,
+        "kind": "ClassDef"
+      },
+      "LlamaDecoderLayer": {
+        "line": 251,
+        "end": 334,
+        "kind": "ClassDef"
+      },
+      "LlamaModel": {
+        "line": 347,
+        "end": 458,
+        "kind": "ClassDef"
+      },
+      "LlamaForCausalLM": {
+        "line": 461,
+        "end": 558,
+        "kind": "ClassDef"
+      },
+      "LlamaBidirectionalForSequenceClassification": {
+        "line": 571,
+        "end": 576,
+        "kind": "ClassDef"
+      },
+      "LlamaBidirectionalModel": {
+        "line": 579,
+        "end": 582,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 481,
+        "end": 518,
+        "kind": "FunctionDef"
+      },
+      "forward": {
+        "line": 531,
+        "end": 541,
+        "kind": "FunctionDef"
+      },
+      "_init_rotary_emb": {
+        "line": 236,
+        "end": 248,
+        "kind": "FunctionDef"
+      },
+      "get_quant_config": {
+        "line": 332,
+        "end": 334,
+        "kind": "FunctionDef"
+      },
+      "embed_input_ids": {
+        "line": 528,
+        "end": 529,
+        "kind": "FunctionDef"
+      },
+      "load_weights": {
+        "line": 556,
+        "end": 558,
+        "kind": "FunctionDef"
+      },
+      "_init_model": {
+        "line": 520,
+        "end": 526,
+        "kind": "FunctionDef"
+      },
+      "compute_logits": {
+        "line": 543,
+        "end": 548,
+        "kind": "FunctionDef"
+      },
+      "compute_logits_local": {
+        "line": 550,
+        "end": 554,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/model_executor/models/mixtral.py": {
+      "MixtralMoE": {
+        "line": 71,
+        "end": 141,
+        "kind": "ClassDef"
+      },
+      "MixtralAttention": {
+        "line": 144,
+        "end": 222,
+        "kind": "ClassDef"
+      },
+      "MixtralDecoderLayer": {
+        "line": 225,
+        "end": 280,
+        "kind": "ClassDef"
+      },
+      "MixtralModel": {
+        "line": 284,
+        "end": 372,
+        "kind": "ClassDef"
+      },
+      "MixtralForCausalLM": {
+        "line": 375,
+        "end": 488,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 393,
+        "end": 443,
+        "kind": "FunctionDef"
+      },
+      "forward": {
+        "line": 467,
+        "end": 477,
+        "kind": "FunctionDef"
+      },
+      "embed_input_ids": {
+        "line": 464,
+        "end": 465,
+        "kind": "FunctionDef"
+      },
+      "load_weights": {
+        "line": 486,
+        "end": 488,
+        "kind": "FunctionDef"
+      },
+      "update_physical_experts_metadata": {
+        "line": 445,
+        "end": 462,
+        "kind": "FunctionDef"
+      },
+      "compute_logits": {
+        "line": 479,
+        "end": 484,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/modular_kernel.py": {
+      "FusedMoEActivationFormat": {
+        "line": 91,
+        "end": 141,
+        "kind": "ClassDef"
+      },
+      "RouterWeightApplication": {
+        "line": 144,
+        "end": 151,
+        "kind": "ClassDef"
+      },
+      "ExpertTokensMetadata": {
+        "line": 155,
+        "end": 180,
+        "kind": "ClassDef"
+      },
+      "TopKWeightAndReduce": {
+        "line": 183,
+        "end": 199,
+        "kind": "ClassDef"
+      },
+      "FusedMoEPrepareAndFinalize": {
+        "line": 243,
+        "end": 335,
+        "kind": "ClassDef"
+      },
+      "FusedMoEPrepareAndFinalizeModular": {
+        "line": 339,
+        "end": 495,
+        "kind": "ClassDef"
+      },
+      "FusedMoEPrepareAndFinalizeMonolithic": {
+        "line": 498,
+        "end": 557,
+        "kind": "ClassDef"
+      },
+      "FusedMoEExperts": {
+        "line": 566,
+        "end": 927,
+        "kind": "ClassDef"
+      },
+      "FusedMoEExpertsModular": {
+        "line": 930,
+        "end": 1134,
+        "kind": "ClassDef"
+      },
+      "FusedMoEExpertsMonolithic": {
+        "line": 1137,
+        "end": 1224,
+        "kind": "ClassDef"
+      },
+      "FusedMoEKernelModularImpl": {
+        "line": 1233,
+        "end": 1751,
+        "kind": "ClassDef"
+      },
+      "FusedMoEKernelMonolithicImpl": {
+        "line": 1755,
+        "end": 1886,
+        "kind": "ClassDef"
+      },
+      "FusedMoEKernel": {
+        "line": 1890,
+        "end": 2068,
+        "kind": "ClassDef"
+      },
+      "is_superset": {
+        "line": 120,
+        "end": 136,
+        "kind": "FunctionDef"
+      },
+      "is_batched": {
+        "line": 139,
+        "end": 141,
+        "kind": "FunctionDef"
+      },
+      "make_from_list": {
+        "line": 168,
+        "end": 180,
+        "kind": "FunctionDef"
+      },
+      "apply": {
+        "line": 2041,
+        "end": 2068,
+        "kind": "FunctionDef"
+      },
+      "post_init_setup": {
+        "line": 252,
+        "end": 258,
+        "kind": "FunctionDef"
+      },
+      "allocate_fused_expert_output": {
+        "line": 260,
+        "end": 272,
+        "kind": "FunctionDef"
+      },
+      "activation_format": {
+        "line": 668,
+        "end": 673,
+        "kind": "FunctionDef"
+      },
+      "topk_indices_dtype": {
+        "line": 283,
+        "end": 289,
+        "kind": "FunctionDef"
+      },
+      "max_num_tokens_per_rank": {
+        "line": 292,
+        "end": 299,
+        "kind": "FunctionDef"
+      },
+      "num_dispatchers": {
+        "line": 302,
+        "end": 303,
+        "kind": "FunctionDef"
+      },
+      "output_is_reduced": {
+        "line": 1960,
+        "end": 1964,
+        "kind": "FunctionDef"
+      },
+      "supports_async": {
+        "line": 312,
+        "end": 316,
+        "kind": "FunctionDef"
+      },
+      "supports_dbo": {
+        "line": 318,
+        "end": 326,
+        "kind": "FunctionDef"
+      },
+      "supports_deferred_moe_finalize": {
+        "line": 1966,
+        "end": 1967,
+        "kind": "FunctionDef"
+      },
+      "prepare": {
+        "line": 504,
+        "end": 526,
+        "kind": "FunctionDef"
+      },
+      "prepare_async": {
+        "line": 381,
+        "end": 430,
+        "kind": "FunctionDef"
+      },
+      "finalize": {
+        "line": 548,
+        "end": 557,
+        "kind": "FunctionDef"
+      },
+      "finalize_async": {
+        "line": 456,
+        "end": 495,
+        "kind": "FunctionDef"
+      },
+      "supports_precomputed_routing": {
+        "line": 2010,
+        "end": 2015,
+        "kind": "FunctionDef"
+      },
+      "prepare_routed": {
+        "line": 532,
+        "end": 545,
+        "kind": "FunctionDef"
+      },
+      "__init__": {
+        "line": 1891,
+        "end": 1923,
+        "kind": "FunctionDef"
+      },
+      "process_weights_after_loading": {
+        "line": 609,
+        "end": 610,
+        "kind": "FunctionDef"
+      },
+      "keep_constants": {
+        "line": 620,
+        "end": 629,
+        "kind": "FunctionDef"
+      },
+      "_uses_post_gemm2_hook": {
+        "line": 631,
+        "end": 632,
+        "kind": "FunctionDef"
+      },
+      "_run_post_gemm2_hook": {
+        "line": 634,
+        "end": 647,
+        "kind": "FunctionDef"
+      },
+      "is_monolithic": {
+        "line": 1933,
+        "end": 1934,
+        "kind": "FunctionDef"
+      },
+      "expects_unquantized_inputs": {
+        "line": 654,
+        "end": 661,
+        "kind": "FunctionDef"
+      },
+      "router_weight_application": {
+        "line": 663,
+        "end": 664,
+        "kind": "FunctionDef"
+      },
+      "is_supported_config": {
+        "line": 681,
+        "end": 739,
+        "kind": "FunctionDef"
+      },
+      "_supports_current_device": {
+        "line": 743,
+        "end": 747,
+        "kind": "FunctionDef"
+      },
+      "_supports_no_act_and_mul": {
+        "line": 751,
+        "end": 755,
+        "kind": "FunctionDef"
+      },
+      "executed_activation_key": {
+        "line": 758,
+        "end": 766,
+        "kind": "FunctionDef"
+      },
+      "_supports_quant_scheme": {
+        "line": 770,
+        "end": 774,
+        "kind": "FunctionDef"
+      },
+      "_supports_activation": {
+        "line": 778,
+        "end": 780,
+        "kind": "FunctionDef"
+      },
+      "_supports_parallel_config": {
+        "line": 784,
+        "end": 790,
+        "kind": "FunctionDef"
+      },
+      "_supports_routing_method": {
+        "line": 1144,
+        "end": 1153,
+        "kind": "FunctionDef"
+      },
+      "_supports_hash_routing": {
+        "line": 806,
+        "end": 812,
+        "kind": "FunctionDef"
+      },
+      "_supports_router_logits_dtype": {
+        "line": 1156,
+        "end": 1164,
+        "kind": "FunctionDef"
+      },
+      "_supports_shape": {
+        "line": 827,
+        "end": 831,
+        "kind": "FunctionDef"
+      },
+      "_supports_batch_invariance": {
+        "line": 834,
+        "end": 839,
+        "kind": "FunctionDef"
+      },
+      "quant_dtype": {
+        "line": 847,
+        "end": 848,
+        "kind": "FunctionDef"
+      },
+      "weight_quant_dtype": {
+        "line": 851,
+        "end": 852,
+        "kind": "FunctionDef"
+      },
+      "block_shape": {
+        "line": 855,
+        "end": 856,
+        "kind": "FunctionDef"
+      },
+      "per_act_token_quant": {
+        "line": 859,
+        "end": 860,
+        "kind": "FunctionDef"
+      },
+      "per_out_ch_quant": {
+        "line": 863,
+        "end": 864,
+        "kind": "FunctionDef"
+      },
+      "a1_scale": {
+        "line": 867,
+        "end": 868,
+        "kind": "FunctionDef"
+      },
+      "a2_scale": {
+        "line": 871,
+        "end": 872,
+        "kind": "FunctionDef"
+      },
+      "a1_gscale": {
+        "line": 875,
+        "end": 876,
+        "kind": "FunctionDef"
+      },
+      "a2_gscale": {
+        "line": 879,
+        "end": 880,
+        "kind": "FunctionDef"
+      },
+      "w1_scale": {
+        "line": 883,
+        "end": 884,
+        "kind": "FunctionDef"
+      },
+      "w2_scale": {
+        "line": 887,
+        "end": 888,
+        "kind": "FunctionDef"
+      },
+      "w1_zp": {
+        "line": 891,
+        "end": 892,
+        "kind": "FunctionDef"
+      },
+      "w2_zp": {
+        "line": 895,
+        "end": 896,
+        "kind": "FunctionDef"
+      },
+      "w1_bias": {
+        "line": 899,
+        "end": 900,
+        "kind": "FunctionDef"
+      },
+      "w2_bias": {
+        "line": 903,
+        "end": 904,
+        "kind": "FunctionDef"
+      },
+      "g1_alphas": {
+        "line": 907,
+        "end": 908,
+        "kind": "FunctionDef"
+      },
+      "g2_alphas": {
+        "line": 911,
+        "end": 912,
+        "kind": "FunctionDef"
+      },
+      "supports_lora": {
+        "line": 1948,
+        "end": 1949,
+        "kind": "FunctionDef"
+      },
+      "supports_packed_ue8m0_act_scales": {
+        "line": 923,
+        "end": 927,
+        "kind": "FunctionDef"
+      },
+      "moe_problem_size": {
+        "line": 939,
+        "end": 979,
+        "kind": "FunctionDef"
+      },
+      "workspace_dtype": {
+        "line": 981,
+        "end": 983,
+        "kind": "FunctionDef"
+      },
+      "output_hidden_dim": {
+        "line": 985,
+        "end": 988,
+        "kind": "FunctionDef"
+      },
+      "workspace_shapes": {
+        "line": 991,
+        "end": 1028,
+        "kind": "FunctionDef"
+      },
+      "adjust_N_for_activation": {
+        "line": 1031,
+        "end": 1048,
+        "kind": "FunctionDef"
+      },
+      "activation": {
+        "line": 1050,
+        "end": 1068,
+        "kind": "FunctionDef"
+      },
+      "finalize_weight_and_reduce_impl": {
+        "line": 1071,
+        "end": 1072,
+        "kind": "FunctionDef"
+      },
+      "supports_routing_replay_capture": {
+        "line": 1170,
+        "end": 1176,
+        "kind": "FunctionDef"
+      },
+      "apply_precomputed_routing": {
+        "line": 1182,
+        "end": 1197,
+        "kind": "FunctionDef"
+      },
+      "_allocate_buffers": {
+        "line": 1265,
+        "end": 1363,
+        "kind": "FunctionDef"
+      },
+      "_maybe_apply_shared_experts": {
+        "line": 1365,
+        "end": 1376,
+        "kind": "FunctionDef"
+      },
+      "_prepare": {
+        "line": 1378,
+        "end": 1466,
+        "kind": "FunctionDef"
+      },
+      "_fused_experts": {
+        "line": 1468,
+        "end": 1555,
+        "kind": "FunctionDef"
+      },
+      "_finalize": {
+        "line": 1876,
+        "end": 1886,
+        "kind": "FunctionDef"
+      },
+      "apply_routed": {
+        "line": 1842,
+        "end": 1874,
+        "kind": "FunctionDef"
+      },
+      "can_overlap_shared_experts": {
+        "line": 1926,
+        "end": 1930,
+        "kind": "FunctionDef"
+      },
+      "prepare_finalize": {
+        "line": 1937,
+        "end": 1938,
+        "kind": "FunctionDef"
+      },
+      "fused_experts": {
+        "line": 1941,
+        "end": 1942,
+        "kind": "FunctionDef"
+      },
+      "moe_config": {
+        "line": 1945,
+        "end": 1946,
+        "kind": "FunctionDef"
+      },
+      "_post_init_setup": {
+        "line": 1951,
+        "end": 1958,
+        "kind": "FunctionDef"
+      },
+      "apply_monolithic": {
+        "line": 1969,
+        "end": 2008,
+        "kind": "FunctionDef"
+      },
+      "apply_monolithic_routed": {
+        "line": 2017,
+        "end": 2039,
+        "kind": "FunctionDef"
+      },
+      "_make_reason": {
+        "line": 688,
+        "end": 689,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/moe_align_block_size.py": {
+      "moe_align_block_size": {
+        "line": 55,
+        "end": 169,
+        "kind": "FunctionDef"
+      },
+      "batched_moe_align_block_size": {
+        "line": 172,
+        "end": 258,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/fused_moe.py": {
+      "write_zeros_to_output": {
+        "line": 49,
+        "end": 65,
+        "kind": "FunctionDef"
+      },
+      "fused_moe_kernel_gptq_awq": {
+        "line": 69,
+        "end": 329,
+        "kind": "FunctionDef"
+      },
+      "fused_moe_kernel": {
+        "line": 333,
+        "end": 687,
+        "kind": "FunctionDef"
+      },
+      "invoke_fused_moe_wna16_cuda_kernel": {
+        "line": 692,
+        "end": 745,
+        "kind": "FunctionDef"
+      },
+      "invoke_fused_moe_wna16_triton_kernel": {
+        "line": 750,
+        "end": 874,
+        "kind": "FunctionDef"
+      },
+      "invoke_fused_moe_triton_kernel": {
+        "line": 877,
+        "end": 1081,
+        "kind": "FunctionDef"
+      },
+      "dispatch_fused_moe_kernel": {
+        "line": 1084,
+        "end": 1193,
+        "kind": "FunctionDef"
+      },
+      "compute_identity_kernel": {
+        "line": 1197,
+        "end": 1232,
+        "kind": "FunctionDef"
+      },
+      "zero_experts_compute_triton": {
+        "line": 1235,
+        "end": 1271,
+        "kind": "FunctionDef"
+      },
+      "get_config_file_name": {
+        "line": 1275,
+        "end": 1286,
+        "kind": "FunctionDef"
+      },
+      "get_moe_configs": {
+        "line": 1291,
+        "end": 1355,
+        "kind": "FunctionDef"
+      },
+      "_ensure_block_size_k_divisible": {
+        "line": 1358,
+        "end": 1398,
+        "kind": "FunctionDef"
+      },
+      "get_moe_wna16_block_config": {
+        "line": 1401,
+        "end": 1469,
+        "kind": "FunctionDef"
+      },
+      "should_moe_wna16_use_cuda": {
+        "line": 1472,
+        "end": 1482,
+        "kind": "FunctionDef"
+      },
+      "get_default_config": {
+        "line": 1485,
+        "end": 1599,
+        "kind": "FunctionDef"
+      },
+      "_moe_config_shape": {
+        "line": 1602,
+        "end": 1607,
+        "kind": "FunctionDef"
+      },
+      "_get_configured_moe_config": {
+        "line": 1610,
+        "end": 1630,
+        "kind": "FunctionDef"
+      },
+      "has_configured_moe_config": {
+        "line": 1633,
+        "end": 1644,
+        "kind": "FunctionDef"
+      },
+      "try_get_optimal_moe_config": {
+        "line": 1647,
+        "end": 1659,
+        "kind": "FunctionDef"
+      },
+      "fused_experts_op": {
+        "line": 1662,
+        "end": 1715,
+        "kind": "FunctionDef"
+      },
+      "fused_experts_op_fake": {
+        "line": 1718,
+        "end": 1745,
+        "kind": "FunctionDef"
+      },
+      "_weights_host_resident": {
+        "line": 1755,
+        "end": 1758,
+        "kind": "FunctionDef"
+      },
+      "_prepare_expert_assignment": {
+        "line": 1761,
+        "end": 1817,
+        "kind": "FunctionDef"
+      },
+      "fused_experts": {
+        "line": 1820,
+        "end": 1862,
+        "kind": "FunctionDef"
+      },
+      "_get_config_quant_dtype": {
+        "line": 1865,
+        "end": 1880,
+        "kind": "FunctionDef"
+      },
+      "fused_experts_impl": {
+        "line": 1883,
+        "end": 2096,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py": {
+      "AllToAllBatchedPrepareAndFinalize": {
+        "line": 11,
+        "end": 245,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 18,
+        "end": 32,
+        "kind": "FunctionDef"
+      },
+      "activation_format": {
+        "line": 35,
+        "end": 36,
+        "kind": "FunctionDef"
+      },
+      "max_num_tokens_per_rank": {
+        "line": 38,
+        "end": 39,
+        "kind": "FunctionDef"
+      },
+      "topk_indices_dtype": {
+        "line": 41,
+        "end": 42,
+        "kind": "FunctionDef"
+      },
+      "num_dispatchers": {
+        "line": 44,
+        "end": 45,
+        "kind": "FunctionDef"
+      },
+      "capacities": {
+        "line": 47,
+        "end": 52,
+        "kind": "FunctionDef"
+      },
+      "output_is_reduced": {
+        "line": 54,
+        "end": 55,
+        "kind": "FunctionDef"
+      },
+      "prepare": {
+        "line": 57,
+        "end": 205,
+        "kind": "FunctionDef"
+      },
+      "finalize": {
+        "line": 207,
+        "end": 245,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/config.py": {
+      "_get_config_dtype_str": {
+        "line": 50,
+        "end": 79,
+        "kind": "FunctionDef"
+      },
+      "_quant_flags_to_group_shape": {
+        "line": 82,
+        "end": 108,
+        "kind": "FunctionDef"
+      },
+      "RoutedScaleMode": {
+        "line": 111,
+        "end": 128,
+        "kind": "ClassDef"
+      },
+      "RoutingMethodType": {
+        "line": 133,
+        "end": 160,
+        "kind": "ClassDef"
+      },
+      "get_routing_method_type": {
+        "line": 163,
+        "end": 199,
+        "kind": "FunctionDef"
+      },
+      "FusedMoEQuantDesc": {
+        "line": 203,
+        "end": 235,
+        "kind": "ClassDef"
+      },
+      "FusedMoEQuantConfig": {
+        "line": 241,
+        "end": 646,
+        "kind": "ClassDef"
+      },
+      "fp8_w8a8_moe_quant_config": {
+        "line": 649,
+        "end": 688,
+        "kind": "FunctionDef"
+      },
+      "int8_w8a8_moe_quant_config": {
+        "line": 691,
+        "end": 713,
+        "kind": "FunctionDef"
+      },
+      "gptq_marlin_moe_quant_config": {
+        "line": 716,
+        "end": 747,
+        "kind": "FunctionDef"
+      },
+      "mxfp4_w4a16_moe_quant_config": {
+        "line": 750,
+        "end": 768,
+        "kind": "FunctionDef"
+      },
+      "mxfp4_mxfp8_moe_quant_config": {
+        "line": 771,
+        "end": 796,
+        "kind": "FunctionDef"
+      },
+      "mxfp4_w4a8_moe_quant_config": {
+        "line": 799,
+        "end": 816,
+        "kind": "FunctionDef"
+      },
+      "ocp_mx_moe_quant_config": {
+        "line": 819,
+        "end": 850,
+        "kind": "FunctionDef"
+      },
+      "nvfp4_moe_quant_config": {
+        "line": 853,
+        "end": 885,
+        "kind": "FunctionDef"
+      },
+      "mxfp4_moe_quant_config": {
+        "line": 888,
+        "end": 903,
+        "kind": "FunctionDef"
+      },
+      "nvfp4_w4a16_moe_quant_config": {
+        "line": 906,
+        "end": 926,
+        "kind": "FunctionDef"
+      },
+      "int4_w4a16_moe_quant_config": {
+        "line": 929,
+        "end": 953,
+        "kind": "FunctionDef"
+      },
+      "fp8_w8a16_moe_quant_config": {
+        "line": 956,
+        "end": 991,
+        "kind": "FunctionDef"
+      },
+      "int8_w8a16_moe_quant_config": {
+        "line": 994,
+        "end": 1018,
+        "kind": "FunctionDef"
+      },
+      "int4_w4afp8_moe_quant_config": {
+        "line": 1021,
+        "end": 1041,
+        "kind": "FunctionDef"
+      },
+      "biased_moe_quant_config": {
+        "line": 1044,
+        "end": 1064,
+        "kind": "FunctionDef"
+      },
+      "FusedMoEParallelConfig": {
+        "line": 1072,
+        "end": 1341,
+        "kind": "ClassDef"
+      },
+      "FusedMoEConfig": {
+        "line": 1352,
+        "end": 1701,
+        "kind": "ClassDef"
+      },
+      "scales_output": {
+        "line": 127,
+        "end": 128,
+        "kind": "FunctionDef"
+      },
+      "__post_init__": {
+        "line": 1432,
+        "end": 1494,
+        "kind": "FunctionDef"
+      },
+      "quant_dtype": {
+        "line": 307,
+        "end": 308,
+        "kind": "FunctionDef"
+      },
+      "weight_quant_dtype": {
+        "line": 311,
+        "end": 312,
+        "kind": "FunctionDef"
+      },
+      "is_quantized": {
+        "line": 315,
+        "end": 316,
+        "kind": "FunctionDef"
+      },
+      "is_per_act_token": {
+        "line": 319,
+        "end": 320,
+        "kind": "FunctionDef"
+      },
+      "per_act_token_quant": {
+        "line": 323,
+        "end": 324,
+        "kind": "FunctionDef"
+      },
+      "per_out_ch_quant": {
+        "line": 327,
+        "end": 328,
+        "kind": "FunctionDef"
+      },
+      "is_per_tensor": {
+        "line": 331,
+        "end": 332,
+        "kind": "FunctionDef"
+      },
+      "block_shape": {
+        "line": 335,
+        "end": 343,
+        "kind": "FunctionDef"
+      },
+      "is_block_quantized": {
+        "line": 346,
+        "end": 347,
+        "kind": "FunctionDef"
+      },
+      "act_scale_is_tensor_wide": {
+        "line": 349,
+        "end": 369,
+        "kind": "FunctionDef"
+      },
+      "a1_scale": {
+        "line": 372,
+        "end": 374,
+        "kind": "FunctionDef"
+      },
+      "a1_gscale": {
+        "line": 377,
+        "end": 378,
+        "kind": "FunctionDef"
+      },
+      "a2_scale": {
+        "line": 381,
+        "end": 383,
+        "kind": "FunctionDef"
+      },
+      "a2_gscale": {
+        "line": 386,
+        "end": 387,
+        "kind": "FunctionDef"
+      },
+      "w1_scale": {
+        "line": 390,
+        "end": 392,
+        "kind": "FunctionDef"
+      },
+      "w1_zp": {
+        "line": 395,
+        "end": 396,
+        "kind": "FunctionDef"
+      },
+      "w1_bias": {
+        "line": 399,
+        "end": 400,
+        "kind": "FunctionDef"
+      },
+      "w1_precision": {
+        "line": 403,
+        "end": 405,
+        "kind": "FunctionDef"
+      },
+      "g1_alphas": {
+        "line": 408,
+        "end": 409,
+        "kind": "FunctionDef"
+      },
+      "w2_scale": {
+        "line": 412,
+        "end": 414,
+        "kind": "FunctionDef"
+      },
+      "w2_zp": {
+        "line": 417,
+        "end": 418,
+        "kind": "FunctionDef"
+      },
+      "w2_bias": {
+        "line": 421,
+        "end": 422,
+        "kind": "FunctionDef"
+      },
+      "w2_precision": {
+        "line": 425,
+        "end": 427,
+        "kind": "FunctionDef"
+      },
+      "g2_alphas": {
+        "line": 430,
+        "end": 431,
+        "kind": "FunctionDef"
+      },
+      "use_fp8_w8a8": {
+        "line": 434,
+        "end": 435,
+        "kind": "FunctionDef"
+      },
+      "use_int8_w8a8": {
+        "line": 438,
+        "end": 439,
+        "kind": "FunctionDef"
+      },
+      "use_int8_w8a16": {
+        "line": 442,
+        "end": 443,
+        "kind": "FunctionDef"
+      },
+      "use_fp8_w8a16": {
+        "line": 446,
+        "end": 447,
+        "kind": "FunctionDef"
+      },
+      "use_int4_w4a16": {
+        "line": 450,
+        "end": 451,
+        "kind": "FunctionDef"
+      },
+      "use_nvfp4_w4a16": {
+        "line": 454,
+        "end": 455,
+        "kind": "FunctionDef"
+      },
+      "ocp_mx_scheme": {
+        "line": 458,
+        "end": 474,
+        "kind": "FunctionDef"
+      },
+      "use_mxfp4_w4a16": {
+        "line": 477,
+        "end": 478,
+        "kind": "FunctionDef"
+      },
+      "use_mxfp4_w4a4": {
+        "line": 481,
+        "end": 482,
+        "kind": "FunctionDef"
+      },
+      "use_nvfp4_w4a4": {
+        "line": 485,
+        "end": 486,
+        "kind": "FunctionDef"
+      },
+      "use_mxfp4_w4a8": {
+        "line": 489,
+        "end": 490,
+        "kind": "FunctionDef"
+      },
+      "config_name": {
+        "line": 492,
+        "end": 504,
+        "kind": "FunctionDef"
+      },
+      "scale_shape": {
+        "line": 506,
+        "end": 525,
+        "kind": "FunctionDef"
+      },
+      "batched_scale_shape": {
+        "line": 527,
+        "end": 541,
+        "kind": "FunctionDef"
+      },
+      "make": {
+        "line": 1193,
+        "end": 1323,
+        "kind": "FunctionDef"
+      },
+      "is_sequence_parallel": {
+        "line": 1551,
+        "end": 1552,
+        "kind": "FunctionDef"
+      },
+      "use_all2all_kernels": {
+        "line": 1093,
+        "end": 1096,
+        "kind": "FunctionDef"
+      },
+      "use_deepep_ht_kernels": {
+        "line": 1648,
+        "end": 1649,
+        "kind": "FunctionDef"
+      },
+      "use_deepep_ll_kernels": {
+        "line": 1652,
+        "end": 1653,
+        "kind": "FunctionDef"
+      },
+      "use_fi_nvl_two_sided_kernels": {
+        "line": 1668,
+        "end": 1669,
+        "kind": "FunctionDef"
+      },
+      "use_fi_nvl_one_sided_kernels": {
+        "line": 1672,
+        "end": 1673,
+        "kind": "FunctionDef"
+      },
+      "needs_round_robin_routing_tables": {
+        "line": 1700,
+        "end": 1701,
+        "kind": "FunctionDef"
+      },
+      "use_ag_rs_all2all_kernels": {
+        "line": 1676,
+        "end": 1677,
+        "kind": "FunctionDef"
+      },
+      "use_passthrough_all2all": {
+        "line": 1656,
+        "end": 1657,
+        "kind": "FunctionDef"
+      },
+      "use_alltoall_batched_kernels": {
+        "line": 1680,
+        "end": 1681,
+        "kind": "FunctionDef"
+      },
+      "use_mori_epv1_kernels": {
+        "line": 1660,
+        "end": 1661,
+        "kind": "FunctionDef"
+      },
+      "use_mori_epv2_kernels": {
+        "line": 1664,
+        "end": 1665,
+        "kind": "FunctionDef"
+      },
+      "use_mooncake_ep_kernels": {
+        "line": 1684,
+        "end": 1685,
+        "kind": "FunctionDef"
+      },
+      "use_nixl_ep_kernels": {
+        "line": 1688,
+        "end": 1689,
+        "kind": "FunctionDef"
+      },
+      "use_deepep_v2_kernels": {
+        "line": 1692,
+        "end": 1693,
+        "kind": "FunctionDef"
+      },
+      "use_moonep_kernels": {
+        "line": 1696,
+        "end": 1697,
+        "kind": "FunctionDef"
+      },
+      "flatten_tp_across_dp_and_pcp": {
+        "line": 1182,
+        "end": 1190,
+        "kind": "FunctionDef"
+      },
+      "make_no_parallel": {
+        "line": 1326,
+        "end": 1341,
+        "kind": "FunctionDef"
+      },
+      "use_batched_activation_format": {
+        "line": 1497,
+        "end": 1498,
+        "kind": "FunctionDef"
+      },
+      "activation_format": {
+        "line": 1501,
+        "end": 1519,
+        "kind": "FunctionDef"
+      },
+      "is_act_and_mul": {
+        "line": 1522,
+        "end": 1523,
+        "kind": "FunctionDef"
+      },
+      "w13_num_shards": {
+        "line": 1526,
+        "end": 1528,
+        "kind": "FunctionDef"
+      },
+      "tp_size": {
+        "line": 1531,
+        "end": 1532,
+        "kind": "FunctionDef"
+      },
+      "dp_size": {
+        "line": 1535,
+        "end": 1536,
+        "kind": "FunctionDef"
+      },
+      "pcp_size": {
+        "line": 1539,
+        "end": 1540,
+        "kind": "FunctionDef"
+      },
+      "ep_size": {
+        "line": 1543,
+        "end": 1544,
+        "kind": "FunctionDef"
+      },
+      "sp_size": {
+        "line": 1547,
+        "end": 1548,
+        "kind": "FunctionDef"
+      },
+      "tp_rank": {
+        "line": 1555,
+        "end": 1556,
+        "kind": "FunctionDef"
+      },
+      "dp_rank": {
+        "line": 1559,
+        "end": 1560,
+        "kind": "FunctionDef"
+      },
+      "pcp_rank": {
+        "line": 1563,
+        "end": 1564,
+        "kind": "FunctionDef"
+      },
+      "ep_rank": {
+        "line": 1567,
+        "end": 1568,
+        "kind": "FunctionDef"
+      },
+      "use_ep": {
+        "line": 1571,
+        "end": 1572,
+        "kind": "FunctionDef"
+      },
+      "use_deferred_moe_finalize": {
+        "line": 1575,
+        "end": 1592,
+        "kind": "FunctionDef"
+      },
+      "defer_moe_finalize": {
+        "line": 1594,
+        "end": 1627,
+        "kind": "FunctionDef"
+      },
+      "should_defer_moe_finalize": {
+        "line": 1629,
+        "end": 1636,
+        "kind": "FunctionDef"
+      },
+      "limit_deferred_moe_finalize": {
+        "line": 1638,
+        "end": 1645,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/config/parallel.py": {
+      "get_min_num_redundant_experts": {
+        "line": 39,
+        "end": 41,
+        "kind": "FunctionDef"
+      },
+      "_is_gb200_gb300_or_vr200": {
+        "line": 76,
+        "end": 87,
+        "kind": "FunctionDef"
+      },
+      "_is_hgx_b200_or_b300": {
+        "line": 91,
+        "end": 102,
+        "kind": "FunctionDef"
+      },
+      "_prefers_one_sided_all2all": {
+        "line": 105,
+        "end": 126,
+        "kind": "FunctionDef"
+      },
+      "_resolve_all2all_backend": {
+        "line": 129,
+        "end": 168,
+        "kind": "FunctionDef"
+      },
+      "EPLBConfig": {
+        "line": 172,
+        "end": 245,
+        "kind": "ClassDef"
+      },
+      "ParallelConfig": {
+        "line": 249,
+        "end": 1456,
+        "kind": "ClassDef"
+      },
+      "resolve_mori_all2all": {
+        "line": 1459,
+        "end": 1487,
+        "kind": "FunctionDef"
+      },
+      "_resolve_mori_ep_v2": {
+        "line": 1490,
+        "end": 1522,
+        "kind": "FunctionDef"
+      },
+      "_ep_spans_hosts": {
+        "line": 1529,
+        "end": 1538,
+        "kind": "FunctionDef"
+      },
+      "_mori_epv2_unsupported_reason": {
+        "line": 1541,
+        "end": 1574,
+        "kind": "FunctionDef"
+      },
+      "_quantizes_activations_per_tensor": {
+        "line": 1577,
+        "end": 1601,
+        "kind": "FunctionDef"
+      },
+      "migration_batching_enabled": {
+        "line": 243,
+        "end": 245,
+        "kind": "FunctionDef"
+      },
+      "_skip_none_validation": {
+        "line": 650,
+        "end": 652,
+        "kind": "FunctionDef"
+      },
+      "_validate_numa_bind_nodes": {
+        "line": 656,
+        "end": 663,
+        "kind": "FunctionDef"
+      },
+      "_validate_numa_bind_cpus": {
+        "line": 667,
+        "end": 689,
+        "kind": "FunctionDef"
+      },
+      "_validate_parallel_config": {
+        "line": 692,
+        "end": 781,
+        "kind": "FunctionDef"
+      },
+      "compute_eplb_num_redundant_experts": {
+        "line": 783,
+        "end": 815,
+        "kind": "FunctionDef"
+      },
+      "set_dcp_defaults": {
+        "line": 817,
+        "end": 830,
+        "kind": "FunctionDef"
+      },
+      "world_size_across_dp": {
+        "line": 833,
+        "end": 835,
+        "kind": "FunctionDef"
+      },
+      "pcp_shard_decode_requests": {
+        "line": 838,
+        "end": 848,
+        "kind": "FunctionDef"
+      },
+      "use_ubatching": {
+        "line": 851,
+        "end": 852,
+        "kind": "FunctionDef"
+      },
+      "num_ubatches": {
+        "line": 855,
+        "end": 856,
+        "kind": "FunctionDef"
+      },
+      "local_engines_only": {
+        "line": 859,
+        "end": 863,
+        "kind": "FunctionDef"
+      },
+      "cpu_distributed_timeout": {
+        "line": 866,
+        "end": 868,
+        "kind": "FunctionDef"
+      },
+      "effective_cpu_distributed_timeout": {
+        "line": 871,
+        "end": 880,
+        "kind": "FunctionDef"
+      },
+      "get_next_dp_init_port": {
+        "line": 882,
+        "end": 896,
+        "kind": "FunctionDef"
+      },
+      "_pick_stateless_dp_port": {
+        "line": 898,
+        "end": 923,
+        "kind": "FunctionDef"
+      },
+      "stateless_init_dp_group": {
+        "line": 933,
+        "end": 979,
+        "kind": "FunctionDef"
+      },
+      "use_sequence_parallel_moe": {
+        "line": 990,
+        "end": 1009,
+        "kind": "FunctionDef"
+      },
+      "use_all2all": {
+        "line": 1012,
+        "end": 1017,
+        "kind": "FunctionDef"
+      },
+      "use_batched_dp_moe": {
+        "line": 1020,
+        "end": 1032,
+        "kind": "FunctionDef"
+      },
+      "node_rank_within_dp": {
+        "line": 1035,
+        "end": 1036,
+        "kind": "FunctionDef"
+      },
+      "nnodes_within_dp": {
+        "line": 1039,
+        "end": 1063,
+        "kind": "FunctionDef"
+      },
+      "local_world_size": {
+        "line": 1066,
+        "end": 1067,
+        "kind": "FunctionDef"
+      },
+      "get_local_gpu_index": {
+        "line": 1069,
+        "end": 1083,
+        "kind": "FunctionDef"
+      },
+      "has_unfinished_dp": {
+        "line": 1086,
+        "end": 1094,
+        "kind": "FunctionDef"
+      },
+      "sync_dp_state": {
+        "line": 1096,
+        "end": 1146,
+        "kind": "FunctionDef"
+      },
+      "sync_kv_cache_memory_size": {
+        "line": 1149,
+        "end": 1156,
+        "kind": "FunctionDef"
+      },
+      "compile_factors": {
+        "line": 1158,
+        "end": 1218,
+        "kind": "FunctionDef"
+      },
+      "__post_init__": {
+        "line": 1220,
+        "end": 1375,
+        "kind": "FunctionDef"
+      },
+      "use_ray": {
+        "line": 1378,
+        "end": 1382,
+        "kind": "FunctionDef"
+      },
+      "_verify_args": {
+        "line": 1385,
+        "end": 1445,
+        "kind": "FunctionDef"
+      },
+      "reconfigure_for_independent_dp_rank": {
+        "line": 1447,
+        "end": 1456,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/distributed/eplb/eplb_state.py": {
+      "_compute_eplb_load_stats": {
+        "line": 69,
+        "end": 74,
+        "kind": "FunctionDef"
+      },
+      "_rank_load_imbalance": {
+        "line": 77,
+        "end": 109,
+        "kind": "FunctionDef"
+      },
+      "EplbModelState": {
+        "line": 113,
+        "end": 354,
+        "kind": "ClassDef"
+      },
+      "EplbState": {
+        "line": 357,
+        "end": 1389,
+        "kind": "ClassDef"
+      },
+      "EplbLayerState": {
+        "line": 1393,
+        "end": 1425,
+        "kind": "ClassDef"
+      },
+      "_node_count_with_rank_mapping": {
+        "line": 1428,
+        "end": 1462,
+        "kind": "FunctionDef"
+      },
+      "compute_logical_maps": {
+        "line": 1465,
+        "end": 1539,
+        "kind": "FunctionDef"
+      },
+      "_pad_out_tensor": {
+        "line": 1542,
+        "end": 1545,
+        "kind": "FunctionDef"
+      },
+      "_commit_eplb_maps_for_layer": {
+        "line": 255,
+        "end": 290,
+        "kind": "FunctionDef"
+      },
+      "_commit_eplb_maps": {
+        "line": 292,
+        "end": 327,
+        "kind": "FunctionDef"
+      },
+      "_move_to_workspace": {
+        "line": 329,
+        "end": 354,
+        "kind": "FunctionDef"
+      },
+      "__init__": {
+        "line": 362,
+        "end": 443,
+        "kind": "FunctionDef"
+      },
+      "build_initial_global_physical_to_logical_map": {
+        "line": 446,
+        "end": 463,
+        "kind": "FunctionDef"
+      },
+      "create_model_communicator": {
+        "line": 465,
+        "end": 485,
+        "kind": "FunctionDef"
+      },
+      "create_policy": {
+        "line": 487,
+        "end": 494,
+        "kind": "FunctionDef"
+      },
+      "add_model": {
+        "line": 496,
+        "end": 671,
+        "kind": "FunctionDef"
+      },
+      "prepare_forward": {
+        "line": 673,
+        "end": 704,
+        "kind": "FunctionDef"
+      },
+      "step": {
+        "line": 706,
+        "end": 855,
+        "kind": "FunctionDef"
+      },
+      "_async_rearrangement_in_progress": {
+        "line": 857,
+        "end": 860,
+        "kind": "FunctionDef"
+      },
+      "_warn_async_rearrangement_in_progress": {
+        "line": 862,
+        "end": 890,
+        "kind": "FunctionDef"
+      },
+      "_maybe_log_balancedness": {
+        "line": 892,
+        "end": 911,
+        "kind": "FunctionDef"
+      },
+      "_should_record_current_step": {
+        "line": 913,
+        "end": 933,
+        "kind": "FunctionDef"
+      },
+      "_update_layer_should_record": {
+        "line": 935,
+        "end": 943,
+        "kind": "FunctionDef"
+      },
+      "_propagate_shared_tensors": {
+        "line": 945,
+        "end": 975,
+        "kind": "FunctionDef"
+      },
+      "rearrange": {
+        "line": 977,
+        "end": 1171,
+        "kind": "FunctionDef"
+      },
+      "start_async_loop": {
+        "line": 1173,
+        "end": 1185,
+        "kind": "FunctionDef"
+      },
+      "stop_async_loop": {
+        "line": 1187,
+        "end": 1206,
+        "kind": "FunctionDef"
+      },
+      "drain_async": {
+        "line": 1208,
+        "end": 1245,
+        "kind": "FunctionDef"
+      },
+      "_all_ranks_result_ready": {
+        "line": 1247,
+        "end": 1263,
+        "kind": "FunctionDef"
+      },
+      "_allreduce_list": {
+        "line": 1265,
+        "end": 1278,
+        "kind": "FunctionDef"
+      },
+      "_sync_load_pass": {
+        "line": 1280,
+        "end": 1287,
+        "kind": "FunctionDef"
+      },
+      "from_mapping": {
+        "line": 1290,
+        "end": 1311,
+        "kind": "FunctionDef"
+      },
+      "update_mapping": {
+        "line": 1313,
+        "end": 1343,
+        "kind": "FunctionDef"
+      },
+      "reconfigure_physical_expert_slots": {
+        "line": 1345,
+        "end": 1370,
+        "kind": "FunctionDef"
+      },
+      "create_communicator": {
+        "line": 1372,
+        "end": 1381,
+        "kind": "FunctionDef"
+      },
+      "update_communicator": {
+        "line": 1383,
+        "end": 1389,
+        "kind": "FunctionDef"
+      },
+      "set_layer_state": {
+        "line": 1416,
+        "end": 1425,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/metrics/perf.py": {
+      "InvalidComponent": {
+        "line": 33,
+        "end": 38,
+        "kind": "ClassDef"
+      },
+      "DebugPerfStats": {
+        "line": 78,
+        "end": 86,
+        "kind": "ClassDef"
+      },
+      "PerfStats": {
+        "line": 90,
+        "end": 94,
+        "kind": "ClassDef"
+      },
+      "ExecutionContext": {
+        "line": 98,
+        "end": 197,
+        "kind": "ClassDef"
+      },
+      "ParsedArgs": {
+        "line": 200,
+        "end": 217,
+        "kind": "ClassDef"
+      },
+      "Parser": {
+        "line": 223,
+        "end": 228,
+        "kind": "ClassDef"
+      },
+      "ParserChain": {
+        "line": 231,
+        "end": 249,
+        "kind": "ClassDef"
+      },
+      "ComponentMetrics": {
+        "line": 255,
+        "end": 328,
+        "kind": "ClassDef"
+      },
+      "BaseConfigParser": {
+        "line": 334,
+        "end": 381,
+        "kind": "ClassDef"
+      },
+      "BaseAttentionConfigParser": {
+        "line": 387,
+        "end": 405,
+        "kind": "ClassDef"
+      },
+      "SlidingWindowAttentionParser": {
+        "line": 408,
+        "end": 452,
+        "kind": "ClassDef"
+      },
+      "AttentionQuantizationConfigParser": {
+        "line": 455,
+        "end": 475,
+        "kind": "ClassDef"
+      },
+      "AttentionDetectionParser": {
+        "line": 478,
+        "end": 489,
+        "kind": "ClassDef"
+      },
+      "AttentionMetrics": {
+        "line": 492,
+        "end": 730,
+        "kind": "ClassDef"
+      },
+      "MLADetectionParser": {
+        "line": 736,
+        "end": 746,
+        "kind": "ClassDef"
+      },
+      "MLAConfigParser": {
+        "line": 749,
+        "end": 771,
+        "kind": "ClassDef"
+      },
+      "MLAAttentionMetrics": {
+        "line": 774,
+        "end": 1005,
+        "kind": "ClassDef"
+      },
+      "BaseFfnConfigParser": {
+        "line": 1011,
+        "end": 1038,
+        "kind": "ClassDef"
+      },
+      "FfnParallelParser": {
+        "line": 1041,
+        "end": 1058,
+        "kind": "ClassDef"
+      },
+      "InterleaveMoeLayerStepParser": {
+        "line": 1061,
+        "end": 1084,
+        "kind": "ClassDef"
+      },
+      "MoeLayerFreqParser": {
+        "line": 1087,
+        "end": 1108,
+        "kind": "ClassDef"
+      },
+      "FfnQuantizationConfigParser": {
+        "line": 1111,
+        "end": 1132,
+        "kind": "ClassDef"
+      },
+      "FfnMetrics": {
+        "line": 1135,
+        "end": 1392,
+        "kind": "ClassDef"
+      },
+      "UnembedMetrics": {
+        "line": 1398,
+        "end": 1460,
+        "kind": "ClassDef"
+      },
+      "ModelMetrics": {
+        "line": 1466,
+        "end": 1592,
+        "kind": "ClassDef"
+      },
+      "PerfMetricsDebugLogging": {
+        "line": 1598,
+        "end": 1670,
+        "kind": "ClassDef"
+      },
+      "PerfMetricsLogging": {
+        "line": 1673,
+        "end": 1736,
+        "kind": "ClassDef"
+      },
+      "PerfMetricsProm": {
+        "line": 1742,
+        "end": 1809,
+        "kind": "ClassDef"
+      },
+      "get_required": {
+        "line": 1815,
+        "end": 1819,
+        "kind": "FunctionDef"
+      },
+      "getattr_from_list": {
+        "line": 1822,
+        "end": 1828,
+        "kind": "FunctionDef"
+      },
+      "add": {
+        "line": 126,
+        "end": 138,
+        "kind": "FunctionDef"
+      },
+      "total_num_tokens": {
+        "line": 140,
+        "end": 142,
+        "kind": "FunctionDef"
+      },
+      "total_token_context_product": {
+        "line": 144,
+        "end": 157,
+        "kind": "FunctionDef"
+      },
+      "prefill_context_len_for_window": {
+        "line": 159,
+        "end": 167,
+        "kind": "FunctionDef"
+      },
+      "decode_context_len_for_window": {
+        "line": 169,
+        "end": 177,
+        "kind": "FunctionDef"
+      },
+      "num_logits_tokens": {
+        "line": 179,
+        "end": 185,
+        "kind": "FunctionDef"
+      },
+      "from_single_request": {
+        "line": 188,
+        "end": 197,
+        "kind": "FunctionDef"
+      },
+      "__getattr__": {
+        "line": 210,
+        "end": 211,
+        "kind": "FunctionDef"
+      },
+      "__setattr__": {
+        "line": 213,
+        "end": 214,
+        "kind": "FunctionDef"
+      },
+      "model_dump": {
+        "line": 216,
+        "end": 217,
+        "kind": "FunctionDef"
+      },
+      "parse": {
+        "line": 1117,
+        "end": 1132,
+        "kind": "FunctionDef"
+      },
+      "__init__": {
+        "line": 1758,
+        "end": 1798,
+        "kind": "FunctionDef"
+      },
+      "add_parser": {
+        "line": 241,
+        "end": 242,
+        "kind": "FunctionDef"
+      },
+      "component_type": {
+        "line": 1408,
+        "end": 1410,
+        "kind": "FunctionDef"
+      },
+      "get_parser": {
+        "line": 1413,
+        "end": 1417,
+        "kind": "FunctionDef"
+      },
+      "__init_subclass__": {
+        "line": 281,
+        "end": 282,
+        "kind": "FunctionDef"
+      },
+      "from_vllm_config": {
+        "line": 285,
+        "end": 294,
+        "kind": "FunctionDef"
+      },
+      "registered_metrics": {
+        "line": 297,
+        "end": 298,
+        "kind": "FunctionDef"
+      },
+      "get_num_flops_breakdown": {
+        "line": 1502,
+        "end": 1511,
+        "kind": "FunctionDef"
+      },
+      "get_read_bytes_breakdown": {
+        "line": 1513,
+        "end": 1522,
+        "kind": "FunctionDef"
+      },
+      "get_write_bytes_breakdown": {
+        "line": 1524,
+        "end": 1533,
+        "kind": "FunctionDef"
+      },
+      "get_num_flops": {
+        "line": 1493,
+        "end": 1494,
+        "kind": "FunctionDef"
+      },
+      "get_read_bytes": {
+        "line": 1496,
+        "end": 1497,
+        "kind": "FunctionDef"
+      },
+      "get_write_bytes": {
+        "line": 1499,
+        "end": 1500,
+        "kind": "FunctionDef"
+      },
+      "_layer_counts": {
+        "line": 534,
+        "end": 560,
+        "kind": "FunctionDef"
+      },
+      "validate_moe_fields": {
+        "line": 1166,
+        "end": 1172,
+        "kind": "FunctionDef"
+      },
+      "is_enabled": {
+        "line": 1490,
+        "end": 1491,
+        "kind": "FunctionDef"
+      },
+      "get_step_perf_stats_per_gpu": {
+        "line": 1535,
+        "end": 1592,
+        "kind": "FunctionDef"
+      },
+      "reset": {
+        "line": 1684,
+        "end": 1692,
+        "kind": "FunctionDef"
+      },
+      "observe": {
+        "line": 1800,
+        "end": 1809,
+        "kind": "FunctionDef"
+      },
+      "log": {
+        "line": 1703,
+        "end": 1736,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/worker/gpu_worker.py": {
+      "_bound_model_loader": {
+        "line": 148,
+        "end": 150,
+        "kind": "FunctionDef"
+      },
+      "_min_across_ranks": {
+        "line": 153,
+        "end": 156,
+        "kind": "FunctionDef"
+      },
+      "_num_workspace_lanes": {
+        "line": 159,
+        "end": 163,
+        "kind": "FunctionDef"
+      },
+      "maybe_rocm_profiling_fallback": {
+        "line": 166,
+        "end": 190,
+        "kind": "FunctionDef"
+      },
+      "Worker": {
+        "line": 204,
+        "end": 1895,
+        "kind": "ClassDef"
+      },
+      "init_worker_distributed_environment": {
+        "line": 1898,
+        "end": 1940,
+        "kind": "FunctionDef"
+      },
+      "__init__": {
+        "line": 205,
+        "end": 259,
+        "kind": "FunctionDef"
+      },
+      "_validate_triton": {
+        "line": 261,
+        "end": 264,
+        "kind": "FunctionDef"
+      },
+      "_validate_profiler_config": {
+        "line": 266,
+        "end": 267,
+        "kind": "FunctionDef"
+      },
+      "_make_elastic_ep_executor": {
+        "line": 269,
+        "end": 273,
+        "kind": "FunctionDef"
+      },
+      "sleep_mode_backend": {
+        "line": 276,
+        "end": 285,
+        "kind": "FunctionDef"
+      },
+      "_get_sleep_parameters": {
+        "line": 287,
+        "end": 297,
+        "kind": "FunctionDef"
+      },
+      "_discardable_parameters": {
+        "line": 299,
+        "end": 320,
+        "kind": "FunctionDef"
+      },
+      "sleep": {
+        "line": 322,
+        "end": 361,
+        "kind": "FunctionDef"
+      },
+      "wake_up": {
+        "line": 363,
+        "end": 378,
+        "kind": "FunctionDef"
+      },
+      "discard": {
+        "line": 380,
+        "end": 387,
+        "kind": "FunctionDef"
+      },
+      "checkpoint_prepare": {
+        "line": 389,
+        "end": 393,
+        "kind": "FunctionDef"
+      },
+      "checkpoint_restore": {
+        "line": 395,
+        "end": 401,
+        "kind": "FunctionDef"
+      },
+      "_weight_checksum_prefix": {
+        "line": 403,
+        "end": 409,
+        "kind": "FunctionDef"
+      },
+      "compute_weight_checksums": {
+        "line": 411,
+        "end": 414,
+        "kind": "FunctionDef"
+      },
+      "reset_weights": {
+        "line": 416,
+        "end": 417,
+        "kind": "FunctionDef"
+      },
+      "_maybe_get_memory_pool_context": {
+        "line": 419,
+        "end": 435,
+        "kind": "FunctionDef"
+      },
+      "_scoped_allocator_max_split": {
+        "line": 438,
+        "end": 464,
+        "kind": "FunctionDef"
+      },
+      "init_device": {
+        "line": 467,
+        "end": 584,
+        "kind": "FunctionDef"
+      },
+      "_init_workspace_and_model_runner": {
+        "line": 586,
+        "end": 604,
+        "kind": "FunctionDef"
+      },
+      "_make_model_runner": {
+        "line": 606,
+        "end": 614,
+        "kind": "FunctionDef"
+      },
+      "handle_ft_command": {
+        "line": 616,
+        "end": 618,
+        "kind": "FunctionDef"
+      },
+      "load_model": {
+        "line": 622,
+        "end": 662,
+        "kind": "FunctionDef"
+      },
+      "update_config": {
+        "line": 664,
+        "end": 679,
+        "kind": "FunctionDef"
+      },
+      "reload_weights": {
+        "line": 681,
+        "end": 701,
+        "kind": "FunctionDef"
+      },
+      "set_kv_cache_reclaimable": {
+        "line": 703,
+        "end": 706,
+        "kind": "FunctionDef"
+      },
+      "_reserve_dbo_workspaces": {
+        "line": 708,
+        "end": 711,
+        "kind": "FunctionDef"
+      },
+      "determine_available_memory": {
+        "line": 714,
+        "end": 884,
+        "kind": "FunctionDef"
+      },
+      "get_kv_connector_handshake_metadata": {
+        "line": 886,
+        "end": 912,
+        "kind": "FunctionDef"
+      },
+      "get_kv_cache_layer_configs": {
+        "line": 914,
+        "end": 915,
+        "kind": "FunctionDef"
+      },
+      "update_max_model_len": {
+        "line": 917,
+        "end": 927,
+        "kind": "FunctionDef"
+      },
+      "initialize_from_config": {
+        "line": 930,
+        "end": 1007,
+        "kind": "FunctionDef"
+      },
+      "extensible_kv_cache_unsupported_reason": {
+        "line": 1009,
+        "end": 1017,
+        "kind": "FunctionDef"
+      },
+      "disable_extensible_kv_cache": {
+        "line": 1019,
+        "end": 1021,
+        "kind": "FunctionDef"
+      },
+      "_resolve_requested_memory": {
+        "line": 1023,
+        "end": 1036,
+        "kind": "FunctionDef"
+      },
+      "extend_kv_cache": {
+        "line": 1038,
+        "end": 1045,
+        "kind": "FunctionDef"
+      },
+      "compile_or_warm_up_model": {
+        "line": 1048,
+        "end": 1051,
+        "kind": "FunctionDef"
+      },
+      "_compile_or_warm_up_model": {
+        "line": 1053,
+        "end": 1289,
+        "kind": "FunctionDef"
+      },
+      "_maybe_activate_jit_monitor": {
+        "line": 1291,
+        "end": 1303,
+        "kind": "FunctionDef"
+      },
+      "_get_cudagraph_capture_context": {
+        "line": 1305,
+        "end": 1315,
+        "kind": "FunctionDef"
+      },
+      "reset_mm_cache": {
+        "line": 1317,
+        "end": 1318,
+        "kind": "FunctionDef"
+      },
+      "reset_encoder_cache": {
+        "line": 1320,
+        "end": 1321,
+        "kind": "FunctionDef"
+      },
+      "get_model": {
+        "line": 1323,
+        "end": 1324,
+        "kind": "FunctionDef"
+      },
+      "get_draft_model": {
+        "line": 1326,
+        "end": 1327,
+        "kind": "FunctionDef"
+      },
+      "supports_draft_weight_updates": {
+        "line": 1329,
+        "end": 1339,
+        "kind": "FunctionDef"
+      },
+      "_set_draft_weight_update_target": {
+        "line": 1341,
+        "end": 1359,
+        "kind": "FunctionDef"
+      },
+      "get_supported_tasks": {
+        "line": 1361,
+        "end": 1362,
+        "kind": "FunctionDef"
+      },
+      "get_compilation_match_table": {
+        "line": 1364,
+        "end": 1367,
+        "kind": "FunctionDef"
+      },
+      "get_encoder_timing_stats": {
+        "line": 1369,
+        "end": 1371,
+        "kind": "FunctionDef"
+      },
+      "annotate_profile": {
+        "line": 1373,
+        "end": 1485,
+        "kind": "FunctionDef"
+      },
+      "sample_tokens": {
+        "line": 1490,
+        "end": 1493,
+        "kind": "FunctionDef"
+      },
+      "execute_model": {
+        "line": 1498,
+        "end": 1535,
+        "kind": "FunctionDef"
+      },
+      "next_kv_transfer_poll_time": {
+        "line": 1537,
+        "end": 1538,
+        "kind": "FunctionDef"
+      },
+      "poll_kv_transfers": {
+        "line": 1540,
+        "end": 1541,
+        "kind": "FunctionDef"
+      },
+      "take_draft_token_ids": {
+        "line": 1543,
+        "end": 1544,
+        "kind": "FunctionDef"
+      },
+      "profile": {
+        "line": 1546,
+        "end": 1605,
+        "kind": "FunctionDef"
+      },
+      "randomize_dummy_inputs": {
+        "line": 1608,
+        "end": 1613,
+        "kind": "FunctionDef"
+      },
+      "execute_dummy_batch": {
+        "line": 1616,
+        "end": 1622,
+        "kind": "FunctionDef"
+      },
+      "probe_forward": {
+        "line": 1624,
+        "end": 1639,
+        "kind": "FunctionDef"
+      },
+      "add_lora": {
+        "line": 1641,
+        "end": 1642,
+        "kind": "FunctionDef"
+      },
+      "remove_lora": {
+        "line": 1644,
+        "end": 1645,
+        "kind": "FunctionDef"
+      },
+      "list_loras": {
+        "line": 1647,
+        "end": 1648,
+        "kind": "FunctionDef"
+      },
+      "pin_lora": {
+        "line": 1650,
+        "end": 1651,
+        "kind": "FunctionDef"
+      },
+      "check_health": {
+        "line": 1653,
+        "end": 1655,
+        "kind": "FunctionDef"
+      },
+      "save_sharded_state": {
+        "line": 1657,
+        "end": 1670,
+        "kind": "FunctionDef"
+      },
+      "save_tensorized_model": {
+        "line": 1672,
+        "end": 1677,
+        "kind": "FunctionDef"
+      },
+      "_check_weight_transfer_engine": {
+        "line": 1679,
+        "end": 1684,
+        "kind": "FunctionDef"
+      },
+      "init_weight_transfer_engine": {
+        "line": 1686,
+        "end": 1698,
+        "kind": "FunctionDef"
+      },
+      "shutdown_weight_transfer_engine": {
+        "line": 1700,
+        "end": 1707,
+        "kind": "FunctionDef"
+      },
+      "has_incomplete_weight_update": {
+        "line": 1709,
+        "end": 1710,
+        "kind": "FunctionDef"
+      },
+      "start_weight_update": {
+        "line": 1712,
+        "end": 1720,
+        "kind": "FunctionDef"
+      },
+      "start_draft_weight_update": {
+        "line": 1722,
+        "end": 1727,
+        "kind": "FunctionDef"
+      },
+      "_start_weight_update": {
+        "line": 1729,
+        "end": 1783,
+        "kind": "FunctionDef"
+      },
+      "update_weights": {
+        "line": 1785,
+        "end": 1819,
+        "kind": "FunctionDef"
+      },
+      "_end_weight_update": {
+        "line": 1821,
+        "end": 1829,
+        "kind": "FunctionDef"
+      },
+      "finish_weight_update": {
+        "line": 1831,
+        "end": 1856,
+        "kind": "FunctionDef"
+      },
+      "shutdown": {
+        "line": 1858,
+        "end": 1892,
+        "kind": "FunctionDef"
+      },
+      "elastic_ep_execute": {
+        "line": 1894,
+        "end": 1895,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/config/scheduler.py": {
+      "SchedulerConfig": {
+        "line": 24,
+        "end": 479,
+        "kind": "ClassDef"
+      },
+      "default_factory": {
+        "line": 320,
+        "end": 326,
+        "kind": "FunctionDef"
+      },
+      "get_scheduler_cls": {
+        "line": 328,
+        "end": 353,
+        "kind": "FunctionDef"
+      },
+      "compile_factors": {
+        "line": 355,
+        "end": 397,
+        "kind": "FunctionDef"
+      },
+      "_skip_none_validation": {
+        "line": 401,
+        "end": 403,
+        "kind": "FunctionDef"
+      },
+      "__post_init__": {
+        "line": 405,
+        "end": 432,
+        "kind": "FunctionDef"
+      },
+      "verify_max_model_len": {
+        "line": 434,
+        "end": 479,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/config/cache.py": {
+      "_layout_from_name": {
+        "line": 33,
+        "end": 41,
+        "kind": "FunctionDef"
+      },
+      "KVCacheDTypeHandler": {
+        "line": 78,
+        "end": 107,
+        "kind": "ClassDef"
+      },
+      "register_kv_cache_dtype": {
+        "line": 115,
+        "end": 159,
+        "kind": "FunctionDef"
+      },
+      "get_kv_cache_dtype_handler": {
+        "line": 162,
+        "end": 168,
+        "kind": "FunctionDef"
+      },
+      "is_known_kv_cache_dtype": {
+        "line": 171,
+        "end": 173,
+        "kind": "FunctionDef"
+      },
+      "CacheConfig": {
+        "line": 182,
+        "end": 534,
+        "kind": "ClassDef"
+      },
+      "torch_dtype": {
+        "line": 90,
+        "end": 98,
+        "kind": "FunctionDef"
+      },
+      "quant_mode": {
+        "line": 100,
+        "end": 107,
+        "kind": "FunctionDef"
+      },
+      "_decorate": {
+        "line": 142,
+        "end": 157,
+        "kind": "FunctionDef"
+      },
+      "device_memory_utilization": {
+        "line": 246,
+        "end": 247,
+        "kind": "FunctionDef"
+      },
+      "compile_factors": {
+        "line": 418,
+        "end": 460,
+        "kind": "FunctionDef"
+      },
+      "metrics_info": {
+        "line": 462,
+        "end": 465,
+        "kind": "FunctionDef"
+      },
+      "_skip_none_validation": {
+        "line": 475,
+        "end": 478,
+        "kind": "FunctionDef"
+      },
+      "_apply_block_size_default": {
+        "line": 481,
+        "end": 491,
+        "kind": "FunctionDef"
+      },
+      "resolved_gpu_memory_utilization": {
+        "line": 494,
+        "end": 500,
+        "kind": "FunctionDef"
+      },
+      "_validate_cache_dtype": {
+        "line": 504,
+        "end": 525,
+        "kind": "FunctionDef"
+      },
+      "get_resolved_kv_cache_layout": {
+        "line": 527,
+        "end": 534,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/engine/arg_utils.py": {
+      "parse_type": {
+        "line": 161,
+        "end": 170,
+        "kind": "FunctionDef"
+      },
+      "optional_type": {
+        "line": 173,
+        "end": 179,
+        "kind": "FunctionDef"
+      },
+      "union_dict_and_str": {
+        "line": 182,
+        "end": 185,
+        "kind": "FunctionDef"
+      },
+      "parse_reasoning_parser": {
+        "line": 188,
+        "end": 190,
+        "kind": "FunctionDef"
+      },
+      "is_type": {
+        "line": 193,
+        "end": 195,
+        "kind": "FunctionDef"
+      },
+      "is_dict_subclass": {
+        "line": 198,
+        "end": 207,
+        "kind": "FunctionDef"
+      },
+      "contains_type": {
+        "line": 210,
+        "end": 212,
+        "kind": "FunctionDef"
+      },
+      "get_type": {
+        "line": 215,
+        "end": 217,
+        "kind": "FunctionDef"
+      },
+      "literal_to_kwargs": {
+        "line": 220,
+        "end": 234,
+        "kind": "FunctionDef"
+      },
+      "collection_to_kwargs": {
+        "line": 237,
+        "end": 262,
+        "kind": "FunctionDef"
+      },
+      "is_not_builtin": {
+        "line": 265,
+        "end": 267,
+        "kind": "FunctionDef"
+      },
+      "get_type_hints": {
+        "line": 270,
+        "end": 285,
+        "kind": "FunctionDef"
+      },
+      "_maybe_add_docs_url": {
+        "line": 292,
+        "end": 300,
+        "kind": "FunctionDef"
+      },
+      "_expand_json_human_readable_numbers": {
+        "line": 303,
+        "end": 322,
+        "kind": "FunctionDef"
+      },
+      "_compute_kwargs": {
+        "line": 326,
+        "end": 442,
+        "kind": "FunctionDef"
+      },
+      "get_kwargs": {
+        "line": 445,
+        "end": 455,
+        "kind": "FunctionDef"
+      },
+      "EngineArgs": {
+        "line": 465,
+        "end": 3334,
+        "kind": "ClassDef"
+      },
+      "AsyncEngineArgs": {
+        "line": 3338,
+        "end": 3365,
+        "kind": "ClassDef"
+      },
+      "_raise_unsupported_error": {
+        "line": 3368,
+        "end": 3373,
+        "kind": "FunctionDef"
+      },
+      "_parse_type": {
+        "line": 162,
+        "end": 168,
+        "kind": "FunctionDef"
+      },
+      "_optional_type": {
+        "line": 174,
+        "end": 177,
+        "kind": "FunctionDef"
+      },
+      "__post_init__": {
+        "line": 886,
+        "end": 962,
+        "kind": "FunctionDef"
+      },
+      "add_cli_args": {
+        "line": 3344,
+        "end": 3365,
+        "kind": "FunctionDef"
+      },
+      "from_cli_args": {
+        "line": 2034,
+        "end": 2042,
+        "kind": "FunctionDef"
+      },
+      "create_model_config": {
+        "line": 2044,
+        "end": 2131,
+        "kind": "FunctionDef"
+      },
+      "validate_tensorizer_args": {
+        "line": 2133,
+        "end": 2140,
+        "kind": "FunctionDef"
+      },
+      "create_load_config": {
+        "line": 2142,
+        "end": 2165,
+        "kind": "FunctionDef"
+      },
+      "create_speculative_config": {
+        "line": 2167,
+        "end": 2206,
+        "kind": "FunctionDef"
+      },
+      "_resolve_device_ids": {
+        "line": 2208,
+        "end": 2247,
+        "kind": "FunctionDef"
+      },
+      "create_diffusion_config": {
+        "line": 2249,
+        "end": 2255,
+        "kind": "FunctionDef"
+      },
+      "create_watermark_config": {
+        "line": 2257,
+        "end": 2263,
+        "kind": "FunctionDef"
+      },
+      "create_structured_outputs_config": {
+        "line": 2265,
+        "end": 2282,
+        "kind": "FunctionDef"
+      },
+      "create_observability_config": {
+        "line": 2284,
+        "end": 2300,
+        "kind": "FunctionDef"
+      },
+      "create_logging_config": {
+        "line": 2302,
+        "end": 2306,
+        "kind": "FunctionDef"
+      },
+      "create_engine_config": {
+        "line": 2308,
+        "end": 3012,
+        "kind": "FunctionDef"
+      },
+      "_check_feature_supported": {
+        "line": 3014,
+        "end": 3031,
+        "kind": "FunctionDef"
+      },
+      "get_batch_defaults": {
+        "line": 3034,
+        "end": 3133,
+        "kind": "FunctionDef"
+      },
+      "_set_default_chunked_prefill_and_prefix_caching_args": {
+        "line": 3135,
+        "end": 3203,
+        "kind": "FunctionDef"
+      },
+      "_set_default_reasoning_config_args": {
+        "line": 3205,
+        "end": 3210,
+        "kind": "FunctionDef"
+      },
+      "_get_min_mm_batched_tokens": {
+        "line": 3213,
+        "end": 3243,
+        "kind": "FunctionDef"
+      },
+      "_set_default_max_num_seqs_and_batched_tokens_args": {
+        "line": 3245,
+        "end": 3334,
+        "kind": "FunctionDef"
+      },
+      "parse_dataclass": {
+        "line": 371,
+        "end": 376,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/metrics/loggers.py": {
+      "StatLoggerBase": {
+        "line": 55,
+        "end": 82,
+        "kind": "ClassDef"
+      },
+      "load_stat_logger_plugin_factories": {
+        "line": 85,
+        "end": 99,
+        "kind": "FunctionDef"
+      },
+      "AggregateStatLoggerBase": {
+        "line": 102,
+        "end": 110,
+        "kind": "ClassDef"
+      },
+      "LoggingStatLogger": {
+        "line": 113,
+        "end": 369,
+        "kind": "ClassDef"
+      },
+      "AggregatedLoggingStatLogger": {
+        "line": 372,
+        "end": 444,
+        "kind": "ClassDef"
+      },
+      "PerEngineStatLoggerAdapter": {
+        "line": 447,
+        "end": 484,
+        "kind": "ClassDef"
+      },
+      "PrometheusStatLogger": {
+        "line": 487,
+        "end": 1369,
+        "kind": "ClassDef"
+      },
+      "StatLoggerManager": {
+        "line": 1372,
+        "end": 1467,
+        "kind": "ClassDef"
+      },
+      "__init__": {
+        "line": 1384,
+        "end": 1433,
+        "kind": "FunctionDef"
+      },
+      "record": {
+        "line": 1435,
+        "end": 1450,
+        "kind": "FunctionDef"
+      },
+      "log_engine_initialized": {
+        "line": 1465,
+        "end": 1467,
+        "kind": "FunctionDef"
+      },
+      "log": {
+        "line": 1461,
+        "end": 1463,
+        "kind": "FunctionDef"
+      },
+      "record_sleep_state": {
+        "line": 1452,
+        "end": 1454,
+        "kind": "FunctionDef"
+      },
+      "record_admission_rejection": {
+        "line": 1456,
+        "end": 1459,
+        "kind": "FunctionDef"
+      },
+      "_reset": {
+        "line": 150,
+        "end": 158,
+        "kind": "FunctionDef"
+      },
+      "_enable_perf_stats": {
+        "line": 389,
+        "end": 391,
+        "kind": "FunctionDef"
+      },
+      "_track_iteration_stats": {
+        "line": 163,
+        "end": 169,
+        "kind": "FunctionDef"
+      },
+      "_get_throughput": {
+        "line": 171,
+        "end": 176,
+        "kind": "FunctionDef"
+      },
+      "log_prefix": {
+        "line": 386,
+        "end": 387,
+        "kind": "FunctionDef"
+      },
+      "_log_prefix_for_engine": {
+        "line": 182,
+        "end": 185,
+        "kind": "FunctionDef"
+      },
+      "_log_iteration_details": {
+        "line": 187,
+        "end": 191,
+        "kind": "FunctionDef"
+      },
+      "_log_iteration": {
+        "line": 193,
+        "end": 224,
+        "kind": "FunctionDef"
+      },
+      "_calc_throughput": {
+        "line": 265,
+        "end": 278,
+        "kind": "FunctionDef"
+      },
+      "aggregate_scheduler_stats": {
+        "line": 413,
+        "end": 432,
+        "kind": "FunctionDef"
+      },
+      "log_metrics_info": {
+        "line": 1128,
+        "end": 1150,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/v1/worker/iteration_timing.py": {
+      "_drop_on_cuda_error": {
+        "line": 43,
+        "end": 51,
+        "kind": "FunctionDef"
+      },
+      "_record_event": {
+        "line": 54,
+        "end": 59,
+        "kind": "FunctionDef"
+      },
+      "_TimedIteration": {
+        "line": 63,
+        "end": 84,
+        "kind": "ClassDef"
+      },
+      "IterationTimer": {
+        "line": 87,
+        "end": 126,
+        "kind": "ClassDef"
+      },
+      "_WithIterationRecords": {
+        "line": 129,
+        "end": 146,
+        "kind": "ClassDef"
+      },
+      "start_iteration_timing": {
+        "line": 149,
+        "end": 158,
+        "kind": "FunctionDef"
+      },
+      "finish_iteration_timing": {
+        "line": 161,
+        "end": 179,
+        "kind": "FunctionDef"
+      },
+      "time_dummy_batch": {
+        "line": 182,
+        "end": 198,
+        "kind": "FunctionDef"
+      },
+      "make_iteration_timer": {
+        "line": 201,
+        "end": 210,
+        "kind": "FunctionDef"
+      },
+      "read": {
+        "line": 70,
+        "end": 84,
+        "kind": "FunctionDef"
+      },
+      "__init__": {
+        "line": 132,
+        "end": 138,
+        "kind": "FunctionDef"
+      },
+      "start": {
+        "line": 98,
+        "end": 105,
+        "kind": "FunctionDef"
+      },
+      "finish": {
+        "line": 107,
+        "end": 115,
+        "kind": "FunctionDef"
+      },
+      "take_ready": {
+        "line": 117,
+        "end": 126,
+        "kind": "FunctionDef"
+      },
+      "get_output": {
+        "line": 140,
+        "end": 143,
+        "kind": "FunctionDef"
+      },
+      "get_kv_connector_output": {
+        "line": 145,
+        "end": 146,
+        "kind": "FunctionDef"
+      },
+      "wrapper": {
+        "line": 189,
+        "end": 196,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/benchmarks/forward/profile.py": {
+      "_match_back": {
+        "line": 39,
+        "end": 56,
+        "kind": "FunctionDef"
+      },
+      "short_name": {
+        "line": 59,
+        "end": 78,
+        "kind": "FunctionDef"
+      },
+      "summarize": {
+        "line": 81,
+        "end": 142,
+        "kind": "FunctionDef"
+      },
+      "profile_graph": {
+        "line": 145,
+        "end": 188,
+        "kind": "FunctionDef"
+      },
+      "format_summary": {
+        "line": 191,
+        "end": 203,
+        "kind": "FunctionDef"
+      },
+      "format_diff": {
+        "line": 206,
+        "end": 229,
+        "kind": "FunctionDef"
+      },
+      "main": {
+        "line": 232,
+        "end": 246,
+        "kind": "FunctionDef"
+      },
+      "run": {
+        "line": 160,
+        "end": 173,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py": {
+      "RoutingStrategy": {
+        "line": 17,
+        "end": 47,
+        "kind": "ClassDef"
+      },
+      "DistributionBasedRouting": {
+        "line": 50,
+        "end": 241,
+        "kind": "ClassDef"
+      },
+      "RoutingSimulator": {
+        "line": 244,
+        "end": 328,
+        "kind": "ClassDef"
+      },
+      "RoutingSimulatorRouter": {
+        "line": 331,
+        "end": 400,
+        "kind": "ClassDef"
+      },
+      "supports_monolithic_logits": {
+        "line": 130,
+        "end": 131,
+        "kind": "FunctionDef"
+      },
+      "generate_monolithic_logits": {
+        "line": 133,
+        "end": 146,
+        "kind": "FunctionDef"
+      },
+      "route_tokens": {
+        "line": 92,
+        "end": 127,
+        "kind": "FunctionDef"
+      },
+      "__init__": {
+        "line": 334,
+        "end": 355,
+        "kind": "FunctionDef"
+      },
+      "_validate_distribution_params": {
+        "line": 77,
+        "end": 90,
+        "kind": "FunctionDef"
+      },
+      "_sample_expert_ids": {
+        "line": 148,
+        "end": 179,
+        "kind": "FunctionDef"
+      },
+      "_sample_continuous_distribution": {
+        "line": 181,
+        "end": 195,
+        "kind": "FunctionDef"
+      },
+      "_normalize_samples": {
+        "line": 197,
+        "end": 206,
+        "kind": "FunctionDef"
+      },
+      "_generate_weights": {
+        "line": 208,
+        "end": 234,
+        "kind": "FunctionDef"
+      },
+      "get_distribution_info": {
+        "line": 236,
+        "end": 241,
+        "kind": "FunctionDef"
+      },
+      "register_strategy": {
+        "line": 264,
+        "end": 272,
+        "kind": "FunctionDef"
+      },
+      "get_available_strategies": {
+        "line": 275,
+        "end": 282,
+        "kind": "FunctionDef"
+      },
+      "get_strategy": {
+        "line": 285,
+        "end": 292,
+        "kind": "FunctionDef"
+      },
+      "simulate_routing": {
+        "line": 295,
+        "end": 328,
+        "kind": "FunctionDef"
+      },
+      "routing_method_type": {
+        "line": 358,
+        "end": 359,
+        "kind": "FunctionDef"
+      },
+      "kernel_routing_method_type": {
+        "line": 362,
+        "end": 363,
+        "kind": "FunctionDef"
+      },
+      "supports_monolithic_kernels": {
+        "line": 366,
+        "end": 367,
+        "kind": "FunctionDef"
+      },
+      "prepare_monolithic_logits": {
+        "line": 369,
+        "end": 370,
+        "kind": "FunctionDef"
+      },
+      "prepare_monolithic_bias": {
+        "line": 372,
+        "end": 383,
+        "kind": "FunctionDef"
+      },
+      "_compute_routing": {
+        "line": 385,
+        "end": 400,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/model_executor/layers/fused_moe/routed_experts_capturer.py": {
+      "RoutedExpertsCaptureSource": {
+        "line": 26,
+        "end": 28,
+        "kind": "ClassDef"
+      },
+      "RoutedExpertsRowRestorer": {
+        "line": 32,
+        "end": 43,
+        "kind": "ClassDef"
+      },
+      "_get_routed_experts_shape": {
+        "line": 46,
+        "end": 62,
+        "kind": "FunctionDef"
+      },
+      "_routed_experts_dtype_name": {
+        "line": 65,
+        "end": 66,
+        "kind": "FunctionDef"
+      },
+      "get_routed_experts_bytes_per_token": {
+        "line": 69,
+        "end": 74,
+        "kind": "FunctionDef"
+      },
+      "RoutedExpertsCapturer": {
+        "line": 77,
+        "end": 198,
+        "kind": "ClassDef"
+      },
+      "RoutedExpertsSink": {
+        "line": 201,
+        "end": 215,
+        "kind": "ClassDef"
+      },
+      "bind_routed_experts_capturer": {
+        "line": 218,
+        "end": 269,
+        "kind": "FunctionDef"
+      },
+      "restore_routed_experts_rows": {
+        "line": 33,
+        "end": 43,
+        "kind": "FunctionDef"
+      },
+      "__init__": {
+        "line": 205,
+        "end": 215,
+        "kind": "FunctionDef"
+      },
+      "capture": {
+        "line": 123,
+        "end": 135,
+        "kind": "FunctionDef"
+      },
+      "_restore_local_topk_ids": {
+        "line": 137,
+        "end": 194,
+        "kind": "FunctionDef"
+      },
+      "snapshot_routing_data": {
+        "line": 196,
+        "end": 198,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/entrypoints/openai/chat_completion/api_router.py": {
+      "chat": {
+        "line": 32,
+        "end": 33,
+        "kind": "FunctionDef"
+      },
+      "batch_chat": {
+        "line": 36,
+        "end": 37,
+        "kind": "FunctionDef"
+      },
+      "create_chat_completion": {
+        "line": 56,
+        "end": 82,
+        "kind": "AsyncFunctionDef"
+      },
+      "create_batch_chat_completion": {
+        "line": 98,
+        "end": 110,
+        "kind": "AsyncFunctionDef"
+      },
+      "attach_router": {
+        "line": 113,
+        "end": 114,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/config/profiler.py": {
+      "validate_profile_prefix": {
+        "line": 23,
+        "end": 37,
+        "kind": "FunctionDef"
+      },
+      "validate_profile_iteration_bounds": {
+        "line": 40,
+        "end": 48,
+        "kind": "FunctionDef"
+      },
+      "_is_uri_path": {
+        "line": 51,
+        "end": 62,
+        "kind": "FunctionDef"
+      },
+      "ProfilerConfig": {
+        "line": 66,
+        "end": 302,
+        "kind": "ClassDef"
+      },
+      "should_profile_frontend": {
+        "line": 165,
+        "end": 172,
+        "kind": "FunctionDef"
+      },
+      "compile_factors": {
+        "line": 195,
+        "end": 202,
+        "kind": "FunctionDef"
+      },
+      "_validate_profiler_config": {
+        "line": 205,
+        "end": 302,
+        "kind": "FunctionDef"
+      }
+    },
+    "vllm:vllm/config/observability.py": {
+      "ObservabilityConfig": {
+        "line": 22,
+        "end": 237,
+        "kind": "ClassDef"
+      },
+      "show_hidden_metrics": {
+        "line": 34,
+        "end": 38,
+        "kind": "FunctionDef"
+      },
+      "collect_model_forward_time": {
+        "line": 130,
+        "end": 135,
+        "kind": "FunctionDef"
+      },
+      "collect_model_execute_time": {
+        "line": 138,
+        "end": 143,
+        "kind": "FunctionDef"
+      },
+      "compile_factors": {
+        "line": 145,
+        "end": 152,
+        "kind": "FunctionDef"
+      },
+      "_validate_show_hidden_metrics_for_version": {
+        "line": 156,
+        "end": 160,
+        "kind": "FunctionDef"
+      },
+      "_validate_otlp_traces_endpoint": {
+        "line": 164,
+        "end": 174,
+        "kind": "FunctionDef"
+      },
+      "_reject_bool_histogram_bounds": {
+        "line": 178,
+        "end": 190,
+        "kind": "FunctionDef"
+      },
+      "_validate_custom_histogram_buckets": {
+        "line": 194,
+        "end": 223,
+        "kind": "FunctionDef"
+      },
+      "_validate_tracing_config": {
+        "line": 226,
+        "end": 237,
+        "kind": "FunctionDef"
+      }
+    }
+  },
+  "parameters": [
+    {
+      "name": "enable_expert_parallel",
+      "default": "False",
+      "type": "bool",
+      "line": 308,
+      "doc": "Use expert parallelism instead of tensor parallelism for MoE layers.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "并行",
+      "selection": "影响大",
+      "meaning": "MoE 层用 EP 替代 TP 的入口",
+      "note": "False 不表示模型不是 MoE；单卡也不会仅因 MoE 自动产生跨卡通信。"
+    },
+    {
+      "name": "enable_eplb",
+      "default": "False",
+      "type": "bool",
+      "line": 325,
+      "doc": "Enable expert parallelism load balancing for MoE layers.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "均衡",
+      "selection": "影响大",
+      "meaning": "专家并行负载均衡开关",
+      "note": "开启后仍有统计、复制和迁移成本，不等于负载自动完美均匀。"
+    },
+    {
+      "name": "all2all_backend",
+      "default": "'auto'",
+      "type": "All2AllBackend",
+      "line": 339,
+      "doc": "All2All backend for MoE expert parallel communication. Available options:\n\n    - \"auto\": \"flashinfer_nvlink_one_sided\" for expert parallelism without\n      elastic EP, with any data-parallel size on GB200/GB300/VR200 or on a\n      single HGX B200/B300 node launched by vLLM (any parallel layout), for\n      BF16/FP16, ModelOpt NVFP4 or 128x128 block FP8 models without LoRA or a\n      MoE-EP backend; \"allgather_reducescatter\" otherwise\n\n    - \"allgather_reducescatter\": All2all based on allgather and reducescatter\n    - \"alltoall_batched\": All2all based on all_to_all_single, routing each\n      token only to the ranks owning its experts, in batched activation format\n    - \"deepep_high_throughput\": Use deepep high-throughput kernels\n    - \"deepep_low_latency\": Use deepep low-latency kernels\n    - \"mori_high_throughput\": MoRI EP with InterNodeV1 for multi-node\n      (deprecated; use \"mori\")\n    - \"mori_low_latency\": MoRI EP with InterNodeV1LL for multi-node\n      (deprecated; use \"mori\")\n    - \"moonep\": MoonEP balanced EP with dynamic redundant experts (NVLink)\n    - \"mori\": MoRI EP; uses EPv2 where supported (see `VLLM_MORI_EP_V2`) and\n      EPv1 otherwise, picking the EPv1 inter-node kernel from the token budget\n      (see `VLLM_MORI_DISPATCH_INTER_KERNEL_SWITCH_THRESHOLD`)\n    - \"nixl_ep\": Use nixl-ep kernels\n    - \"mooncake_ep\": Use Mooncake EP low-latency kernels with elastic buffers\n    - \"flashinfer_nvlink_one_sided\": Use flashinfer high-throughput a2a kernels\n    - \"flashinfer_nvlink_two_sided\": Use flashinfer two-sided kernels for mnnvl\n    - \"passthrough\": No all2all at all: the MoE backend dispatches and combines\n      itself (e.g. the FlashInfer MoE-EP megakernels). Bound automatically for\n      such MoE backends; not selectable from the CLI.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "通信",
+      "selection": "易误解",
+      "meaning": "EP Dispatch/Combine 后端",
+      "note": "auto 是待解析值；多数不满足特定 NVLink 条件的环境回退到 allgather_reducescatter。"
+    },
+    {
+      "name": "expert_placement_strategy",
+      "default": "'linear'",
+      "type": "ExpertPlacementStrategy",
+      "line": 329,
+      "doc": "The expert placement strategy for MoE layers:\n\n    - \"linear\": Experts are placed in a contiguous manner. For example, with 4\n      experts and 2 ranks, rank 0 will have experts [0, 1] and rank 1 will have\n      experts [2, 3].\n    - \"round_robin\": Experts are placed in a round-robin manner. For example,\n      with 4 experts and 2 ranks, rank 0 will have experts [0, 2] and rank 1\n      will have experts [1, 3]. This strategy can help improve load balancing\n      for grouped expert models with no redundant experts.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "并行",
+      "selection": "常调",
+      "meaning": "逻辑专家的初始放置策略",
+      "note": "linear 与 round_robin 是布局策略，不是 Router 的 Token 选择算法。"
+    },
+    {
+      "name": "tensor_parallel_size",
+      "default": "1",
+      "type": "int",
+      "line": 254,
+      "doc": "Number of tensor parallel groups.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "并行",
+      "selection": "影响大",
+      "meaning": "张量并行组大小",
+      "note": "MoE 开启 EP 后其内部权重布局会改变，不能把外层 TP 数字直接当成每个专家的 TP 切分。"
+    },
+    {
+      "name": "data_parallel_size",
+      "default": "1",
+      "type": "int",
+      "line": 259,
+      "doc": "Number of data parallel groups. MoE layers will be sharded according to\n    the product of the tensor, prefill-context, and data parallel sizes.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "并行",
+      "selection": "影响大",
+      "meaning": "数据并行组数量",
+      "note": "MoE 的 EP 规模还与其他并行维度组合，需读 FusedMoEParallelConfig.make。"
+    },
+    {
+      "name": "window_size",
+      "default": "1000",
+      "type": "int",
+      "line": 175,
+      "doc": "Window size for expert load recording.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "EPLBConfig",
+      "category": "均衡",
+      "selection": "常调",
+      "meaning": "专家负载统计滑动窗口",
+      "note": "单位是调度步记录，不是秒；窗口大不等于实时性高。"
+    },
+    {
+      "name": "step_interval",
+      "default": "3000",
+      "type": "int",
+      "line": 177,
+      "doc": "Interval for rearranging experts in expert parallelism.\n\n    Note that if this is greater than the EPLB window size, only the metrics\n    of the last `lb_window_size` steps will be used for rearranging experts.\n    With async EPLB, the interval starts when the previous rearrangement has\n    committed all layers.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "EPLBConfig",
+      "category": "均衡",
+      "selection": "影响大",
+      "meaning": "专家重排间隔",
+      "note": "间隔影响迁移频率；异步模式从上一次提交完成后重新计时。"
+    },
+    {
+      "name": "num_redundant_experts",
+      "default": "None",
+      "type": "int",
+      "line": 187,
+      "doc": "Number of redundant experts to use for expert parallelism.\n    If None (default), the minimum valid value will be computed automatically\n    based on the number of logical experts and the expert parallel size.\n    The value will be rounded up to the nearest multiple of the expert parallel\n    size.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "EPLBConfig",
+      "category": "显存",
+      "selection": "影响大",
+      "meaning": "冗余专家槽位数量",
+      "note": "None 会自动求满足 EP 整除的最小有效值；冗余副本会占权重空间。"
+    },
+    {
+      "name": "log_balancedness",
+      "default": "False",
+      "type": "bool",
+      "line": 203,
+      "doc": "Log the balancedness each step of expert parallelism.\n    This is turned off by default since it will cause communication overhead.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "EPLBConfig",
+      "category": "观测",
+      "selection": "常调",
+      "meaning": "记录专家均衡度",
+      "note": "字段注释明确提示通信开销，不适合无成本高频打开的理解。"
+    },
+    {
+      "name": "use_async",
+      "default": "True",
+      "type": "bool",
+      "line": 212,
+      "doc": "Whether to use non-blocking EPLB. Async policy computation runs in a\n    persistent CPU subprocess per worker. The policy and its CPU inputs must\n    be serializable. Synchronous and profiling calls stay in the worker.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "EPLBConfig",
+      "category": "均衡",
+      "selection": "易误解",
+      "meaning": "异步 EPLB 策略计算与迁移",
+      "note": "异步不代表零开销；配置注释说明有持久 CPU 子进程和可序列化要求。"
+    },
+    {
+      "name": "max_num_batched_tokens",
+      "default": "DEFAULT_MAX_NUM_BATCHED_TOKENS",
+      "type": "int",
+      "line": 47,
+      "doc": "Maximum number of tokens that can be processed in a single iteration.\n\n    The default value here is mainly for convenience when testing.\n    In real usage, this should be set in `EngineArgs.create_engine_config`.",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "category": "调度",
+      "selection": "影响大",
+      "meaning": "单迭代 Token 工作量上限入口",
+      "note": "字段默认主要便于测试；CLI/EngineArgs 会按硬件与场景重新推导。"
+    },
+    {
+      "name": "max_num_seqs",
+      "default": "DEFAULT_MAX_NUM_SEQS",
+      "type": "int",
+      "line": 61,
+      "doc": "Maximum number of sequences to be processed in a single iteration.\n\n    The default value here is mainly for convenience when testing.\n    In real usage, this should be set in `EngineArgs.create_engine_config`.",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "category": "调度",
+      "selection": "影响大",
+      "meaning": "单迭代序列容量入口",
+      "note": "不是固定服务并发数；运行默认还受 Token 预算约束。"
+    },
+    {
+      "name": "gpu_memory_utilization",
+      "default": "None",
+      "type": "float | None",
+      "line": 220,
+      "doc": "The fraction of GPU memory to be used for the model executor, which can\n    range from 0 to 1. For example, a value of 0.5 would imply 50% GPU memory\n    utilization. This is a per-instance limit, and only applies to the current\n    vLLM instance. It does not matter if you have another vLLM instance running\n    on the same GPU. For example, if you have two vLLM instances running on the\n    same GPU, you can set the GPU memory utilization to 0.5 for each instance.\n    On non-GPU installs, this value controls the corresponding device memory\n    utilization.\n\n    If unspecified, 1.0 with the extensible KV cache (sized from measured\n    memory) and 0.92 otherwise; see `resolved_gpu_memory_utilization`.\n\n    With the extensible KV cache (the default on CUDA and ROCm), leave this\n    unset unless something needs memory that vLLM does not measure: other\n    processes sharing the GPU (including ones that allocate after vLLM has\n    started), unified-memory devices whose memory the CPU also uses, weight\n    transfer buffers for weight updates, or KV connectors that allocate their\n    own device buffers. A lower value takes memory away from the KV cache.",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "category": "显存",
+      "selection": "影响大",
+      "meaning": "单实例设备内存预算比例",
+      "note": "字段为 None；未指定时依 KV sizing 模式解析为 1.0 或默认常量。"
+    },
+    {
+      "name": "kv_cache_memory_bytes",
+      "default": "None",
+      "type": "int | None",
+      "line": 383,
+      "doc": "Size of KV Cache per GPU in bytes. By default, this is set to None\n    and vllm can automatically infer the kv cache size based on\n    gpu_memory_utilization. However, users may want to manually specify\n    the kv cache memory size. kv_cache_memory_bytes allows more fine-grain\n    control of how much memory gets used when compared with using\n    gpu_memory_utilization. Note that kv_cache_memory_bytes\n    (when not-None) ignores gpu_memory_utilization",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "category": "显存",
+      "selection": "易误解",
+      "meaning": "每 GPU 的 KV Cache 显式字节数",
+      "note": "非 None 时绕过 gpu_memory_utilization 的自动 sizing 语义。"
+    },
+    {
+      "name": "cache_dtype",
+      "default": "'auto'",
+      "type": "CacheDType | str",
+      "line": 249,
+      "doc": "Data type for kv cache storage. If \"auto\", will use model data type.\n    An explicit float16 or bfloat16 must match the model data type.\n    Custom dtypes can registered by platform backends via\n    `register_kv_cache_dtype` are accepted (see vllm.config.cache).\n    CUDA 11.8+ supports fp8 (=fp8_e4m3) and fp8_e5m2. ROCm (AMD GPU) supports\n    fp8 (=fp8_e4m3). Intel Gaudi (HPU) supports fp8 (using fp8_inc).\n    Some models (namely DeepSeekV3.2) default to fp8, set to bfloat16 to use\n    bfloat16 instead, this is an invalid option for models that do not default\n    to fp8.\n    \"nvfp4_4over6\" uses the NVFP4 layout and selects between max/6 and max/4\n    scales per 16 values by minimizing squared reconstruction error.",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "category": "显存",
+      "selection": "常调",
+      "meaning": "KV Cache 元素数据类型",
+      "note": "auto 通常随模型 dtype；不能脱离模型结构用同一公式计算所有 KV。"
+    },
+    {
+      "name": "enable_mfu_metrics",
+      "default": "False",
+      "type": "bool",
+      "line": 93,
+      "doc": "Enable Model FLOPs Utilization (MFU) metrics.",
+      "project": "vllm",
+      "file": "vllm/config/observability.py",
+      "class": "ObservabilityConfig",
+      "category": "观测",
+      "selection": "常调",
+      "meaning": "启用 MFU 指标",
+      "note": "MFU 是模型 FLOPs 口径，不是 NVML 的 GPU-Util，也不包含所有等待成本。"
+    },
+    {
+      "name": "enable_logging_iteration_details",
+      "default": "False",
+      "type": "bool",
+      "line": 101,
+      "doc": "Enable detailed logging of iteration details.\n    If set, vllm EngineCore will log iteration details\n    This includes number of context/generation requests and tokens\n    and, where the output worker measures it with CUDA events, the\n    elapsed GPU time for the iteration.\n\n    Stat loggers also receive two workload summaries, which are not printed\n    in the log; read them in a custom stat logger. Each iteration record has\n    `scheduled_workload`, a summary of the KV context lengths of the requests\n    that iteration scheduled, and `SchedulerStats` has `queued_workload`, a\n    summary of the requests that are still waiting.\n\n    Stat loggers also get a `SchedulerStats` with `engine_idle` set to `True`\n    when the engine has no work left and stops stepping, and one with `False`\n    when it resumes.\n\n    With `--api-server-count` above 1, the engine sends the stats of each\n    step to only one of the API servers, so the stat loggers of any one\n    server receive only part of the iterations.",
+      "project": "vllm",
+      "file": "vllm/config/observability.py",
+      "class": "ObservabilityConfig",
+      "category": "观测",
+      "selection": "常调",
+      "meaning": "记录迭代请求与 Token 详情",
+      "note": "帮助把工作量与时间线对应；不是逐 Kernel Profiler。"
+    },
+    {
+      "name": "collect_detailed_traces",
+      "default": "None",
+      "type": "list[DetailedTraceModules] | None",
+      "line": 43,
+      "doc": "It makes sense to set this only if `--otlp-traces-endpoint` is set. If\n    set, it will collect detailed traces for the specified modules. This\n    involves use of possibly costly and or blocking operations and hence might\n    have a performance impact.\n\n    Note that collecting detailed timing information for each request can be\n    expensive.",
+      "project": "vllm",
+      "file": "vllm/config/observability.py",
+      "class": "ObservabilityConfig",
+      "category": "观测",
+      "selection": "易误解",
+      "meaning": "OpenTelemetry 详细追踪模块",
+      "note": "需要同时设置 OTLP endpoint；注释明确可能有昂贵或阻塞操作。"
+    },
+    {
+      "name": "otlp_traces_endpoint",
+      "default": "None",
+      "type": "str | None",
+      "line": 40,
+      "doc": "Target URL to which OpenTelemetry traces will be sent.",
+      "project": "vllm",
+      "file": "vllm/config/observability.py",
+      "class": "ObservabilityConfig",
+      "category": "观测",
+      "selection": "常调",
+      "meaning": "OpenTelemetry Trace 目标",
+      "note": "仅配置 endpoint 不等于已经获得 GPU Kernel 级指标。"
+    },
+    {
+      "name": "kv_cache_metrics",
+      "default": "False",
+      "type": "bool",
+      "line": 64,
+      "doc": "Enable KV cache residency metrics (lifetime, idle time, reuse gaps).\n    Uses sampling to minimize overhead.\n    Requires log stats to be enabled (i.e., --disable-log-stats not set).",
+      "project": "vllm",
+      "file": "vllm/config/observability.py",
+      "class": "ObservabilityConfig",
+      "category": "观测",
+      "selection": "常调",
+      "meaning": "KV 驻留、空闲与复用指标",
+      "note": "使用采样且要求启用 log stats；不是 KV 容量公式本身。"
+    },
+    {
+      "name": "profiler",
+      "default": "None",
+      "type": "ProfilerKind | None",
+      "line": 69,
+      "doc": "Which profiler to use. Defaults to None. Options are:\n\n    - 'torch': Use PyTorch profiler.\n    - 'cuda': Use CUDA profiler.\n    - 'proton': Use Triton Proton profiler.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "常调",
+      "meaning": "Profiler 类型",
+      "note": "None 表示未选择；torch、cuda、proton 的用途与配置要求不同。"
+    },
+    {
+      "name": "torch_profiler_dir",
+      "default": "''",
+      "type": "str",
+      "line": 76,
+      "doc": "Directory to save torch profiler traces. Both AsyncLLM's CPU traces and\n    worker's traces (CPU & GPU) will be saved under this directory. Note that\n    it must be an absolute path.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "常调",
+      "meaning": "Torch Trace 输出目录",
+      "note": "选择 torch 时必须设置；生产采集要考虑开销。"
+    },
+    {
+      "name": "torch_profiler_with_flops",
+      "default": "False",
+      "type": "bool",
+      "line": 121,
+      "doc": "If `True`, enables FLOPS counting in the torch profiler. Disabled by default.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "易误解",
+      "meaning": "Torch Profiler FLOPs 统计",
+      "note": "默认关闭；统计口径与 vLLM 解析式 MFU 不应混为一个数。"
+    },
+    {
+      "name": "torch_profiler_record_shapes",
+      "default": "False",
+      "type": "bool",
+      "line": 130,
+      "doc": "If `True`, records tensor shapes in the torch profiler. Disabled by default.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "常调",
+      "meaning": "记录算子输入形状",
+      "note": "默认关闭；有助于判断小矩阵，但增加 Trace 信息与开销。"
+    },
+    {
+      "name": "delay_iterations",
+      "default": "0",
+      "type": "int",
+      "line": 154,
+      "doc": "Number of engine iterations to skip before starting profiling.\n    Defaults to 0, meaning profiling starts immediately after receiving /start_profile.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "常调",
+      "meaning": "开始 Profiling 前跳过的迭代数",
+      "note": "0 表示收到开始请求后立即采集，不是延迟多少秒。"
+    },
+    {
+      "name": "max_iterations",
+      "default": "0",
+      "type": "int",
+      "line": 159,
+      "doc": "Maximum number of engine iterations to profile after starting profiling.\n    Defaults to 0, meaning no limit.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "常调",
+      "meaning": "单次 Profiling 的最大迭代数",
+      "note": "0 表示不限制；配合 delay 控制采集窗口。"
+    },
+    {
+      "name": "active_iterations",
+      "default": "5",
+      "type": "int",
+      "line": 182,
+      "doc": "Number of active iterations for PyTorch profiler schedule.\n    This is the number of iterations where profiling data is actually collected.\n    Defaults to 5 active iterations.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "易误解",
+      "meaning": "Profiler schedule 的有效采集迭代数",
+      "note": "只有启用 schedule 时才有意义，不是服务批大小。"
+    }
+  ],
+  "structures": [
+    {
+      "project": "vllm",
+      "name": "ExpertTokensMetadata",
+      "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+      "description": "专家收到多少 Token，以及对齐/全局化元数据",
+      "fields": [
+        {
+          "name": "expert_num_tokens",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor | None",
+          "line": 158,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py"
+        },
+        {
+          "name": "expert_num_tokens_cpu",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor | None",
+          "line": 159,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py"
+        },
+        {
+          "name": "psum_recv_per_rank",
+          "default": "None",
+          "type": "torch.Tensor | None",
+          "line": 160,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py"
+        },
+        {
+          "name": "rank_expert_offset",
+          "default": "None",
+          "type": "int | None",
+          "line": 163,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py"
+        },
+        {
+          "name": "expert_input_alignment",
+          "default": "None",
+          "type": "int | None",
+          "line": 164,
+          "doc": "Alignment of input rows already grouped by expert, including padding.",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py"
+        }
+      ]
+    },
+    {
+      "project": "vllm",
+      "name": "FusedMoEParallelConfig",
+      "file": "vllm/model_executor/layers/fused_moe/config.py",
+      "description": "MoE 内层并行布局；字段不是外层 CLI 的简单复制",
+      "fields": [
+        {
+          "name": "tp_size",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1073,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py"
+        },
+        {
+          "name": "dp_size",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1075,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py"
+        },
+        {
+          "name": "ep_size",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1076,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py"
+        },
+        {
+          "name": "tp_rank",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1077,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py"
+        },
+        {
+          "name": "dp_rank",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1079,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py"
+        },
+        {
+          "name": "ep_rank",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1080,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py"
+        },
+        {
+          "name": "sp_size",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1081,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py"
+        },
+        {
+          "name": "use_ep",
+          "default": "(无声明初值)",
+          "type": "bool",
+          "line": 1083,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py"
+        },
+        {
+          "name": "all2all_backend",
+          "default": "(无声明初值)",
+          "type": "str",
+          "line": 1084,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py"
+        },
+        {
+          "name": "enable_eplb",
+          "default": "(无声明初值)",
+          "type": "bool",
+          "line": 1085,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py"
+        }
+      ]
+    },
+    {
+      "project": "vllm",
+      "name": "ExecutionContext",
+      "file": "vllm/v1/metrics/perf.py",
+      "description": "解析式 FLOPs/Bytes 模型的批次输入",
+      "fields": [
+        {
+          "name": "num_prefill_requests",
+          "default": "0",
+          "type": "int",
+          "line": 112,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py"
+        },
+        {
+          "name": "prefill_num_tokens",
+          "default": "0",
+          "type": "int",
+          "line": 113,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py"
+        },
+        {
+          "name": "prefill_context_len",
+          "default": "0",
+          "type": "int",
+          "line": 114,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py"
+        },
+        {
+          "name": "num_decode_requests",
+          "default": "0",
+          "type": "int",
+          "line": 118,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py"
+        },
+        {
+          "name": "decode_num_tokens",
+          "default": "0",
+          "type": "int",
+          "line": 119,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py"
+        },
+        {
+          "name": "decode_context_len",
+          "default": "0",
+          "type": "int",
+          "line": 120,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py"
+        },
+        {
+          "name": "requests",
+          "default": "field(default_factory=list)",
+          "type": "list[tuple[int, int, bool]]",
+          "line": 124,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py"
+        }
+      ]
+    },
+    {
+      "project": "vllm",
+      "name": "PerfStats",
+      "file": "vllm/v1/metrics/perf.py",
+      "description": "每 GPU 的解析式统计输出，不是硬件计数器原始值",
+      "fields": [
+        {
+          "name": "num_flops_per_gpu",
+          "default": "0",
+          "type": "int",
+          "line": 91,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py"
+        },
+        {
+          "name": "num_read_bytes_per_gpu",
+          "default": "0",
+          "type": "int",
+          "line": 92,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py"
+        },
+        {
+          "name": "num_write_bytes_per_gpu",
+          "default": "0",
+          "type": "int",
+          "line": 93,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py"
+        },
+        {
+          "name": "debug_stats",
+          "default": "None",
+          "type": "DebugPerfStats | None",
+          "line": 94,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py"
+        }
+      ]
+    },
+    {
+      "project": "vllm",
+      "name": "EplbModelState",
+      "file": "vllm/distributed/eplb/eplb_state.py",
+      "description": "EPLB 的专家映射、滑动窗口和迁移状态",
+      "fields": [
+        {
+          "name": "physical_to_logical_map",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor",
+          "line": 116,
+          "doc": "Mapping from physical experts to logical experts.\n\n    Shape: (num_moe_layers, num_physical_experts)\n\n    # Example\n\n    For a 2-layer MoE model with 6 physical experts and 4 logical experts on 3\n    EP ranks, the mapping could look like this:\n\n    ```\n    [[0, 1, 2, 3, 0, 1],\n     [0, 2, 0, 1, 0, 3]]\n    ```",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py"
+        },
+        {
+          "name": "logical_to_physical_map",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor",
+          "line": 134,
+          "doc": "Mapping from logical experts to physical experts.\n\n    This is a sparse matrix, where -1 indicates no mapping.\n\n    Shape: (num_moe_layers, num_logical_experts, num_redundant_experts + 1)\n\n    # Example\n\n    For a 2-layer MoE model with 6 physical experts and 4 logical experts on 3\n    EP ranks, the mapping could look like this:\n\n    ```\n    [[[0, 4, -1],\n      [1, 5, -1],\n      [2, -1, -1],\n      [3, -1, -1]],\n     [[0, 2, 4],\n      [3, -1, -1],\n      [1, -1, -1],\n      [5, -1, -1]]]\n    ```",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py"
+        },
+        {
+          "name": "logical_replica_count",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor",
+          "line": 158,
+          "doc": "Number of replicas for each logical expert.\n    This is exactly the non-`-1` count in the `logical_to_physical_map`.\n\n    Shape: (num_moe_layers, num_logical_experts)\n\n    # Example\n    For a 2-layer MoE model with 6 physical experts and 4 logical experts on 3\n    EP ranks, the count could look like this:\n\n    ```\n    [[2, 2, 1, 1],\n     [3, 1, 1, 1]]",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py"
+        },
+        {
+          "name": "expert_load_pass",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor",
+          "line": 174,
+          "doc": "Expert load during this forward pass. \n    We use the token count each expert processes as the load.\n\n    Shape: (num_moe_layers, num_physical_experts)",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py"
+        },
+        {
+          "name": "expert_load_window",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor",
+          "line": 183,
+          "doc": "A sliding window of expert load.\n\n    Shape: (window_size, num_moe_layers, num_physical_experts)\n\n    NOTE: The expert_load_view now records load for all physical experts\n    rather than just local experts. This ensures consistent load statistics\n    across different dispatch methods (naive all-to-all, DeepEP).\n    The recorded load will be multiplied by dp_size when using naive all-to-all\n    due to each DP rank contributing the same token set to the calculation.\n    See:\n    https://github.com/vllm-project/vllm/pull/22167#pullrequestreview-3086143856",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py"
+        },
+        {
+          "name": "expert_buffer",
+          "default": "(无声明初值)",
+          "type": "list[torch.Tensor]",
+          "line": 201,
+          "doc": "The buffer to store the expert weights during transfer.",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py"
+        },
+        {
+          "name": "rebalanced",
+          "default": "(无声明初值)",
+          "type": "bool",
+          "line": 205,
+          "doc": "This flag is only used when running Async EPLB. It is set to True by the main thread\n    after the new expert maps have been computed. This indicates that the async worker\n    should start transferring weights. move_to_workspace sets this flag to False when\n    all weights have been transferred and the new map has been successfully committed.\n\n    rebalanced relies on the GIL to synchronize access between the main thread and\n    the async worker.",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py"
+        }
+      ]
+    }
+  ],
+  "conditionals": [
+    {
+      "macro": "TYPE_CHECKING",
+      "kind": "Python typing 条件，非 C 宏",
+      "enabled": false,
+      "basis": "typing.TYPE_CHECKING 在运行时通常为 False；此分支体为 pass。硬件和后端 if 分支不作静态展开。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 50,
+          "text": "if TYPE_CHECKING:"
+        }
+      ]
+    }
+  ],
+  "official": [
+    {
+      "id": "nvml_util",
+      "title": "NVIDIA NVML · nvmlUtilization_t",
+      "url": "https://docs.nvidia.com/deploy/archive/R510/nvml-api/structnvmlUtilization__t.html",
+      "section": "Device Structs / Public Variables",
+      "quotes": {
+        "gpu": "Percent of time over the past sample period during which one or more kernels was executing on the GPU.",
+        "memory": "Percent of time over the past sample period during which global (device) memory was being read or written.",
+        "sample_period": "Each sample period may be between 1 second and 1/6 second, depending on the product being queried."
+      }
+    },
+    {
+      "id": "dcgm_profiling",
+      "title": "NVIDIA DCGM · Profiling Metrics",
+      "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+      "section": "Profiling / Metrics / When profiling metrics are useful",
+      "quotes": {
+        "sm_activity": "The fraction of time at least one warp was active on a multiprocessor, averaged over all multiprocessors.",
+        "active_caveat": "Note that “active” does not necessarily mean a warp is actively computing.",
+        "tensor_activity": "The fraction of cycles the tensor (HMMA / IMMA) pipe was active.",
+        "dram_activity": "The fraction of cycles where data was sent to or received from device memory.",
+        "bound_caveat": "A high value in one field does not alone prove that the application is compute- or memory-bound; compare several related metrics over a representative interval and correlate them with application throughput.",
+        "interval_caveat": "These metrics are interval averages, not a kernel trace."
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "DEFAULT_MAX_NUM_BATCHED_TOKENS",
+      "default": "2048",
+      "type": "ClassVar[int]",
+      "line": 40,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "note": "测试友好的类常量，真实服务需继续推导"
+    },
+    {
+      "name": "DEFAULT_MAX_NUM_BATCHED_TOKENS_FOR_BATCHED_DP",
+      "default": "256",
+      "type": "ClassVar[int]",
+      "line": 41,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "note": "Batched DP MoE 的专门默认分支"
+    },
+    {
+      "name": "DEFAULT_MAX_NUM_SEQS",
+      "default": "128",
+      "type": "ClassVar[int]",
+      "line": 42,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "note": "测试友好的类常量，真实服务需继续推导"
+    },
+    {
+      "name": "DEFAULT_GPU_MEMORY_UTILIZATION",
+      "default": "0.92",
+      "type": "ClassVar[float]",
+      "line": 186,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "note": "非 Extensible KV sizing 路径的默认常量"
+    }
+  ]
+}

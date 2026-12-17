@@ -1,0 +1,4248 @@
+{
+  "meta": {
+    "title": "GPU 没到 100%：Dense 与 MoE 的推理瓶颈并不一样",
+    "shortTitle": "Dense vs MoE 全景课",
+    "subtitle": "指标怎么读 · Token 怎么走 · 瓶颈怎么定位 · 显存怎么算",
+    "stepCount": 18,
+    "moduleCount": 9,
+    "anchorCount": 75,
+    "fieldCount": 33,
+    "repos": {
+      "vllm": {
+        "dir": "vllm",
+        "commit": "f07ca06331e194be6b7ef56504f38a0f258535ee",
+        "url": "https://github.com/vllm-project/vllm",
+        "folder": "/Users/cooldercoolder/git/vllm",
+        "date": "2026-12-08"
+      }
+    },
+    "official": [
+      {
+        "id": "nvml_util",
+        "title": "NVIDIA NVML · nvmlUtilization_t",
+        "url": "https://docs.nvidia.com/deploy/archive/R510/nvml-api/structnvmlUtilization__t.html",
+        "section": "Device Structs / Public Variables",
+        "quotes": {
+          "gpu": "Percent of time over the past sample period during which one or more kernels was executing on the GPU.",
+          "memory": "Percent of time over the past sample period during which global (device) memory was being read or written.",
+          "sample_period": "Each sample period may be between 1 second and 1/6 second, depending on the product being queried."
+        }
+      },
+      {
+        "id": "dcgm_profiling",
+        "title": "NVIDIA DCGM · Profiling Metrics",
+        "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+        "section": "Profiling / Metrics / When profiling metrics are useful",
+        "quotes": {
+          "sm_activity": "The fraction of time at least one warp was active on a multiprocessor, averaged over all multiprocessors.",
+          "active_caveat": "Note that “active” does not necessarily mean a warp is actively computing.",
+          "tensor_activity": "The fraction of cycles the tensor (HMMA / IMMA) pipe was active.",
+          "dram_activity": "The fraction of cycles where data was sent to or received from device memory.",
+          "bound_caveat": "A high value in one field does not alone prove that the application is compute- or memory-bound; compare several related metrics over a representative interval and correlate them with application throughput.",
+          "interval_caveat": "These metrics are interval averages, not a kernel trace."
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": 0,
+      "path": "both",
+      "phase": "先定量",
+      "title": "同一个 GPU-Util，还不能讲出完整故事",
+      "actor": "监控与请求画像",
+      "input": "采样窗口、Batch、输入/输出长度、并行拓扑",
+      "process": "先记录指标口径和 workload，再讨论瓶颈；不把 GPU-Util 直接翻译成 FLOPs 饱和度。",
+      "output": "可比较的服务指标与硬件观察窗口",
+      "analogy": "两只温度计都显示 36℃，不能据此判断两个人谁刚跑完步。",
+      "refs": [
+        {
+          "project": "nvidia",
+          "file": "NVIDIA NVML · nvmlUtilization_t",
+          "line": 0,
+          "loc": "Device Structs / Public Variables",
+          "url": "https://docs.nvidia.com/deploy/archive/R510/nvml-api/structnvmlUtilization__t.html",
+          "text": "Percent of time over the past sample period during which one or more kernels was executing on the GPU.",
+          "kind": "官方文档"
+        },
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "A high value in one field does not alone prove that the application is compute- or memory-bound; compare several related metrics over a representative interval and correlate them with application throughput.",
+          "kind": "官方文档"
+        }
+      ],
+      "confidence": "官方文档",
+      "quick": true,
+      "metric": "先问：这个百分比的分母、采样窗口和硬件计数器是什么？"
+    },
+    {
+      "id": 1,
+      "path": "both",
+      "phase": "调度",
+      "title": "Batch 不是请求数：它是一次迭代的 Token 工作量",
+      "actor": "Scheduler / EngineArgs",
+      "input": "等待请求、运行请求、Token 与序列预算",
+      "process": "调度器形成本轮工作；字段声明值经 CLI 与 EngineArgs 推导，最终值依硬件和场景。",
+      "output": "本轮 Token/序列清单",
+      "analogy": "餐厅一轮能做多少菜，既受工位数也受总食材处理量限制。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/config/scheduler.py",
+          "line": 50,
+          "text": "The default value here is mainly for convenience when testing.",
+          "loc": "vllm/config/scheduler.py:50",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/scheduler.py#L50"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/engine/arg_utils.py",
+          "line": 3045,
+          "text": "# Use different default values for different hardware.",
+          "loc": "vllm/engine/arg_utils.py:3045",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3045"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/engine/arg_utils.py",
+          "line": 3328,
+          "text": "self.max_num_seqs = min(self.max_num_seqs, self.max_num_batched_tokens)",
+          "loc": "vllm/engine/arg_utils.py:3328",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3328"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": true,
+      "metric": "Batch 增大可能提高矩阵规模，也可能增加排队；不能只看一个方向的收益。"
+    },
+    {
+      "id": 2,
+      "path": "both",
+      "phase": "共享前端",
+      "title": "Attention 与 KV：Dense/MoE 并不是两份完全不同的模型",
+      "actor": "Transformer Block / KV Cache",
+      "input": "Token hidden states、位置、历史 K/V",
+      "process": "Attention 为当前 Token 建立上下文表示；FFN 之前，KV 的布局和容量由模型结构及配置决定。",
+      "output": "送入 FFN 的 hidden states",
+      "analogy": "两位厨师都先读同一本笔记，差别发生在接下来的配菜方式。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 98,
+          "loc": "vllm/v1/metrics/perf.py:ExecutionContext",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L98",
+          "text": "ExecutionContext（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 634,
+          "text": "name=\"vllm:kv_cache_usage_perc\",",
+          "loc": "vllm/v1/metrics/loggers.py:634",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L634"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": true,
+      "metric": "不要脱离 GQA/MHA/MLA、层数、KV dtype 与 TP 布局比较 KV 大小。"
+    },
+    {
+      "id": 3,
+      "path": "both",
+      "phase": "分岔",
+      "title": "来到 FFN：共用一套权重，还是按 Token 选专家？",
+      "actor": "LlamaMLP / MixtralMoE",
+      "input": "hidden states",
+      "process": "Dense 路径进入同一 MLP；MoE 路径先计算 Router Logits，再把 hidden states 与 Logits 交给专家执行器。",
+      "output": "Dense 或 MoE 的 FFN 分支",
+      "analogy": "所有人去同一个大厨房，或先由分诊台把每份订单派给不同专厨。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/llama.py",
+          "line": 82,
+          "loc": "vllm/model_executor/models/llama.py:LlamaMLP",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L82",
+          "text": "LlamaMLP（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/mixtral.py",
+          "line": 71,
+          "loc": "vllm/model_executor/models/mixtral.py:MixtralMoE",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/mixtral.py#L71",
+          "text": "MixtralMoE（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 60,
+          "text": "# [Router] → [Quantize-Dispatch] → [Permute-Experts-Unpermute] → [Combine]",
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:60",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L60"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": true,
+      "metric": ""
+    },
+    {
+      "id": 4,
+      "path": "dense",
+      "phase": "Dense · 1",
+      "title": "Gate/Up：整批 Token 共用一组投影权重",
+      "actor": "LlamaMLP.gate_up_proj",
+      "input": "[T, D] hidden states",
+      "process": "执行合并的 Gate/Up 线性投影，矩阵行数直接对应当前 Token 工作量。",
+      "output": "两组中间投影",
+      "analogy": "所有订单进入同一条标准化流水线，订单越多，单次流水线越有规模。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/llama.py",
+          "line": 119,
+          "text": "x, _ = self.gate_up_proj(x)",
+          "loc": "vllm/model_executor/models/llama.py:119",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L119"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": true,
+      "metric": "小 Batch 时矩阵可能太小；是否 compute-bound 仍需硬件计数器。"
+    },
+    {
+      "id": 5,
+      "path": "dense",
+      "phase": "Dense · 2",
+      "title": "激活与 Down：没有按专家拆成更小的 Token 分组",
+      "actor": "LlamaMLP.act_fn / down_proj",
+      "input": "Gate/Up 中间结果",
+      "process": "执行激活（可能与量化融合），再用 Down 投影回到 hidden size。",
+      "output": "[T, D] FFN 输出",
+      "analogy": "同一条流水线完成调味和装盘，不经过按菜系分拣。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/llama.py",
+          "line": 120,
+          "text": "x = maybe_fused_act_quant(self.act_fn, x, self.down_proj)",
+          "loc": "vllm/model_executor/models/llama.py:120",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L120"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/llama.py",
+          "line": 121,
+          "text": "x, _ = self.down_proj(x)",
+          "loc": "vllm/model_executor/models/llama.py:121",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L121"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": true,
+      "metric": ""
+    },
+    {
+      "id": 6,
+      "path": "dense",
+      "phase": "Dense · 3",
+      "title": "统一输出：具体 TP 通信要回到实际 Linear 后端",
+      "actor": "Dense FFN / 并行配置",
+      "input": "FFN 输出与并行布局",
+      "process": "Dense 路径恢复统一 Token 输出。若开启 TP，集合通信由具体投影实现与配置决定；本课不在 LlamaMLP.forward 里虚构一个 AllReduce 调用。",
+      "output": "后续 Transformer Block 的输入",
+      "analogy": "流水线结束后再看是否跨厨房汇总，不能凭“多卡”两个字指定某个函数。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/llama.py",
+          "line": 82,
+          "loc": "vllm/model_executor/models/llama.py:LlamaMLP",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L82",
+          "text": "LlamaMLP（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/config/parallel.py",
+          "line": 249,
+          "loc": "vllm/config/parallel.py:ParallelConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L249",
+          "text": "ParallelConfig（ClassDef）"
+        }
+      ],
+      "confidence": "推断",
+      "quick": false,
+      "metric": "具体 AllReduce 调用点和耗时：未在本课固定源码范围内展开确认。"
+    },
+    {
+      "id": 7,
+      "path": "moe",
+      "phase": "MoE · 1",
+      "title": "Router：每个 Token 得到一组专家打分",
+      "actor": "MixtralMoE.gate",
+      "input": "[T, D] hidden states",
+      "process": "Gate 产生 [T, 专家数] 的 Router Logits；随后选择 Top-K 及权重的具体规则依模型/Router 实现。",
+      "output": "Router Logits 与后续 Top-K 输入",
+      "analogy": "分诊台给每位病人各科室的匹配分，不是随机抽一个科室。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/mixtral.py",
+          "line": 139,
+          "text": "router_logits, _ = self.gate(hidden_states)",
+          "loc": "vllm/model_executor/models/mixtral.py:139",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/mixtral.py#L139"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py",
+          "line": 50,
+          "loc": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py:DistributionBasedRouting",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py#L50",
+          "text": "DistributionBasedRouting（ClassDef）"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": true,
+      "metric": "课程实验的均匀/偏斜路由是教学模拟；不是线上模型真实 Logits。"
+    },
+    {
+      "id": 8,
+      "path": "moe",
+      "phase": "MoE · 2",
+      "title": "Top-K：激活参数少于总参数，但路由项变成 T × K",
+      "actor": "Router / RoutingStrategy",
+      "input": "Router Logits、Top-K 配置",
+      "process": "每个 Token 选择 K 个专家；后续工作量按 Token-Expert 路由项展开，而不是只按原始 Token 数。",
+      "output": "topk_ids 与 topk_weights",
+      "analogy": "一张订单可分给两位专厨，总订单没翻倍，但工序票据变成两份。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 1230,
+          "text": "flops[\"routed_ffn\"] = 2 * D * 3 * MI * num_activated_tokens * Lm",
+          "loc": "vllm/v1/metrics/perf.py:1230",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1230"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py",
+          "line": 244,
+          "loc": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py:RoutingSimulator",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py#L244",
+          "text": "RoutingSimulator（ClassDef）"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": false,
+      "metric": "总参数、激活参数、路由项数是三本不同的账。"
+    },
+    {
+      "id": 9,
+      "path": "moe",
+      "phase": "MoE · 3",
+      "title": "Dispatch：只有具体后端才能决定通信长什么样",
+      "actor": "Prepare/Finalize Backend",
+      "input": "hidden states、Top-K、专家放置",
+      "process": "EP 后端准备并发送激活及元数据。auto 会按部署条件解析；alltoall_batched 只是其中一种固定容量 all_to_all_single 实现。",
+      "output": "目标 Rank 可消费的专家输入",
+      "analogy": "分拣后的包裹走哪种运输线，要看实际选择的物流系统。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/config/parallel.py",
+          "line": 146,
+          "text": "if not _prefers_one_sided_all2all(config):",
+          "loc": "vllm/config/parallel.py:146",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L146"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/config/parallel.py",
+          "line": 147,
+          "text": "return \"allgather_reducescatter\"",
+          "loc": "vllm/config/parallel.py:147",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L147"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+          "line": 13,
+          "text": "over fixed-capacity all_to_all_single collectives. A token is sent to a",
+          "loc": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py:13",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py#L13"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+          "line": 145,
+          "text": "recv_x = comm.all_to_all_single(send_x.reshape(world, cap * h)).reshape(",
+          "loc": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py:145",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py#L145"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": true,
+      "metric": "不是所有 MoE 都有跨卡 All-to-All；单卡、TP-MoE、passthrough 与其他后端必须分开。"
+    },
+    {
+      "id": 10,
+      "path": "moe",
+      "phase": "MoE · 4",
+      "title": "Permute 与块对齐：零碎专家工作量会被补齐",
+      "actor": "moe_align_block_size",
+      "input": "topk_ids、block_size、专家映射",
+      "process": "按专家整理 Token，并把每个专家的工作量补齐到矩阵块大小的倍数；非本 Rank 专家块可被标记跳过。",
+      "output": "sorted_token_ids、expert_ids、Padding 边界",
+      "analogy": "每辆货车按固定箱格装货；只有两件货也可能占一个四格箱位。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 107,
+          "text": "This function pads the number of tokens that each expert needs to process",
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:107",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L107"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 117,
+          "text": "- As block_size is 4, we pad 1 token for each expert.",
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:117",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L117"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 137,
+          "text": "max_num_tokens_padded = topk_ids.numel() + num_experts * (block_size - 1)",
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:137",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L137"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 153,
+          "text": "ops.moe_align_block_size(",
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:153",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L153"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": true,
+      "metric": "Padding 比例可由教学模型计算，但真实耗时比例必须 Profile。"
+    },
+    {
+      "id": 11,
+      "path": "moe",
+      "phase": "MoE · 5",
+      "title": "Grouped GEMM：每个矩阵块按 expert_ids 选权重",
+      "actor": "Fused Experts / Triton Kernel",
+      "input": "排序后的 Token、专家权重、expert_ids",
+      "process": "专家 Kernel 对对应块执行两次专家 GEMM 与中间激活；不同专家的矩阵规模随路由分布变化。",
+      "output": "每个 Token-Expert 路由项的专家输出",
+      "analogy": "各专厨按自己的食谱做分给自己的订单，不再共用一张大流水线。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+          "line": 136,
+          "text": "block. It determines which expert matrix from B should be used for",
+          "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:136",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L136"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+          "line": 171,
+          "text": "off_experts = tl.load(expert_ids_ptr + pid_m).to(tl.int64)",
+          "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:171",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L171"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+          "line": 1883,
+          "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:fused_experts_impl",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L1883",
+          "text": "fused_experts_impl（FunctionDef）"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": true,
+      "metric": "FLOPs 变少不保证 Kernel、权重读取、通信和同步的总时间更短。"
+    },
+    {
+      "id": 12,
+      "path": "moe",
+      "phase": "MoE · 6",
+      "title": "Combine：恢复原 Token 顺序并归约专家输出",
+      "actor": "Finalize / TopKWeightAndReduce",
+      "input": "专家输出、Top-K 权重、路由元数据",
+      "process": "Finalize 执行输出返回、权重应用与归约；alltoall_batched 后端会对每个 Token 的跨 Rank 部分求和。",
+      "output": "[T, D] MoE 输出",
+      "analogy": "几位专厨的菜按原订单重新拼回一桌，而不是按厨师分别端给客户。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 60,
+          "text": "# [Router] → [Quantize-Dispatch] → [Permute-Experts-Unpermute] → [Combine]",
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:60",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L60"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+          "line": 234,
+          "text": "send_out = comm.all_to_all_single(",
+          "loc": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py:234",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py#L234"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+          "line": 238,
+          "text": "# Sum each token's per-rank partials.",
+          "loc": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py:238",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py#L238"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+          "line": 2091,
+          "text": "ops.moe_sum(",
+          "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:2091",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L2091"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": true,
+      "metric": ""
+    },
+    {
+      "id": 13,
+      "path": "moe",
+      "phase": "MoE · 7",
+      "title": "最忙 Rank：平均负载可以掩盖一层里的空等",
+      "actor": "EP Ranks / EPLB",
+      "input": "各专家与各 Rank 的 Token 负载",
+      "process": "EPLB 注释按每层最忙 Rank 跟踪 MoE 时间；不同层的热点不能先在时间上求平均再取最大。",
+      "output": "层间同步后的输出与负载统计",
+      "analogy": "每道菜必须等最慢的那位厨师；报告只看全厨房平均忙碌会漏掉排队。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 85,
+          "text": "Each MoE layer waits for its busiest rank, so the sum of per-layer maxima",
+          "loc": "vllm/distributed/eplb/eplb_state.py:85",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L85"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 77,
+          "loc": "vllm/distributed/eplb/eplb_state.py:_rank_load_imbalance",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L77",
+          "text": "_rank_load_imbalance（FunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 185,
+          "text": "A sliding window of expert load.",
+          "loc": "vllm/distributed/eplb/eplb_state.py:185",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L185"
+        }
+      ],
+      "confidence": "注释说明",
+      "quick": true,
+      "metric": "要按 Rank、按层看时间线；平均 GPU-Util 可能看起来并不差。"
+    },
+    {
+      "id": 14,
+      "path": "both",
+      "phase": "回到服务",
+      "title": "FFN 只是请求的一环：吞吐和延迟必须分层看",
+      "actor": "Engine / Metrics",
+      "input": "模型输出、调度与请求进度",
+      "process": "首个 Token、后续 Token、排队和每步 Token 数分别进入服务指标；不能用单个 Kernel 时间替代端到端体验。",
+      "output": "TTFT、ITL/TPOT、吞吐与队列观测",
+      "analogy": "总上菜时间还包括等位、配菜和传送，不只是厨师挥勺的几分钟。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 945,
+          "text": "name=\"vllm:time_to_first_token_seconds\",",
+          "loc": "vllm/v1/metrics/loggers.py:945",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L945"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 955,
+          "text": "name=\"vllm:inter_token_latency_seconds\",",
+          "loc": "vllm/v1/metrics/loggers.py:955",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L955"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 985,
+          "text": "name=\"vllm:request_queue_time_seconds\",",
+          "loc": "vllm/v1/metrics/loggers.py:985",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L985"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 902,
+          "text": "name=\"vllm:iteration_tokens_total\",",
+          "loc": "vllm/v1/metrics/loggers.py:902",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L902"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": true,
+      "metric": ""
+    },
+    {
+      "id": 15,
+      "path": "both",
+      "phase": "硬件取证",
+      "title": "把服务指标与 GPU Trace 对齐",
+      "actor": "NVML / DCGM / Profiler",
+      "input": "SM、Tensor、DRAM 指标与 Kernel/通信时间线",
+      "process": "NVML/DCGM 是区间口径；Profiler 进一步回答哪个 Kernel、哪段空隙、哪个通信操作贡献时间。",
+      "output": "可以支撑或排除假设的证据组合",
+      "analogy": "先看全城交通热力，再看某一路口的行车记录仪。",
+      "refs": [
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "These metrics are interval averages, not a kernel trace.",
+          "kind": "官方文档"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/iteration_timing.py",
+          "line": 8,
+          "text": "including host submission gaps.",
+          "loc": "vllm/v1/worker/iteration_timing.py:8",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/iteration_timing.py#L8"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/benchmarks/forward/profile.py",
+          "line": 179,
+          "text": "with torch.profiler.profile(activities=activities) as prof:",
+          "loc": "vllm/benchmarks/forward/profile.py:179",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L179"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/benchmarks/forward/profile.py",
+          "line": 14,
+          "text": "`nsys profile --capture-range=cudaProfilerApi --capture-range-end=repeat",
+          "loc": "vllm/benchmarks/forward/profile.py:14",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L14"
+        }
+      ],
+      "confidence": "官方文档",
+      "quick": true,
+      "metric": ""
+    },
+    {
+      "id": 16,
+      "path": "both",
+      "phase": "容量账",
+      "title": "权重、Workspace、Graph 与 KV 分账，而不是只看激活参数",
+      "actor": "v1 Worker / Memory Profiler",
+      "input": "显存预算、dummy profile、非 KV 占用与 CUDA Graph 估计",
+      "process": "vLLM 从请求预算中减去非 KV 画像和 Graph 估计来得到可用 KV；总参数权重可能挤压 KV 容量。",
+      "output": "KV 可用量估计与并发容量约束",
+      "analogy": "仓库先放机器和周转箱，剩余空间才能放订单档案。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "line": 774,
+          "text": "self.model_runner.profile_run(randomize_inputs=self.randomize_dummy_inputs)",
+          "loc": "vllm/v1/worker/gpu_worker.py:774",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L774"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "line": 819,
+          "text": "self.available_kv_cache_memory_bytes = (",
+          "loc": "vllm/v1/worker/gpu_worker.py:819",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L819"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "line": 821,
+          "text": "- profile_result.non_kv_cache_memory",
+          "loc": "vllm/v1/worker/gpu_worker.py:821",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L821"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "line": 822,
+          "text": "- cudagraph_memory_estimate",
+          "loc": "vllm/v1/worker/gpu_worker.py:822",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L822"
+        }
+      ],
+      "confidence": "源码明确实现",
+      "quick": false,
+      "metric": "本课程容量计算器是简化分账；具体模型必须实测或使用真实配置画像。"
+    },
+    {
+      "id": 17,
+      "path": "both",
+      "phase": "做结论",
+      "title": "瓶颈结论必须能被下一次实验推翻或确认",
+      "actor": "工程师",
+      "input": "请求画像、Rank 负载、硬件指标、Trace、显存账",
+      "process": "形成假设 → 固定模型/硬件/版本/输入 → 改一个变量 → 对比服务与硬件指标。MoE 不天然更差，Dense 也不天然更稳。",
+      "output": "可复现的诊断结论，而非口号",
+      "analogy": "修车不是听一句“声音不对”就换发动机，而是按证据逐项排查。",
+      "refs": [
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "A high value in one field does not alone prove that the application is compute- or memory-bound; compare several related metrics over a representative interval and correlate them with application throughput.",
+          "kind": "官方文档"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 85,
+          "text": "Each MoE layer waits for its busiest rank, so the sum of per-layer maxima",
+          "loc": "vllm/distributed/eplb/eplb_state.py:85",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L85"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 1289,
+          "text": "# FIXME: Assume perfect load balancing for now.",
+          "loc": "vllm/v1/metrics/perf.py:1289",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1289"
+        }
+      ],
+      "confidence": "推断",
+      "quick": true,
+      "metric": "本页没有执行真实 GPU Benchmark；不给出 Dense/MoE 的固定加速比。"
+    }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "nav": "整体架构与并行角色",
+      "title": "先分层：请求、模型、专家和设备不是一回事",
+      "analogy": "一家餐厅有前台、总厨、专厨和分店。前台忙碌、总厨忙碌、某个专厨排队，是三种不同的问题。",
+      "definition": "本课把系统拆成服务层、Transformer 执行层、MoE 路由/专家层和硬件观测层。图中的一条链路不承诺对应唯一进程或线程；实际 Rank 数由并行配置与启动方式决定。",
+      "claims": [
+        {
+          "text": "Dense FFN 对当前 Token 使用同一组 MLP 权重；MoE 先经 Router，再进入专家执行器。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/models/llama.py",
+              "line": 82,
+              "loc": "vllm/model_executor/models/llama.py:LlamaMLP",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L82",
+              "text": "LlamaMLP（ClassDef）"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/models/mixtral.py",
+              "line": 139,
+              "text": "router_logits, _ = self.gate(hidden_states)",
+              "loc": "vllm/model_executor/models/mixtral.py:139",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/mixtral.py#L139"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/models/mixtral.py",
+              "line": 140,
+              "text": "final_hidden_states = self.experts(hidden_states, router_logits)",
+              "loc": "vllm/model_executor/models/mixtral.py:140",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/mixtral.py#L140"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "MoE 内层并行配置独立描述 TP/DP/EP；开启 EP 时设备拥有完整本地专家集合，MoE 内部对应 tp_size=1。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/config.py",
+              "line": 1305,
+              "text": "# In EP, each device owns a set of experts fully. There is no tensor",
+              "loc": "vllm/model_executor/layers/fused_moe/config.py:1305",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1305"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/config.py",
+              "line": 1310,
+              "text": "tp_size=1,",
+              "loc": "vllm/model_executor/layers/fused_moe/config.py:1310",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1310"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/config.py",
+              "line": 1307,
+              "text": "ep_size = tp_size",
+              "loc": "vllm/model_executor/layers/fused_moe/config.py:1307",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1307"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "将架构框图当作固定进程/线程数量是教学外推；本课未在源码中确认一个适用于所有部署的进程模型。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/config/parallel.py",
+              "line": 249,
+              "loc": "vllm/config/parallel.py:ParallelConfig",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L249",
+              "text": "ParallelConfig（ClassDef）"
+            }
+          ],
+          "confidence": "未确认"
+        }
+      ],
+      "files": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "line": 204,
+          "loc": "vllm/v1/worker/gpu_worker.py:Worker",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L204",
+          "text": "Worker（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 1233,
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:FusedMoEKernelModularImpl",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L1233",
+          "text": "FusedMoEKernelModularImpl（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "line": 1072,
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:FusedMoEParallelConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1072",
+          "text": "FusedMoEParallelConfig（ClassDef）"
+        }
+      ],
+      "params": [
+        "tensor_parallel_size",
+        "data_parallel_size",
+        "enable_expert_parallel"
+      ],
+      "flow": "HTTP/请求 → Scheduler → Attention/KV → Dense FFN 或 Router+Experts → Sampler/输出；Profiler 横跨这些层。",
+      "why": "职责与并行角色分开，才能避免把“某 Rank 等通信”误写成“所有 GPU 算力不够”。",
+      "whyRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "line": 1072,
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:FusedMoEParallelConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1072",
+          "text": "FusedMoEParallelConfig（ClassDef）"
+        },
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "These metrics are interval averages, not a kernel trace.",
+          "kind": "官方文档"
+        }
+      ],
+      "pitfall": "误区：MoE 就等于 EP，EP 就等于每张卡都运行同一个专家。纠正：模型稀疏结构与并行布局是两个维度，本地专家集合由配置决定。",
+      "pitfallRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "line": 1305,
+          "text": "# In EP, each device owns a set of experts fully. There is no tensor",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1305",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1305"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/config/parallel.py",
+          "line": 53,
+          "text": "All2AllBackend = Literal[",
+          "loc": "vllm/config/parallel.py:53",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L53"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "nav": "主流程：Dense / MoE 双路径",
+      "title": "从同一个 Batch，走到两种完全不同的 FFN 时间线",
+      "analogy": "一条标准化流水线与多个专厨工作台，都能完成订单；但订单少、订单分布倾斜或运输慢时，浪费时间的位置不同。",
+      "definition": "18 个教学步骤按当前分支动态显示。Dense 看见统一投影；MoE 看见 Router、Top-K、Dispatch、Permute、Grouped GEMM、Combine 与最忙 Rank。",
+      "claims": [
+        {
+          "text": "vLLM 模块化 MoE 注释将链路写为 Router → Quantize-Dispatch → Permute-Experts-Unpermute → Combine。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+              "line": 60,
+              "text": "# [Router] → [Quantize-Dispatch] → [Permute-Experts-Unpermute] → [Combine]",
+              "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:60",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L60"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+              "line": 55,
+              "text": "# The goal is to be able to utilize different communication mechanisms with",
+              "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:55",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L55"
+            }
+          ],
+          "confidence": "注释说明"
+        },
+        {
+          "text": "Dense LlamaMLP.forward 直接执行 Gate/Up、激活与 Down 投影。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/models/llama.py",
+              "line": 119,
+              "text": "x, _ = self.gate_up_proj(x)",
+              "loc": "vllm/model_executor/models/llama.py:119",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L119"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/models/llama.py",
+              "line": 120,
+              "text": "x = maybe_fused_act_quant(self.act_fn, x, self.down_proj)",
+              "loc": "vllm/model_executor/models/llama.py:120",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L120"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/models/llama.py",
+              "line": 121,
+              "text": "x, _ = self.down_proj(x)",
+              "loc": "vllm/model_executor/models/llama.py:121",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L121"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "MoE 的稀疏计算节省的是指定结构下的计算量；端到端快慢还需加入路由、通信、Padding、权重读取与同步，因此本课不给固定快慢结论。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/perf.py",
+              "line": 1230,
+              "text": "flops[\"routed_ffn\"] = 2 * D * 3 * MI * num_activated_tokens * Lm",
+              "loc": "vllm/v1/metrics/perf.py:1230",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1230"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+              "line": 107,
+              "text": "This function pads the number of tokens that each expert needs to process",
+              "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:107",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L107"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+              "line": 145,
+              "text": "recv_x = comm.all_to_all_single(send_x.reshape(world, cap * h)).reshape(",
+              "loc": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py:145",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py#L145"
+            }
+          ],
+          "confidence": "推断"
+        }
+      ],
+      "files": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 1233,
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:FusedMoEKernelModularImpl",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L1233",
+          "text": "FusedMoEKernelModularImpl（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+          "line": 1883,
+          "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:fused_experts_impl",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L1883",
+          "text": "fused_experts_impl（FunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/llama.py",
+          "line": 82,
+          "loc": "vllm/model_executor/models/llama.py:LlamaMLP",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L82",
+          "text": "LlamaMLP（ClassDef）"
+        }
+      ],
+      "params": [
+        "all2all_backend",
+        "max_num_batched_tokens"
+      ],
+      "flow": "播放器逐步显示输入 → 处理 → 输出；快速路径只减少教学步骤，不代表真实引擎切换到另一套算法。",
+      "why": "模块化把通信 Prepare/Finalize 与专家 Kernel 分离，允许组合不同后端，避免每种通信×每种专家 Kernel 都写一份完整实现。",
+      "whyRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 55,
+          "text": "# The goal is to be able to utilize different communication mechanisms with",
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:55",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L55"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 1233,
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:FusedMoEKernelModularImpl",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L1233",
+          "text": "FusedMoEKernelModularImpl（ClassDef）"
+        }
+      ],
+      "pitfall": "误区：MoE 的 FLOPs 少，所以小 Batch 也一定更快。纠正：小 Batch 还可能让专家分组更碎、Padding 更显眼；真实结论需要 Kernel 和通信 Trace。",
+      "pitfallRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 117,
+          "text": "- As block_size is 4, we pad 1 token for each expert.",
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:117",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L117"
+        },
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "A high value in one field does not alone prove that the application is compute- or memory-bound; compare several related metrics over a representative interval and correlate them with application throughput.",
+          "kind": "官方文档"
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "nav": "配置、显存与 KV 存储",
+      "title": "总参数权重与可用 KV，是一本必须分开的容量账",
+      "analogy": "一间仓库里，机器本体、周转箱、临时操作台和档案柜都占地方。只计算当前用了多少工具，无法推出还能放多少档案。",
+      "definition": "权重容量主要由总参数和实际布局决定；稀疏激活减少每 Token 参与计算的专家，不等于未激活权重凭空消失。KV 可用量还受激活、Workspace、Graph、通信 Buffer 与预算策略影响。",
+      "claims": [
+        {
+          "text": "v1 Worker（gpu_worker.py）通过 dummy forward 画像，并用 requested_memory − non_kv_cache_memory − cudagraph_memory_estimate 计算可用 KV。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/v1/worker/gpu_worker.py",
+              "line": 774,
+              "text": "self.model_runner.profile_run(randomize_inputs=self.randomize_dummy_inputs)",
+              "loc": "vllm/v1/worker/gpu_worker.py:774",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L774"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/worker/gpu_worker.py",
+              "line": 819,
+              "text": "self.available_kv_cache_memory_bytes = (",
+              "loc": "vllm/v1/worker/gpu_worker.py:819",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L819"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/worker/gpu_worker.py",
+              "line": 821,
+              "text": "- profile_result.non_kv_cache_memory",
+              "loc": "vllm/v1/worker/gpu_worker.py:821",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L821"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/worker/gpu_worker.py",
+              "line": 822,
+              "text": "- cudagraph_memory_estimate",
+              "loc": "vllm/v1/worker/gpu_worker.py:822",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L822"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "CacheConfig 字段 gpu_memory_utilization 声明为 None；未指定时按 Extensible KV sizing 路径解析为 1.0 或类默认常量。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/config/cache.py",
+              "line": 230,
+              "text": "If unspecified, 1.0 with the extensible KV cache (sized from measured",
+              "loc": "vllm/config/cache.py:230",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/cache.py#L230"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/config/cache.py",
+              "line": 499,
+              "text": "return 1.0",
+              "loc": "vllm/config/cache.py:499",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/cache.py#L499"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/config/cache.py",
+              "line": 500,
+              "text": "return self.DEFAULT_GPU_MEMORY_UTILIZATION",
+              "loc": "vllm/config/cache.py:500",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/cache.py#L500"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "权重更大可能减少 KV 容量从而降低可驻留请求量，但具体少多少依赖模型结构、量化、并行与运行配置，本课不把经验数字当事实。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/v1/worker/gpu_worker.py",
+              "line": 819,
+              "text": "self.available_kv_cache_memory_bytes = (",
+              "loc": "vllm/v1/worker/gpu_worker.py:819",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L819"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/loggers.py",
+              "line": 634,
+              "text": "name=\"vllm:kv_cache_usage_perc\",",
+              "loc": "vllm/v1/metrics/loggers.py:634",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L634"
+            }
+          ],
+          "confidence": "推断"
+        }
+      ],
+      "files": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "line": 204,
+          "loc": "vllm/v1/worker/gpu_worker.py:Worker",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L204",
+          "text": "Worker（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/config/cache.py",
+          "line": 182,
+          "loc": "vllm/config/cache.py:CacheConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/cache.py#L182",
+          "text": "CacheConfig（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 155,
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:ExpertTokensMetadata",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L155",
+          "text": "ExpertTokensMetadata（ClassDef）"
+        }
+      ],
+      "params": [
+        "gpu_memory_utilization",
+        "kv_cache_memory_bytes",
+        "cache_dtype",
+        "num_redundant_experts"
+      ],
+      "flow": "模型加载/dummy profile → 统计非 KV 占用与 Graph 估计 → 求 KV 预算 → 由 KV 块容量约束请求调度。",
+      "why": "先画像再分配 KV，可以把模型与执行期占用纳入同一预算，而不是只按剩余显存的瞬时读数猜测。",
+      "whyRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "line": 714,
+          "loc": "vllm/v1/worker/gpu_worker.py:determine_available_memory",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L714",
+          "text": "determine_available_memory（FunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "line": 774,
+          "text": "self.model_runner.profile_run(randomize_inputs=self.randomize_dummy_inputs)",
+          "loc": "vllm/v1/worker/gpu_worker.py:774",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L774"
+        }
+      ],
+      "pitfall": "误区：每个 Token 只激活两个专家，所以显存只按两个专家计算。纠正：路由稀疏与权重驻留/分片是不同问题；冗余专家还会增加物理副本。",
+      "pitfallRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 10,
+          "text": "- **Redundant Expert**: To achieve load balancing, for some popular logical",
+          "loc": "vllm/distributed/eplb/eplb_state.py:10",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L10"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "line": 1305,
+          "text": "# In EP, each device owns a set of experts fully. There is no tensor",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1305",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1305"
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "nav": "对外协议与观测接口",
+      "title": "用户看到 SSE，运维看到 Prometheus，开发者还需要 Trace",
+      "analogy": "顾客收到逐道上菜，店长看每小时订单报表，厨师长则查看每道工序录像；三种视图解决三种问题。",
+      "definition": "Chat Completions 请求经流式响应返回文本；服务指标描述请求阶段；OpenTelemetry 与 GPU Profiler 提供更细的调用和 Kernel 证据。它们不是可以互相替代的同一种数据。",
+      "claims": [
+        {
+          "text": "Chat Completions 路由与 text/event-stream 媒体类型在 API 源码中明确出现。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/entrypoints/openai/chat_completion/api_router.py",
+              "line": 41,
+              "text": "\"/v1/chat/completions\",",
+              "loc": "vllm/entrypoints/openai/chat_completion/api_router.py:41",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/entrypoints/openai/chat_completion/api_router.py#L41"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/entrypoints/openai/chat_completion/api_router.py",
+              "line": 79,
+              "text": "return StreamingResponse(",
+              "loc": "vllm/entrypoints/openai/chat_completion/api_router.py:79",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/entrypoints/openai/chat_completion/api_router.py#L79"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/entrypoints/openai/chat_completion/api_router.py",
+              "line": 81,
+              "text": "media_type=\"text/event-stream\",",
+              "loc": "vllm/entrypoints/openai/chat_completion/api_router.py:81",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/entrypoints/openai/chat_completion/api_router.py#L81"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "vLLM 暴露 TTFT、ITL、TPOT、Queue、Prefill、Decode 和 KV 使用等 Prometheus 指标。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/loggers.py",
+              "line": 945,
+              "text": "name=\"vllm:time_to_first_token_seconds\",",
+              "loc": "vllm/v1/metrics/loggers.py:945",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L945"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/loggers.py",
+              "line": 955,
+              "text": "name=\"vllm:inter_token_latency_seconds\",",
+              "loc": "vllm/v1/metrics/loggers.py:955",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L955"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/loggers.py",
+              "line": 965,
+              "text": "name=\"vllm:request_time_per_output_token_seconds\",",
+              "loc": "vllm/v1/metrics/loggers.py:965",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L965"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/loggers.py",
+              "line": 985,
+              "text": "name=\"vllm:request_queue_time_seconds\",",
+              "loc": "vllm/v1/metrics/loggers.py:985",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L985"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/loggers.py",
+              "line": 1005,
+              "text": "name=\"vllm:request_prefill_time_seconds\",",
+              "loc": "vllm/v1/metrics/loggers.py:1005",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L1005"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/loggers.py",
+              "line": 1015,
+              "text": "name=\"vllm:request_decode_time_seconds\",",
+              "loc": "vllm/v1/metrics/loggers.py:1015",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L1015"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "详细 Trace 可能引入昂贵或阻塞操作；Profiler 的采集窗口需要单独控制。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/config/observability.py",
+              "line": 22,
+              "loc": "vllm/config/observability.py:ObservabilityConfig",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/observability.py#L22",
+              "text": "ObservabilityConfig（ClassDef）"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/config/profiler.py",
+              "line": 66,
+              "loc": "vllm/config/profiler.py:ProfilerConfig",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/profiler.py#L66",
+              "text": "ProfilerConfig（ClassDef）"
+            }
+          ],
+          "confidence": "注释说明"
+        }
+      ],
+      "files": [
+        {
+          "project": "vllm",
+          "file": "vllm/entrypoints/openai/chat_completion/api_router.py",
+          "line": 56,
+          "loc": "vllm/entrypoints/openai/chat_completion/api_router.py:create_chat_completion",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/entrypoints/openai/chat_completion/api_router.py#L56",
+          "text": "create_chat_completion（AsyncFunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/config/observability.py",
+          "line": 22,
+          "loc": "vllm/config/observability.py:ObservabilityConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/observability.py#L22",
+          "text": "ObservabilityConfig（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/config/profiler.py",
+          "line": 66,
+          "loc": "vllm/config/profiler.py:ProfilerConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/profiler.py#L66",
+          "text": "ProfilerConfig（ClassDef）"
+        }
+      ],
+      "params": [
+        "otlp_traces_endpoint",
+        "collect_detailed_traces",
+        "kv_cache_metrics",
+        "profiler",
+        "delay_iterations",
+        "max_iterations"
+      ],
+      "flow": "JSON 请求 → 模型/引擎 → Token 输出 → SSE；并行地，请求指标进入 Prometheus，详细调用进入 Trace，GPU 活动进入 Profiler。",
+      "why": "分层观测能防止用端到端延迟猜 Kernel，也防止用 Kernel 总时长解释所有排队与网络时间。",
+      "whyRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 985,
+          "text": "name=\"vllm:request_queue_time_seconds\",",
+          "loc": "vllm/v1/metrics/loggers.py:985",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L985"
+        },
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "These metrics are interval averages, not a kernel trace.",
+          "kind": "官方文档"
+        }
+      ],
+      "pitfall": "误区：打开 Metrics 就能看到每个专家 Kernel 的耗时。纠正：服务 Histogram 与 GPU Kernel Trace 的粒度不同。",
+      "pitfallRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/benchmarks/forward/profile.py",
+          "line": 7,
+          "text": "summary (`<case>.rank<r>.kernels.json`): per-kernel time per forward, sorted.",
+          "loc": "vllm/benchmarks/forward/profile.py:7",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L7"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 902,
+          "text": "name=\"vllm:iteration_tokens_total\",",
+          "loc": "vllm/v1/metrics/loggers.py:902",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L902"
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "nav": "底层执行引擎",
+      "title": "真正改变小 Batch 行为的，是矩阵形状与专家工作分配",
+      "analogy": "大流水线一次处理一百份订单容易形成规模；十个专厨各收到一两份订单时，准备和装箱工作占比可能更突出。",
+      "definition": "Dense GEMM 的 M 维直接对应整批 Token；MoE 先展开 T×K 路由项，再按专家分组、排序与块对齐，专家 Kernel 用 expert_ids 选择对应权重。",
+      "claims": [
+        {
+          "text": "moe_align_block_size 为每个专家 Padding 到 block_size 的倍数，并输出 sorted_token_ids、expert_ids 与 Padding 边界。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+              "line": 107,
+              "text": "This function pads the number of tokens that each expert needs to process",
+              "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:107",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L107"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+              "line": 55,
+              "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:moe_align_block_size",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L55",
+              "text": "moe_align_block_size（FunctionDef）"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "Triton MoE Kernel 从 expert_ids_ptr 读取当前块的专家编号，再选择对应专家矩阵。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+              "line": 136,
+              "text": "block. It determines which expert matrix from B should be used for",
+              "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:136",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L136"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+              "line": 171,
+              "text": "off_experts = tl.load(expert_ids_ptr + pid_m).to(tl.int64)",
+              "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:171",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L171"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "小 Batch 下专家填不满是合理机制推断，但具体吞吐损失百分比未在本课源码或实机 Benchmark 中确认。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+              "line": 117,
+              "text": "- As block_size is 4, we pad 1 token for each expert.",
+              "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:117",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L117"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+              "line": 1883,
+              "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:fused_experts_impl",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L1883",
+              "text": "fused_experts_impl（FunctionDef）"
+            }
+          ],
+          "confidence": "未确认"
+        }
+      ],
+      "files": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 55,
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:moe_align_block_size",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L55",
+          "text": "moe_align_block_size（FunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+          "line": 1883,
+          "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:fused_experts_impl",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L1883",
+          "text": "fused_experts_impl（FunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 155,
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:ExpertTokensMetadata",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L155",
+          "text": "ExpertTokensMetadata（ClassDef）"
+        }
+      ],
+      "params": [
+        "max_num_batched_tokens",
+        "all2all_backend"
+      ],
+      "flow": "T 个 Token → Top-K 后 T×K 路由项 → 每专家计数 → 块对齐 → 按 expert_ids 执行两组专家 GEMM → 归约。",
+      "why": "排序与对齐让同一矩阵块使用同一专家权重，并满足块矩阵计算的尺寸要求；这同时引入了需要量化的 Padding 成本。",
+      "whyRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 107,
+          "text": "This function pads the number of tokens that each expert needs to process",
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:107",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L107"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+          "line": 136,
+          "text": "block. It determines which expert matrix from B should be used for",
+          "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:136",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L136"
+        }
+      ],
+      "pitfall": "误区：Padding 行就是额外真实 Token，会改变模型输出。纠正：文档明确这些是非存在的占位，后续矩阵计算应忽略或安全丢弃。",
+      "pitfallRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 117,
+          "text": "- As block_size is 4, we pad 1 token for each expert.",
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:117",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L117"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 91,
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:FusedMoEActivationFormat",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L91",
+          "text": "FusedMoEActivationFormat（ClassDef）"
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "nav": "高性能路径与加速技术",
+      "title": "优化不是一句“融合”：要说清省了哪一步、付出什么",
+      "analogy": "合单能减少重复跑腿，标准箱能提高装卸效率，增设热门窗口能减少排队；每种优化都有适用场景和额外成本。",
+      "definition": "本课关注四类机制：融合专家 GEMM、模块化 Dispatch/Combine、Workspace 复用、EPLB 热点复制与重打包。它们分别优化计算、组合扩展、临时显存和负载倾斜。",
+      "claims": [
+        {
+          "text": "fused_experts_impl 组织专家中间 Cache、两次专家计算和最终 moe_sum，而不是为每个 Token 单独运行一个完整 Python 专家模型。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+              "line": 1883,
+              "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:fused_experts_impl",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L1883",
+              "text": "fused_experts_impl（FunctionDef）"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+              "line": 2091,
+              "text": "ops.moe_sum(",
+              "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:2091",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L2091"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "模块化注释说明 Workspace13 可在单 Chunk 输出中复用；具体 Shape 由专家实现提供。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+              "line": 1324,
+              "text": "# Reuse workspace13 for the output since there is only one chunk.",
+              "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:1324",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L1324"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+              "line": 1233,
+              "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:FusedMoEKernelModularImpl",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L1233",
+              "text": "FusedMoEKernelModularImpl（ClassDef）"
+            }
+          ],
+          "confidence": "注释说明"
+        },
+        {
+          "text": "EPLB 用滑动窗口记录专家负载，物理专家可映射到逻辑专家并形成冗余副本；其收益需要扣除复制与迁移成本。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/distributed/eplb/eplb_state.py",
+              "line": 185,
+              "text": "A sliding window of expert load.",
+              "loc": "vllm/distributed/eplb/eplb_state.py:185",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L185"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/distributed/eplb/eplb_state.py",
+              "line": 10,
+              "text": "- **Redundant Expert**: To achieve load balancing, for some popular logical",
+              "loc": "vllm/distributed/eplb/eplb_state.py:10",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L10"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/distributed/eplb/policy/default.py",
+              "line": 75,
+              "loc": "vllm/distributed/eplb/policy/default.py:replicate_experts",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/policy/default.py#L75",
+              "text": "replicate_experts（FunctionDef）"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/distributed/eplb/policy/default.py",
+              "line": 22,
+              "loc": "vllm/distributed/eplb/policy/default.py:balanced_packing",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/policy/default.py#L22",
+              "text": "balanced_packing（FunctionDef）"
+            }
+          ],
+          "confidence": "源码明确实现"
+        }
+      ],
+      "files": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+          "line": 1883,
+          "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:fused_experts_impl",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L1883",
+          "text": "fused_experts_impl（FunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/policy/default.py",
+          "line": 191,
+          "loc": "vllm/distributed/eplb/policy/default.py:preserve_intragpu_slots",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/policy/default.py#L191",
+          "text": "preserve_intragpu_slots（FunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 1233,
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:FusedMoEKernelModularImpl",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L1233",
+          "text": "FusedMoEKernelModularImpl（ClassDef）"
+        }
+      ],
+      "params": [
+        "enable_eplb",
+        "window_size",
+        "step_interval",
+        "num_redundant_experts",
+        "use_async"
+      ],
+      "flow": "观测路由负载 → 选择热点逻辑专家 → 复制物理专家 → 平衡打包到 Rank → 保留可保留槽位 → 提交新映射。",
+      "why": "把热点专家复制并重新打包，目标是降低每层最忙 Rank 的负载，而不是提高所有专家的平均 FLOPs。",
+      "whyRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 85,
+          "text": "Each MoE layer waits for its busiest rank, so the sum of per-layer maxima",
+          "loc": "vllm/distributed/eplb/eplb_state.py:85",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L85"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/policy/default.py",
+          "line": 22,
+          "loc": "vllm/distributed/eplb/policy/default.py:balanced_packing",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/policy/default.py#L22",
+          "text": "balanced_packing（FunctionDef）"
+        }
+      ],
+      "pitfall": "误区：EPLB 是免费开启的胜率按钮。纠正：它需要额外统计、通信、权重副本和重排；日志均衡度本身也有通信开销。",
+      "pitfallRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/config/parallel.py",
+          "line": 172,
+          "loc": "vllm/config/parallel.py:EPLBConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L172",
+          "text": "EPLBConfig（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 10,
+          "text": "- **Redundant Expert**: To achieve load balancing, for some popular logical",
+          "loc": "vllm/distributed/eplb/eplb_state.py:10",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L10"
+        }
+      ]
+    },
+    {
+      "id": "m7",
+      "nav": "QoS、限流与调度",
+      "title": "GPU 没跑满，也可能是请求没被组织成足够大的工作",
+      "analogy": "厨房产能不仅取决于灶台，还取决于客人是否到齐、每轮能接多少订单、长订单是否挡住别人。",
+      "definition": "max_num_batched_tokens 与 max_num_seqs 约束单迭代工作；实际默认由 EngineArgs 按硬件、使用场景、Batched DP、吞吐模式和模型长度继续推导。",
+      "claims": [
+        {
+          "text": "SchedulerConfig 注释明确：2048/128 这类字段默认主要便于测试，真实使用应由 EngineArgs.create_engine_config 设置。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/config/scheduler.py",
+              "line": 50,
+              "text": "The default value here is mainly for convenience when testing.",
+              "loc": "vllm/config/scheduler.py:50",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/scheduler.py#L50"
+            }
+          ],
+          "confidence": "注释说明"
+        },
+        {
+          "text": "EngineArgs 针对硬件能力选择不同默认，并处理 Batched DP MoE、吞吐模式与 max_model_len 等条件。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/engine/arg_utils.py",
+              "line": 3045,
+              "text": "# Use different default values for different hardware.",
+              "loc": "vllm/engine/arg_utils.py:3045",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3045"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/engine/arg_utils.py",
+              "line": 3067,
+              "text": "if device_memory >= 160 * GiB_bytes:",
+              "loc": "vllm/engine/arg_utils.py:3067",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3067"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/engine/arg_utils.py",
+              "line": 3261,
+              "text": "if parallel_config.use_batched_dp_moe:",
+              "loc": "vllm/engine/arg_utils.py:3261",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3261"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/engine/arg_utils.py",
+              "line": 3278,
+              "text": "if self.performance_mode == \"throughput\":",
+              "loc": "vllm/engine/arg_utils.py:3278",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3278"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/engine/arg_utils.py",
+              "line": 3315,
+              "text": "self.max_num_batched_tokens = min(",
+              "loc": "vllm/engine/arg_utils.py:3315",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3315"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "增大批量不保证 TTFT 与 TPOT 同时改善；调度、排队和每步 Token 数应与服务指标联合分析。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/loggers.py",
+              "line": 985,
+              "text": "name=\"vllm:request_queue_time_seconds\",",
+              "loc": "vllm/v1/metrics/loggers.py:985",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L985"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/loggers.py",
+              "line": 945,
+              "text": "name=\"vllm:time_to_first_token_seconds\",",
+              "loc": "vllm/v1/metrics/loggers.py:945",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L945"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/loggers.py",
+              "line": 902,
+              "text": "name=\"vllm:iteration_tokens_total\",",
+              "loc": "vllm/v1/metrics/loggers.py:902",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L902"
+            }
+          ],
+          "confidence": "推断"
+        }
+      ],
+      "files": [
+        {
+          "project": "vllm",
+          "file": "vllm/engine/arg_utils.py",
+          "line": 465,
+          "loc": "vllm/engine/arg_utils.py:EngineArgs",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L465",
+          "text": "EngineArgs（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/config/scheduler.py",
+          "line": 24,
+          "loc": "vllm/config/scheduler.py:SchedulerConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/scheduler.py#L24",
+          "text": "SchedulerConfig（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 98,
+          "loc": "vllm/v1/metrics/perf.py:ExecutionContext",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L98",
+          "text": "ExecutionContext（ClassDef）"
+        }
+      ],
+      "params": [
+        "max_num_batched_tokens",
+        "max_num_seqs"
+      ],
+      "flow": "CLI None → 硬件/场景默认 → Batched DP/性能模式修正 → 模型长度与多模态约束 → max_num_seqs ≤ max_num_batched_tokens。",
+      "why": "运行时推导让不同显存和计算能力的设备采用不同工作规模，避免把单一常量当成通用最佳配置。",
+      "whyRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/engine/arg_utils.py",
+          "line": 3045,
+          "text": "# Use different default values for different hardware.",
+          "loc": "vllm/engine/arg_utils.py:3045",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3045"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/engine/arg_utils.py",
+          "line": 3328,
+          "text": "self.max_num_seqs = min(self.max_num_seqs, self.max_num_batched_tokens)",
+          "loc": "vllm/engine/arg_utils.py:3328",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3328"
+        }
+      ],
+      "pitfall": "误区：max_num_seqs 就是系统允许的全部并发连接数，max_num_batched_tokens 就是最大上下文。纠正：它们是迭代调度预算入口。",
+      "pitfallRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/config/scheduler.py",
+          "line": 24,
+          "loc": "vllm/config/scheduler.py:SchedulerConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/scheduler.py#L24",
+          "text": "SchedulerConfig（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/config/scheduler.py",
+          "line": 448,
+          "text": "if self.max_num_batched_tokens < self.max_num_seqs:",
+          "loc": "vllm/config/scheduler.py:448",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/scheduler.py#L448"
+        }
+      ]
+    },
+    {
+      "id": "m8",
+      "nav": "CLI 与运维入口",
+      "title": "运维不是盯一个百分比，而是维护一张证据矩阵",
+      "analogy": "飞机驾驶舱不会只用“发动机有声音”判断状态；推理服务也需要把负载、容量、延迟、硬件和通信放在同一张表里。",
+      "definition": "参数手册筛选影响大、常调、易误解三类字段。指标按服务层、设备层、Kernel/通信层组织，且每条结论标清是源码、注释、官方文档、推断还是未确认。",
+      "claims": [
+        {
+          "text": "NVML gpu 是采样期有一个或多个 Kernel 执行的时间百分比；memory 也是活动/时间口径，不是直接的字节带宽。",
+          "refs": [
+            {
+              "project": "nvidia",
+              "file": "NVIDIA NVML · nvmlUtilization_t",
+              "line": 0,
+              "loc": "Device Structs / Public Variables",
+              "url": "https://docs.nvidia.com/deploy/archive/R510/nvml-api/structnvmlUtilization__t.html",
+              "text": "Percent of time over the past sample period during which one or more kernels was executing on the GPU.",
+              "kind": "官方文档"
+            },
+            {
+              "project": "nvidia",
+              "file": "NVIDIA NVML · nvmlUtilization_t",
+              "line": 0,
+              "loc": "Device Structs / Public Variables",
+              "url": "https://docs.nvidia.com/deploy/archive/R510/nvml-api/structnvmlUtilization__t.html",
+              "text": "Percent of time over the past sample period during which global (device) memory was being read or written.",
+              "kind": "官方文档"
+            },
+            {
+              "project": "nvidia",
+              "file": "NVIDIA NVML · nvmlUtilization_t",
+              "line": 0,
+              "loc": "Device Structs / Public Variables",
+              "url": "https://docs.nvidia.com/deploy/archive/R510/nvml-api/structnvmlUtilization__t.html",
+              "text": "Each sample period may be between 1 second and 1/6 second, depending on the product being queried.",
+              "kind": "官方文档"
+            }
+          ],
+          "confidence": "官方文档"
+        },
+        {
+          "text": "DCGM SM Activity 中等待内存的 Warp 也算 active；高 Tensor/DRAM 指标仍需与其他指标和吞吐关联。",
+          "refs": [
+            {
+              "project": "nvidia",
+              "file": "NVIDIA DCGM · Profiling Metrics",
+              "line": 0,
+              "loc": "Profiling / Metrics / When profiling metrics are useful",
+              "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+              "text": "The fraction of time at least one warp was active on a multiprocessor, averaged over all multiprocessors.",
+              "kind": "官方文档"
+            },
+            {
+              "project": "nvidia",
+              "file": "NVIDIA DCGM · Profiling Metrics",
+              "line": 0,
+              "loc": "Profiling / Metrics / When profiling metrics are useful",
+              "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+              "text": "Note that “active” does not necessarily mean a warp is actively computing.",
+              "kind": "官方文档"
+            },
+            {
+              "project": "nvidia",
+              "file": "NVIDIA DCGM · Profiling Metrics",
+              "line": 0,
+              "loc": "Profiling / Metrics / When profiling metrics are useful",
+              "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+              "text": "The fraction of cycles the tensor (HMMA / IMMA) pipe was active.",
+              "kind": "官方文档"
+            },
+            {
+              "project": "nvidia",
+              "file": "NVIDIA DCGM · Profiling Metrics",
+              "line": 0,
+              "loc": "Profiling / Metrics / When profiling metrics are useful",
+              "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+              "text": "The fraction of cycles where data was sent to or received from device memory.",
+              "kind": "官方文档"
+            },
+            {
+              "project": "nvidia",
+              "file": "NVIDIA DCGM · Profiling Metrics",
+              "line": 0,
+              "loc": "Profiling / Metrics / When profiling metrics are useful",
+              "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+              "text": "A high value in one field does not alone prove that the application is compute- or memory-bound; compare several related metrics over a representative interval and correlate them with application throughput.",
+              "kind": "官方文档"
+            }
+          ],
+          "confidence": "官方文档"
+        },
+        {
+          "text": "IterationTimer 的 CUDA Event 区间包括 forward、sampling、speculative drafting 和 host submission gaps，可帮助观察主机提交空隙。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/v1/worker/iteration_timing.py",
+              "line": 5,
+              "text": "An iteration is timed between two CUDA events recorded on the output worker's",
+              "loc": "vllm/v1/worker/iteration_timing.py:5",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/iteration_timing.py#L5"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/v1/worker/iteration_timing.py",
+              "line": 8,
+              "text": "including host submission gaps.",
+              "loc": "vllm/v1/worker/iteration_timing.py:8",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/iteration_timing.py#L8"
+            }
+          ],
+          "confidence": "注释说明"
+        }
+      ],
+      "files": [
+        {
+          "project": "vllm",
+          "file": "vllm/config/observability.py",
+          "line": 22,
+          "loc": "vllm/config/observability.py:ObservabilityConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/observability.py#L22",
+          "text": "ObservabilityConfig（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/iteration_timing.py",
+          "line": 87,
+          "loc": "vllm/v1/worker/iteration_timing.py:IterationTimer",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/iteration_timing.py#L87",
+          "text": "IterationTimer（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 487,
+          "loc": "vllm/v1/metrics/loggers.py:PrometheusStatLogger",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L487",
+          "text": "PrometheusStatLogger（ClassDef）"
+        }
+      ],
+      "params": [
+        "enable_mfu_metrics",
+        "enable_logging_iteration_details",
+        "torch_profiler_record_shapes",
+        "torch_profiler_with_flops"
+      ],
+      "flow": "先固定 workload → 看 TTFT/ITL/Queue/KV → 看每 Rank SM/Tensor/DRAM/通信 → 用 Trace 定位 Kernel 与空隙 → 回到服务指标验证改动。",
+      "why": "同一利用率数字可能来自不同时间分布与资源占用，多指标交叉才能避免“数字相同，瓶颈也相同”的误判。",
+      "whyRefs": [
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "A high value in one field does not alone prove that the application is compute- or memory-bound; compare several related metrics over a representative interval and correlate them with application throughput.",
+          "kind": "官方文档"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/iteration_timing.py",
+          "line": 8,
+          "text": "including host submission gaps.",
+          "loc": "vllm/v1/worker/iteration_timing.py:8",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/iteration_timing.py#L8"
+        }
+      ],
+      "pitfall": "误区：GPU-Util 100% 就是 Tensor Core 100%，低于 100% 就不是 compute-bound。两种推断都超出该指标定义。",
+      "pitfallRefs": [
+        {
+          "project": "nvidia",
+          "file": "NVIDIA NVML · nvmlUtilization_t",
+          "line": 0,
+          "loc": "Device Structs / Public Variables",
+          "url": "https://docs.nvidia.com/deploy/archive/R510/nvml-api/structnvmlUtilization__t.html",
+          "text": "Percent of time over the past sample period during which one or more kernels was executing on the GPU.",
+          "kind": "官方文档"
+        },
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "The fraction of cycles the tensor (HMMA / IMMA) pipe was active.",
+          "kind": "官方文档"
+        },
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "A high value in one field does not alone prove that the application is compute- or memory-bound; compare several related metrics over a representative interval and correlate them with application throughput.",
+          "kind": "官方文档"
+        }
+      ]
+    },
+    {
+      "id": "m9",
+      "nav": "构建、测试与调试",
+      "title": "先让事实可复现，再让性能结论可复现",
+      "analogy": "实验报告既要记录器材型号和步骤，也要区分测量值与推算值；否则换一个环境就无法复核。",
+      "definition": "扫描器固定 vLLM commit，AST/正则提取符号、行号、字段和默认值，并抓取 NVIDIA 官方定义。构建检查源码锚点、引用 URL、双路径步骤、参数表和 JavaScript 语法。",
+      "claims": [
+        {
+          "text": "vllm bench forward 的 Profiling 工具可用 torch.profiler 写 Perfetto Trace 与每 Forward Kernel Summary，并提供 Nsight Systems 捕获入口。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/benchmarks/forward/profile.py",
+              "line": 6,
+              "text": "`torch.profiler` after timing. Each rank writes a Perfetto trace and a kernel",
+              "loc": "vllm/benchmarks/forward/profile.py:6",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L6"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/benchmarks/forward/profile.py",
+              "line": 7,
+              "text": "summary (`<case>.rank<r>.kernels.json`): per-kernel time per forward, sorted.",
+              "loc": "vllm/benchmarks/forward/profile.py:7",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L7"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/benchmarks/forward/profile.py",
+              "line": 14,
+              "text": "`nsys profile --capture-range=cudaProfilerApi --capture-range-end=repeat",
+              "loc": "vllm/benchmarks/forward/profile.py:14",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L14"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/benchmarks/forward/profile.py",
+              "line": 179,
+              "text": "with torch.profiler.profile(activities=activities) as prof:",
+              "loc": "vllm/benchmarks/forward/profile.py:179",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L179"
+            }
+          ],
+          "confidence": "注释说明"
+        },
+        {
+          "text": "RoutingSimulator 支持 uniform 与 normal 等路由分布；RoutedExpertsCapturer 在前向中捕获 Top-K 专家 ID，可用于真实路由分析。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py",
+              "line": 55,
+              "text": "distributions for testing different routing patterns.",
+              "loc": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py:55",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py#L55"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py",
+              "line": 244,
+              "loc": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py:RoutingSimulator",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py#L244",
+              "text": "RoutingSimulator（ClassDef）"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py",
+              "line": 80,
+              "text": "Layer-level hooks call `capture` inside the forward pass. Routing",
+              "loc": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py:80",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/routed_experts_capturer.py#L80"
+            },
+            {
+              "project": "vllm",
+              "file": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py",
+              "line": 123,
+              "text": "def capture(self, layer_id: int, topk_ids: torch.Tensor) -> None:",
+              "loc": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py:123",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/routed_experts_capturer.py#L123"
+            }
+          ],
+          "confidence": "源码明确实现"
+        },
+        {
+          "text": "本课程没有运行 GPU Benchmark，也没有验证特定模型在特定硬件上的吞吐、显存和固定加速比。",
+          "refs": [
+            {
+              "project": "vllm",
+              "file": "vllm/v1/metrics/perf.py",
+              "line": 1289,
+              "text": "# FIXME: Assume perfect load balancing for now.",
+              "loc": "vllm/v1/metrics/perf.py:1289",
+              "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1289"
+            },
+            {
+              "project": "nvidia",
+              "file": "NVIDIA DCGM · Profiling Metrics",
+              "line": 0,
+              "loc": "Profiling / Metrics / When profiling metrics are useful",
+              "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+              "text": "A high value in one field does not alone prove that the application is compute- or memory-bound; compare several related metrics over a representative interval and correlate them with application throughput.",
+              "kind": "官方文档"
+            }
+          ],
+          "confidence": "未确认"
+        }
+      ],
+      "files": [
+        {
+          "project": "vllm",
+          "file": "vllm/benchmarks/forward/profile.py",
+          "line": 145,
+          "loc": "vllm/benchmarks/forward/profile.py:profile_graph",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L145",
+          "text": "profile_graph（FunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py",
+          "line": 244,
+          "loc": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py:RoutingSimulator",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py#L244",
+          "text": "RoutingSimulator（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py",
+          "line": 77,
+          "loc": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py:RoutedExpertsCapturer",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/routed_experts_capturer.py#L77",
+          "text": "RoutedExpertsCapturer（ClassDef）"
+        }
+      ],
+      "params": [
+        "profiler",
+        "torch_profiler_dir",
+        "delay_iterations",
+        "max_iterations",
+        "active_iterations"
+      ],
+      "flow": "scan.py → facts.json → build_data.py → course.json/assets/data.js → check_course.py → Hexo generate → 线上页面核验。",
+      "why": "把事实扫描与性能测量分开，能防止文档中的公式被误当实测，也能在源码变化时尽早暴露过期引用。",
+      "whyRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 1289,
+          "text": "# FIXME: Assume perfect load balancing for now.",
+          "loc": "vllm/v1/metrics/perf.py:1289",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1289"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/benchmarks/forward/profile.py",
+          "line": 7,
+          "text": "summary (`<case>.rank<r>.kernels.json`): per-kernel time per forward, sorted.",
+          "loc": "vllm/benchmarks/forward/profile.py:7",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L7"
+        }
+      ],
+      "pitfall": "误区：教学模拟器出现的偏斜与 Padding 数字就是 vLLM 在某个模型上的实测。纠正：模拟只演示公式和趋势，真实路由需捕获，真实耗时需 Profiling。",
+      "pitfallRefs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py",
+          "line": 244,
+          "loc": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py:RoutingSimulator",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py#L244",
+          "text": "RoutingSimulator（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py",
+          "line": 123,
+          "text": "def capture(self, layer_id: int, topk_ids: torch.Tensor) -> None:",
+          "loc": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py:123",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/routed_experts_capturer.py#L123"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/benchmarks/forward/profile.py",
+          "line": 179,
+          "text": "with torch.profiler.profile(activities=activities) as prof:",
+          "loc": "vllm/benchmarks/forward/profile.py:179",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L179"
+        }
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "name": "enable_expert_parallel",
+      "default": "False",
+      "type": "bool",
+      "line": 308,
+      "doc": "Use expert parallelism instead of tensor parallelism for MoE layers.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "并行",
+      "selection": "影响大",
+      "meaning": "MoE 层用 EP 替代 TP 的入口",
+      "note": "False 不表示模型不是 MoE；单卡也不会仅因 MoE 自动产生跨卡通信。",
+      "loc": "vllm/config/parallel.py:308",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L308"
+    },
+    {
+      "name": "enable_eplb",
+      "default": "False",
+      "type": "bool",
+      "line": 325,
+      "doc": "Enable expert parallelism load balancing for MoE layers.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "均衡",
+      "selection": "影响大",
+      "meaning": "专家并行负载均衡开关",
+      "note": "开启后仍有统计、复制和迁移成本，不等于负载自动完美均匀。",
+      "loc": "vllm/config/parallel.py:325",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L325"
+    },
+    {
+      "name": "all2all_backend",
+      "default": "'auto'",
+      "type": "All2AllBackend",
+      "line": 339,
+      "doc": "All2All backend for MoE expert parallel communication. Available options:\n\n    - \"auto\": \"flashinfer_nvlink_one_sided\" for expert parallelism without\n      elastic EP, with any data-parallel size on GB200/GB300/VR200 or on a\n      single HGX B200/B300 node launched by vLLM (any parallel layout), for\n      BF16/FP16, ModelOpt NVFP4 or 128x128 block FP8 models without LoRA or a\n      MoE-EP backend; \"allgather_reducescatter\" otherwise\n\n    - \"allgather_reducescatter\": All2all based on allgather and reducescatter\n    - \"alltoall_batched\": All2all based on all_to_all_single, routing each\n      token only to the ranks owning its experts, in batched activation format\n    - \"deepep_high_throughput\": Use deepep high-throughput kernels\n    - \"deepep_low_latency\": Use deepep low-latency kernels\n    - \"mori_high_throughput\": MoRI EP with InterNodeV1 for multi-node\n      (deprecated; use \"mori\")\n    - \"mori_low_latency\": MoRI EP with InterNodeV1LL for multi-node\n      (deprecated; use \"mori\")\n    - \"moonep\": MoonEP balanced EP with dynamic redundant experts (NVLink)\n    - \"mori\": MoRI EP; uses EPv2 where supported (see `VLLM_MORI_EP_V2`) and\n      EPv1 otherwise, picking the EPv1 inter-node kernel from the token budget\n      (see `VLLM_MORI_DISPATCH_INTER_KERNEL_SWITCH_THRESHOLD`)\n    - \"nixl_ep\": Use nixl-ep kernels\n    - \"mooncake_ep\": Use Mooncake EP low-latency kernels with elastic buffers\n    - \"flashinfer_nvlink_one_sided\": Use flashinfer high-throughput a2a kernels\n    - \"flashinfer_nvlink_two_sided\": Use flashinfer two-sided kernels for mnnvl\n    - \"passthrough\": No all2all at all: the MoE backend dispatches and combines\n      itself (e.g. the FlashInfer MoE-EP megakernels). Bound automatically for\n      such MoE backends; not selectable from the CLI.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "通信",
+      "selection": "易误解",
+      "meaning": "EP Dispatch/Combine 后端",
+      "note": "auto 是待解析值；多数不满足特定 NVLink 条件的环境回退到 allgather_reducescatter。",
+      "loc": "vllm/config/parallel.py:339",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L339"
+    },
+    {
+      "name": "expert_placement_strategy",
+      "default": "'linear'",
+      "type": "ExpertPlacementStrategy",
+      "line": 329,
+      "doc": "The expert placement strategy for MoE layers:\n\n    - \"linear\": Experts are placed in a contiguous manner. For example, with 4\n      experts and 2 ranks, rank 0 will have experts [0, 1] and rank 1 will have\n      experts [2, 3].\n    - \"round_robin\": Experts are placed in a round-robin manner. For example,\n      with 4 experts and 2 ranks, rank 0 will have experts [0, 2] and rank 1\n      will have experts [1, 3]. This strategy can help improve load balancing\n      for grouped expert models with no redundant experts.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "并行",
+      "selection": "常调",
+      "meaning": "逻辑专家的初始放置策略",
+      "note": "linear 与 round_robin 是布局策略，不是 Router 的 Token 选择算法。",
+      "loc": "vllm/config/parallel.py:329",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L329"
+    },
+    {
+      "name": "tensor_parallel_size",
+      "default": "1",
+      "type": "int",
+      "line": 254,
+      "doc": "Number of tensor parallel groups.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "并行",
+      "selection": "影响大",
+      "meaning": "张量并行组大小",
+      "note": "MoE 开启 EP 后其内部权重布局会改变，不能把外层 TP 数字直接当成每个专家的 TP 切分。",
+      "loc": "vllm/config/parallel.py:254",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L254"
+    },
+    {
+      "name": "data_parallel_size",
+      "default": "1",
+      "type": "int",
+      "line": 259,
+      "doc": "Number of data parallel groups. MoE layers will be sharded according to\n    the product of the tensor, prefill-context, and data parallel sizes.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "ParallelConfig",
+      "category": "并行",
+      "selection": "影响大",
+      "meaning": "数据并行组数量",
+      "note": "MoE 的 EP 规模还与其他并行维度组合，需读 FusedMoEParallelConfig.make。",
+      "loc": "vllm/config/parallel.py:259",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L259"
+    },
+    {
+      "name": "window_size",
+      "default": "1000",
+      "type": "int",
+      "line": 175,
+      "doc": "Window size for expert load recording.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "EPLBConfig",
+      "category": "均衡",
+      "selection": "常调",
+      "meaning": "专家负载统计滑动窗口",
+      "note": "单位是调度步记录，不是秒；窗口大不等于实时性高。",
+      "loc": "vllm/config/parallel.py:175",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L175"
+    },
+    {
+      "name": "step_interval",
+      "default": "3000",
+      "type": "int",
+      "line": 177,
+      "doc": "Interval for rearranging experts in expert parallelism.\n\n    Note that if this is greater than the EPLB window size, only the metrics\n    of the last `lb_window_size` steps will be used for rearranging experts.\n    With async EPLB, the interval starts when the previous rearrangement has\n    committed all layers.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "EPLBConfig",
+      "category": "均衡",
+      "selection": "影响大",
+      "meaning": "专家重排间隔",
+      "note": "间隔影响迁移频率；异步模式从上一次提交完成后重新计时。",
+      "loc": "vllm/config/parallel.py:177",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L177"
+    },
+    {
+      "name": "num_redundant_experts",
+      "default": "None",
+      "type": "int",
+      "line": 187,
+      "doc": "Number of redundant experts to use for expert parallelism.\n    If None (default), the minimum valid value will be computed automatically\n    based on the number of logical experts and the expert parallel size.\n    The value will be rounded up to the nearest multiple of the expert parallel\n    size.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "EPLBConfig",
+      "category": "显存",
+      "selection": "影响大",
+      "meaning": "冗余专家槽位数量",
+      "note": "None 会自动求满足 EP 整除的最小有效值；冗余副本会占权重空间。",
+      "loc": "vllm/config/parallel.py:187",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L187"
+    },
+    {
+      "name": "log_balancedness",
+      "default": "False",
+      "type": "bool",
+      "line": 203,
+      "doc": "Log the balancedness each step of expert parallelism.\n    This is turned off by default since it will cause communication overhead.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "EPLBConfig",
+      "category": "观测",
+      "selection": "常调",
+      "meaning": "记录专家均衡度",
+      "note": "字段注释明确提示通信开销，不适合无成本高频打开的理解。",
+      "loc": "vllm/config/parallel.py:203",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L203"
+    },
+    {
+      "name": "use_async",
+      "default": "True",
+      "type": "bool",
+      "line": 212,
+      "doc": "Whether to use non-blocking EPLB. Async policy computation runs in a\n    persistent CPU subprocess per worker. The policy and its CPU inputs must\n    be serializable. Synchronous and profiling calls stay in the worker.",
+      "project": "vllm",
+      "file": "vllm/config/parallel.py",
+      "class": "EPLBConfig",
+      "category": "均衡",
+      "selection": "易误解",
+      "meaning": "异步 EPLB 策略计算与迁移",
+      "note": "异步不代表零开销；配置注释说明有持久 CPU 子进程和可序列化要求。",
+      "loc": "vllm/config/parallel.py:212",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L212"
+    },
+    {
+      "name": "max_num_batched_tokens",
+      "default": "DEFAULT_MAX_NUM_BATCHED_TOKENS",
+      "type": "int",
+      "line": 47,
+      "doc": "Maximum number of tokens that can be processed in a single iteration.\n\n    The default value here is mainly for convenience when testing.\n    In real usage, this should be set in `EngineArgs.create_engine_config`.",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "category": "调度",
+      "selection": "影响大",
+      "meaning": "单迭代 Token 工作量上限入口",
+      "note": "字段默认主要便于测试；CLI/EngineArgs 会按硬件与场景重新推导。",
+      "loc": "vllm/config/scheduler.py:47",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/scheduler.py#L47"
+    },
+    {
+      "name": "max_num_seqs",
+      "default": "DEFAULT_MAX_NUM_SEQS",
+      "type": "int",
+      "line": 61,
+      "doc": "Maximum number of sequences to be processed in a single iteration.\n\n    The default value here is mainly for convenience when testing.\n    In real usage, this should be set in `EngineArgs.create_engine_config`.",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "category": "调度",
+      "selection": "影响大",
+      "meaning": "单迭代序列容量入口",
+      "note": "不是固定服务并发数；运行默认还受 Token 预算约束。",
+      "loc": "vllm/config/scheduler.py:61",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/scheduler.py#L61"
+    },
+    {
+      "name": "gpu_memory_utilization",
+      "default": "None",
+      "type": "float | None",
+      "line": 220,
+      "doc": "The fraction of GPU memory to be used for the model executor, which can\n    range from 0 to 1. For example, a value of 0.5 would imply 50% GPU memory\n    utilization. This is a per-instance limit, and only applies to the current\n    vLLM instance. It does not matter if you have another vLLM instance running\n    on the same GPU. For example, if you have two vLLM instances running on the\n    same GPU, you can set the GPU memory utilization to 0.5 for each instance.\n    On non-GPU installs, this value controls the corresponding device memory\n    utilization.\n\n    If unspecified, 1.0 with the extensible KV cache (sized from measured\n    memory) and 0.92 otherwise; see `resolved_gpu_memory_utilization`.\n\n    With the extensible KV cache (the default on CUDA and ROCm), leave this\n    unset unless something needs memory that vLLM does not measure: other\n    processes sharing the GPU (including ones that allocate after vLLM has\n    started), unified-memory devices whose memory the CPU also uses, weight\n    transfer buffers for weight updates, or KV connectors that allocate their\n    own device buffers. A lower value takes memory away from the KV cache.",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "category": "显存",
+      "selection": "影响大",
+      "meaning": "单实例设备内存预算比例",
+      "note": "字段为 None；未指定时依 KV sizing 模式解析为 1.0 或默认常量。",
+      "loc": "vllm/config/cache.py:220",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/cache.py#L220"
+    },
+    {
+      "name": "kv_cache_memory_bytes",
+      "default": "None",
+      "type": "int | None",
+      "line": 383,
+      "doc": "Size of KV Cache per GPU in bytes. By default, this is set to None\n    and vllm can automatically infer the kv cache size based on\n    gpu_memory_utilization. However, users may want to manually specify\n    the kv cache memory size. kv_cache_memory_bytes allows more fine-grain\n    control of how much memory gets used when compared with using\n    gpu_memory_utilization. Note that kv_cache_memory_bytes\n    (when not-None) ignores gpu_memory_utilization",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "category": "显存",
+      "selection": "易误解",
+      "meaning": "每 GPU 的 KV Cache 显式字节数",
+      "note": "非 None 时绕过 gpu_memory_utilization 的自动 sizing 语义。",
+      "loc": "vllm/config/cache.py:383",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/cache.py#L383"
+    },
+    {
+      "name": "cache_dtype",
+      "default": "'auto'",
+      "type": "CacheDType | str",
+      "line": 249,
+      "doc": "Data type for kv cache storage. If \"auto\", will use model data type.\n    An explicit float16 or bfloat16 must match the model data type.\n    Custom dtypes can registered by platform backends via\n    `register_kv_cache_dtype` are accepted (see vllm.config.cache).\n    CUDA 11.8+ supports fp8 (=fp8_e4m3) and fp8_e5m2. ROCm (AMD GPU) supports\n    fp8 (=fp8_e4m3). Intel Gaudi (HPU) supports fp8 (using fp8_inc).\n    Some models (namely DeepSeekV3.2) default to fp8, set to bfloat16 to use\n    bfloat16 instead, this is an invalid option for models that do not default\n    to fp8.\n    \"nvfp4_4over6\" uses the NVFP4 layout and selects between max/6 and max/4\n    scales per 16 values by minimizing squared reconstruction error.",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "category": "显存",
+      "selection": "常调",
+      "meaning": "KV Cache 元素数据类型",
+      "note": "auto 通常随模型 dtype；不能脱离模型结构用同一公式计算所有 KV。",
+      "loc": "vllm/config/cache.py:249",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/cache.py#L249"
+    },
+    {
+      "name": "enable_mfu_metrics",
+      "default": "False",
+      "type": "bool",
+      "line": 93,
+      "doc": "Enable Model FLOPs Utilization (MFU) metrics.",
+      "project": "vllm",
+      "file": "vllm/config/observability.py",
+      "class": "ObservabilityConfig",
+      "category": "观测",
+      "selection": "常调",
+      "meaning": "启用 MFU 指标",
+      "note": "MFU 是模型 FLOPs 口径，不是 NVML 的 GPU-Util，也不包含所有等待成本。",
+      "loc": "vllm/config/observability.py:93",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/observability.py#L93"
+    },
+    {
+      "name": "enable_logging_iteration_details",
+      "default": "False",
+      "type": "bool",
+      "line": 101,
+      "doc": "Enable detailed logging of iteration details.\n    If set, vllm EngineCore will log iteration details\n    This includes number of context/generation requests and tokens\n    and, where the output worker measures it with CUDA events, the\n    elapsed GPU time for the iteration.\n\n    Stat loggers also receive two workload summaries, which are not printed\n    in the log; read them in a custom stat logger. Each iteration record has\n    `scheduled_workload`, a summary of the KV context lengths of the requests\n    that iteration scheduled, and `SchedulerStats` has `queued_workload`, a\n    summary of the requests that are still waiting.\n\n    Stat loggers also get a `SchedulerStats` with `engine_idle` set to `True`\n    when the engine has no work left and stops stepping, and one with `False`\n    when it resumes.\n\n    With `--api-server-count` above 1, the engine sends the stats of each\n    step to only one of the API servers, so the stat loggers of any one\n    server receive only part of the iterations.",
+      "project": "vllm",
+      "file": "vllm/config/observability.py",
+      "class": "ObservabilityConfig",
+      "category": "观测",
+      "selection": "常调",
+      "meaning": "记录迭代请求与 Token 详情",
+      "note": "帮助把工作量与时间线对应；不是逐 Kernel Profiler。",
+      "loc": "vllm/config/observability.py:101",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/observability.py#L101"
+    },
+    {
+      "name": "collect_detailed_traces",
+      "default": "None",
+      "type": "list[DetailedTraceModules] | None",
+      "line": 43,
+      "doc": "It makes sense to set this only if `--otlp-traces-endpoint` is set. If\n    set, it will collect detailed traces for the specified modules. This\n    involves use of possibly costly and or blocking operations and hence might\n    have a performance impact.\n\n    Note that collecting detailed timing information for each request can be\n    expensive.",
+      "project": "vllm",
+      "file": "vllm/config/observability.py",
+      "class": "ObservabilityConfig",
+      "category": "观测",
+      "selection": "易误解",
+      "meaning": "OpenTelemetry 详细追踪模块",
+      "note": "需要同时设置 OTLP endpoint；注释明确可能有昂贵或阻塞操作。",
+      "loc": "vllm/config/observability.py:43",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/observability.py#L43"
+    },
+    {
+      "name": "otlp_traces_endpoint",
+      "default": "None",
+      "type": "str | None",
+      "line": 40,
+      "doc": "Target URL to which OpenTelemetry traces will be sent.",
+      "project": "vllm",
+      "file": "vllm/config/observability.py",
+      "class": "ObservabilityConfig",
+      "category": "观测",
+      "selection": "常调",
+      "meaning": "OpenTelemetry Trace 目标",
+      "note": "仅配置 endpoint 不等于已经获得 GPU Kernel 级指标。",
+      "loc": "vllm/config/observability.py:40",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/observability.py#L40"
+    },
+    {
+      "name": "kv_cache_metrics",
+      "default": "False",
+      "type": "bool",
+      "line": 64,
+      "doc": "Enable KV cache residency metrics (lifetime, idle time, reuse gaps).\n    Uses sampling to minimize overhead.\n    Requires log stats to be enabled (i.e., --disable-log-stats not set).",
+      "project": "vllm",
+      "file": "vllm/config/observability.py",
+      "class": "ObservabilityConfig",
+      "category": "观测",
+      "selection": "常调",
+      "meaning": "KV 驻留、空闲与复用指标",
+      "note": "使用采样且要求启用 log stats；不是 KV 容量公式本身。",
+      "loc": "vllm/config/observability.py:64",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/observability.py#L64"
+    },
+    {
+      "name": "profiler",
+      "default": "None",
+      "type": "ProfilerKind | None",
+      "line": 69,
+      "doc": "Which profiler to use. Defaults to None. Options are:\n\n    - 'torch': Use PyTorch profiler.\n    - 'cuda': Use CUDA profiler.\n    - 'proton': Use Triton Proton profiler.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "常调",
+      "meaning": "Profiler 类型",
+      "note": "None 表示未选择；torch、cuda、proton 的用途与配置要求不同。",
+      "loc": "vllm/config/profiler.py:69",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/profiler.py#L69"
+    },
+    {
+      "name": "torch_profiler_dir",
+      "default": "''",
+      "type": "str",
+      "line": 76,
+      "doc": "Directory to save torch profiler traces. Both AsyncLLM's CPU traces and\n    worker's traces (CPU & GPU) will be saved under this directory. Note that\n    it must be an absolute path.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "常调",
+      "meaning": "Torch Trace 输出目录",
+      "note": "选择 torch 时必须设置；生产采集要考虑开销。",
+      "loc": "vllm/config/profiler.py:76",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/profiler.py#L76"
+    },
+    {
+      "name": "torch_profiler_with_flops",
+      "default": "False",
+      "type": "bool",
+      "line": 121,
+      "doc": "If `True`, enables FLOPS counting in the torch profiler. Disabled by default.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "易误解",
+      "meaning": "Torch Profiler FLOPs 统计",
+      "note": "默认关闭；统计口径与 vLLM 解析式 MFU 不应混为一个数。",
+      "loc": "vllm/config/profiler.py:121",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/profiler.py#L121"
+    },
+    {
+      "name": "torch_profiler_record_shapes",
+      "default": "False",
+      "type": "bool",
+      "line": 130,
+      "doc": "If `True`, records tensor shapes in the torch profiler. Disabled by default.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "常调",
+      "meaning": "记录算子输入形状",
+      "note": "默认关闭；有助于判断小矩阵，但增加 Trace 信息与开销。",
+      "loc": "vllm/config/profiler.py:130",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/profiler.py#L130"
+    },
+    {
+      "name": "delay_iterations",
+      "default": "0",
+      "type": "int",
+      "line": 154,
+      "doc": "Number of engine iterations to skip before starting profiling.\n    Defaults to 0, meaning profiling starts immediately after receiving /start_profile.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "常调",
+      "meaning": "开始 Profiling 前跳过的迭代数",
+      "note": "0 表示收到开始请求后立即采集，不是延迟多少秒。",
+      "loc": "vllm/config/profiler.py:154",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/profiler.py#L154"
+    },
+    {
+      "name": "max_iterations",
+      "default": "0",
+      "type": "int",
+      "line": 159,
+      "doc": "Maximum number of engine iterations to profile after starting profiling.\n    Defaults to 0, meaning no limit.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "常调",
+      "meaning": "单次 Profiling 的最大迭代数",
+      "note": "0 表示不限制；配合 delay 控制采集窗口。",
+      "loc": "vllm/config/profiler.py:159",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/profiler.py#L159"
+    },
+    {
+      "name": "active_iterations",
+      "default": "5",
+      "type": "int",
+      "line": 182,
+      "doc": "Number of active iterations for PyTorch profiler schedule.\n    This is the number of iterations where profiling data is actually collected.\n    Defaults to 5 active iterations.",
+      "project": "vllm",
+      "file": "vllm/config/profiler.py",
+      "class": "ProfilerConfig",
+      "category": "调试",
+      "selection": "易误解",
+      "meaning": "Profiler schedule 的有效采集迭代数",
+      "note": "只有启用 schedule 时才有意义，不是服务批大小。",
+      "loc": "vllm/config/profiler.py:182",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/profiler.py#L182"
+    }
+  ],
+  "constants": [
+    {
+      "name": "DEFAULT_MAX_NUM_BATCHED_TOKENS",
+      "default": "2048",
+      "type": "ClassVar[int]",
+      "line": 40,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "note": "测试友好的类常量，真实服务需继续推导",
+      "loc": "vllm/config/scheduler.py:40",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/scheduler.py#L40"
+    },
+    {
+      "name": "DEFAULT_MAX_NUM_BATCHED_TOKENS_FOR_BATCHED_DP",
+      "default": "256",
+      "type": "ClassVar[int]",
+      "line": 41,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "note": "Batched DP MoE 的专门默认分支",
+      "loc": "vllm/config/scheduler.py:41",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/scheduler.py#L41"
+    },
+    {
+      "name": "DEFAULT_MAX_NUM_SEQS",
+      "default": "128",
+      "type": "ClassVar[int]",
+      "line": 42,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/scheduler.py",
+      "class": "SchedulerConfig",
+      "note": "测试友好的类常量，真实服务需继续推导",
+      "loc": "vllm/config/scheduler.py:42",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/scheduler.py#L42"
+    },
+    {
+      "name": "DEFAULT_GPU_MEMORY_UTILIZATION",
+      "default": "0.92",
+      "type": "ClassVar[float]",
+      "line": 186,
+      "doc": "",
+      "project": "vllm",
+      "file": "vllm/config/cache.py",
+      "class": "CacheConfig",
+      "note": "非 Extensible KV sizing 路径的默认常量",
+      "loc": "vllm/config/cache.py:186",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/cache.py#L186"
+    }
+  ],
+  "structures": [
+    {
+      "project": "vllm",
+      "name": "ExpertTokensMetadata",
+      "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+      "description": "专家收到多少 Token，以及对齐/全局化元数据",
+      "fields": [
+        {
+          "name": "expert_num_tokens",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor | None",
+          "line": 158,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:158",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L158"
+        },
+        {
+          "name": "expert_num_tokens_cpu",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor | None",
+          "line": 159,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:159",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L159"
+        },
+        {
+          "name": "psum_recv_per_rank",
+          "default": "None",
+          "type": "torch.Tensor | None",
+          "line": 160,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:160",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L160"
+        },
+        {
+          "name": "rank_expert_offset",
+          "default": "None",
+          "type": "int | None",
+          "line": 163,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:163",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L163"
+        },
+        {
+          "name": "expert_input_alignment",
+          "default": "None",
+          "type": "int | None",
+          "line": 164,
+          "doc": "Alignment of input rows already grouped by expert, including padding.",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:164",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L164"
+        }
+      ],
+      "line": 155,
+      "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:ExpertTokensMetadata",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L155"
+    },
+    {
+      "project": "vllm",
+      "name": "FusedMoEParallelConfig",
+      "file": "vllm/model_executor/layers/fused_moe/config.py",
+      "description": "MoE 内层并行布局；字段不是外层 CLI 的简单复制",
+      "fields": [
+        {
+          "name": "tp_size",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1073,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1073",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1073"
+        },
+        {
+          "name": "dp_size",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1075,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1075",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1075"
+        },
+        {
+          "name": "ep_size",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1076,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1076",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1076"
+        },
+        {
+          "name": "tp_rank",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1077,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1077",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1077"
+        },
+        {
+          "name": "dp_rank",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1079,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1079",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1079"
+        },
+        {
+          "name": "ep_rank",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1080,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1080",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1080"
+        },
+        {
+          "name": "sp_size",
+          "default": "(无声明初值)",
+          "type": "int",
+          "line": 1081,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1081",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1081"
+        },
+        {
+          "name": "use_ep",
+          "default": "(无声明初值)",
+          "type": "bool",
+          "line": 1083,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1083",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1083"
+        },
+        {
+          "name": "all2all_backend",
+          "default": "(无声明初值)",
+          "type": "str",
+          "line": 1084,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1084",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1084"
+        },
+        {
+          "name": "enable_eplb",
+          "default": "(无声明初值)",
+          "type": "bool",
+          "line": 1085,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1085",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1085"
+        }
+      ],
+      "line": 1072,
+      "loc": "vllm/model_executor/layers/fused_moe/config.py:FusedMoEParallelConfig",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1072"
+    },
+    {
+      "project": "vllm",
+      "name": "ExecutionContext",
+      "file": "vllm/v1/metrics/perf.py",
+      "description": "解析式 FLOPs/Bytes 模型的批次输入",
+      "fields": [
+        {
+          "name": "num_prefill_requests",
+          "default": "0",
+          "type": "int",
+          "line": 112,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "loc": "vllm/v1/metrics/perf.py:112",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L112"
+        },
+        {
+          "name": "prefill_num_tokens",
+          "default": "0",
+          "type": "int",
+          "line": 113,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "loc": "vllm/v1/metrics/perf.py:113",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L113"
+        },
+        {
+          "name": "prefill_context_len",
+          "default": "0",
+          "type": "int",
+          "line": 114,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "loc": "vllm/v1/metrics/perf.py:114",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L114"
+        },
+        {
+          "name": "num_decode_requests",
+          "default": "0",
+          "type": "int",
+          "line": 118,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "loc": "vllm/v1/metrics/perf.py:118",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L118"
+        },
+        {
+          "name": "decode_num_tokens",
+          "default": "0",
+          "type": "int",
+          "line": 119,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "loc": "vllm/v1/metrics/perf.py:119",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L119"
+        },
+        {
+          "name": "decode_context_len",
+          "default": "0",
+          "type": "int",
+          "line": 120,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "loc": "vllm/v1/metrics/perf.py:120",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L120"
+        },
+        {
+          "name": "requests",
+          "default": "field(default_factory=list)",
+          "type": "list[tuple[int, int, bool]]",
+          "line": 124,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "loc": "vllm/v1/metrics/perf.py:124",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L124"
+        }
+      ],
+      "line": 98,
+      "loc": "vllm/v1/metrics/perf.py:ExecutionContext",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L98"
+    },
+    {
+      "project": "vllm",
+      "name": "PerfStats",
+      "file": "vllm/v1/metrics/perf.py",
+      "description": "每 GPU 的解析式统计输出，不是硬件计数器原始值",
+      "fields": [
+        {
+          "name": "num_flops_per_gpu",
+          "default": "0",
+          "type": "int",
+          "line": 91,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "loc": "vllm/v1/metrics/perf.py:91",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L91"
+        },
+        {
+          "name": "num_read_bytes_per_gpu",
+          "default": "0",
+          "type": "int",
+          "line": 92,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "loc": "vllm/v1/metrics/perf.py:92",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L92"
+        },
+        {
+          "name": "num_write_bytes_per_gpu",
+          "default": "0",
+          "type": "int",
+          "line": 93,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "loc": "vllm/v1/metrics/perf.py:93",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L93"
+        },
+        {
+          "name": "debug_stats",
+          "default": "None",
+          "type": "DebugPerfStats | None",
+          "line": 94,
+          "doc": "",
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "loc": "vllm/v1/metrics/perf.py:94",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L94"
+        }
+      ],
+      "line": 90,
+      "loc": "vllm/v1/metrics/perf.py:PerfStats",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L90"
+    },
+    {
+      "project": "vllm",
+      "name": "EplbModelState",
+      "file": "vllm/distributed/eplb/eplb_state.py",
+      "description": "EPLB 的专家映射、滑动窗口和迁移状态",
+      "fields": [
+        {
+          "name": "physical_to_logical_map",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor",
+          "line": 116,
+          "doc": "Mapping from physical experts to logical experts.\n\n    Shape: (num_moe_layers, num_physical_experts)\n\n    # Example\n\n    For a 2-layer MoE model with 6 physical experts and 4 logical experts on 3\n    EP ranks, the mapping could look like this:\n\n    ```\n    [[0, 1, 2, 3, 0, 1],\n     [0, 2, 0, 1, 0, 3]]\n    ```",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "loc": "vllm/distributed/eplb/eplb_state.py:116",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L116"
+        },
+        {
+          "name": "logical_to_physical_map",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor",
+          "line": 134,
+          "doc": "Mapping from logical experts to physical experts.\n\n    This is a sparse matrix, where -1 indicates no mapping.\n\n    Shape: (num_moe_layers, num_logical_experts, num_redundant_experts + 1)\n\n    # Example\n\n    For a 2-layer MoE model with 6 physical experts and 4 logical experts on 3\n    EP ranks, the mapping could look like this:\n\n    ```\n    [[[0, 4, -1],\n      [1, 5, -1],\n      [2, -1, -1],\n      [3, -1, -1]],\n     [[0, 2, 4],\n      [3, -1, -1],\n      [1, -1, -1],\n      [5, -1, -1]]]\n    ```",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "loc": "vllm/distributed/eplb/eplb_state.py:134",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L134"
+        },
+        {
+          "name": "logical_replica_count",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor",
+          "line": 158,
+          "doc": "Number of replicas for each logical expert.\n    This is exactly the non-`-1` count in the `logical_to_physical_map`.\n\n    Shape: (num_moe_layers, num_logical_experts)\n\n    # Example\n    For a 2-layer MoE model with 6 physical experts and 4 logical experts on 3\n    EP ranks, the count could look like this:\n\n    ```\n    [[2, 2, 1, 1],\n     [3, 1, 1, 1]]",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "loc": "vllm/distributed/eplb/eplb_state.py:158",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L158"
+        },
+        {
+          "name": "expert_load_pass",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor",
+          "line": 174,
+          "doc": "Expert load during this forward pass. \n    We use the token count each expert processes as the load.\n\n    Shape: (num_moe_layers, num_physical_experts)",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "loc": "vllm/distributed/eplb/eplb_state.py:174",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L174"
+        },
+        {
+          "name": "expert_load_window",
+          "default": "(无声明初值)",
+          "type": "torch.Tensor",
+          "line": 183,
+          "doc": "A sliding window of expert load.\n\n    Shape: (window_size, num_moe_layers, num_physical_experts)\n\n    NOTE: The expert_load_view now records load for all physical experts\n    rather than just local experts. This ensures consistent load statistics\n    across different dispatch methods (naive all-to-all, DeepEP).\n    The recorded load will be multiplied by dp_size when using naive all-to-all\n    due to each DP rank contributing the same token set to the calculation.\n    See:\n    https://github.com/vllm-project/vllm/pull/22167#pullrequestreview-3086143856",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "loc": "vllm/distributed/eplb/eplb_state.py:183",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L183"
+        },
+        {
+          "name": "expert_buffer",
+          "default": "(无声明初值)",
+          "type": "list[torch.Tensor]",
+          "line": 201,
+          "doc": "The buffer to store the expert weights during transfer.",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "loc": "vllm/distributed/eplb/eplb_state.py:201",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L201"
+        },
+        {
+          "name": "rebalanced",
+          "default": "(无声明初值)",
+          "type": "bool",
+          "line": 205,
+          "doc": "This flag is only used when running Async EPLB. It is set to True by the main thread\n    after the new expert maps have been computed. This indicates that the async worker\n    should start transferring weights. move_to_workspace sets this flag to False when\n    all weights have been transferred and the new map has been successfully committed.\n\n    rebalanced relies on the GIL to synchronize access between the main thread and\n    the async worker.",
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "loc": "vllm/distributed/eplb/eplb_state.py:205",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L205"
+        }
+      ],
+      "line": 113,
+      "loc": "vllm/distributed/eplb/eplb_state.py:EplbModelState",
+      "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L113"
+    }
+  ],
+  "conditionals": [
+    {
+      "macro": "TYPE_CHECKING",
+      "kind": "Python typing 条件，非 C 宏",
+      "enabled": false,
+      "basis": "typing.TYPE_CHECKING 在运行时通常为 False；此分支体为 pass。硬件和后端 if 分支不作静态展开。",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 50,
+          "text": "if TYPE_CHECKING:",
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:50",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L50"
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "en": "Dense FFN",
+      "zh": "稠密前馈网络",
+      "text": "当前 Token 都使用同一组 FFN 权重；本课以 LlamaMLP 为源码对照。"
+    },
+    {
+      "en": "MoE",
+      "zh": "混合专家",
+      "text": "Mixture of Experts；Router 为 Token 选择部分专家，而非必然执行全部专家。"
+    },
+    {
+      "en": "GPU Utilization",
+      "zh": "GPU 利用率",
+      "text": "必须说明工具与口径；NVML 常见 gpu 字段主要是有 Kernel 执行的时间比例。"
+    },
+    {
+      "en": "Compute-bound",
+      "zh": "计算受限",
+      "text": "数学运算资源是主要限制的判断，需要计算管线和时间证据，不能只看 GPU-Util。"
+    },
+    {
+      "en": "Memory-bound",
+      "zh": "显存/内存受限",
+      "text": "数据搬运或带宽是主要限制；需结合 DRAM、Cache、读写量和 Trace。"
+    },
+    {
+      "en": "Latency-bound",
+      "zh": "延迟受限",
+      "text": "工作量太小、依赖、启动、同步或通信延迟无法被隐藏。"
+    },
+    {
+      "en": "SM",
+      "zh": "流式多处理器",
+      "text": "Streaming Multiprocessor；SM Activity 仍不等于数学单元满吞吐。"
+    },
+    {
+      "en": "Tensor Core",
+      "zh": "张量核心",
+      "text": "执行矩阵/张量指令的硬件单元；应看 Tensor Activity 等专门指标。"
+    },
+    {
+      "en": "FLOPs",
+      "zh": "浮点运算次数",
+      "text": "静态计算量口径；不等于实际达到的 FLOP/s，也不含全部系统开销。"
+    },
+    {
+      "en": "MFU",
+      "zh": "模型 FLOPs 利用率",
+      "text": "Model FLOPs Utilization；模型 FLOPs 与理论能力比较的一类指标。"
+    },
+    {
+      "en": "Arithmetic Intensity",
+      "zh": "算术强度",
+      "text": "计算量与数据搬运量的比值；必须明确 Bytes 的统计边界。"
+    },
+    {
+      "en": "Batch",
+      "zh": "批次",
+      "text": "服务语境需区分请求数、序列数与一次迭代的 Token 工作量。"
+    },
+    {
+      "en": "Concurrency",
+      "zh": "并发",
+      "text": "同时进行请求的规模；受调度、KV、显存与服务目标共同约束。"
+    },
+    {
+      "en": "Prefill",
+      "zh": "预填充",
+      "text": "处理 Prompt 未计算部分并建立 KV 的阶段，通常更影响 TTFT。"
+    },
+    {
+      "en": "Decode",
+      "zh": "解码",
+      "text": "自回归逐 Token 生成；后续速度常看 ITL/TPOT。"
+    },
+    {
+      "en": "KV Cache",
+      "zh": "键值缓存",
+      "text": "Attention 历史 K/V 状态；大小依模型结构与并行/数据类型。"
+    },
+    {
+      "en": "Router",
+      "zh": "路由器",
+      "text": "根据 hidden states 产生专家打分并执行模型特定路由规则。"
+    },
+    {
+      "en": "Router Logits",
+      "zh": "路由打分",
+      "text": "每个 Token 对各专家的未归一化分数，不等于最终选择结果。"
+    },
+    {
+      "en": "Top-K",
+      "zh": "每 Token 选 K 个专家",
+      "text": "Top-K 路由会产生 T×K 个 Token-Expert 路由项。"
+    },
+    {
+      "en": "Total Parameters",
+      "zh": "总参数量",
+      "text": "模型所有参数的规模口径，与每 Token 激活参数不同。"
+    },
+    {
+      "en": "Activated Parameters",
+      "zh": "激活参数量",
+      "text": "每 Token 实际参与指定前向计算的参数量口径，不等于权重驻留量。"
+    },
+    {
+      "en": "Logical Expert",
+      "zh": "逻辑专家",
+      "text": "模型逻辑结构中的专家；可有一个或多个物理副本。"
+    },
+    {
+      "en": "Physical Expert",
+      "zh": "物理专家",
+      "text": "在具体设备上实例化的逻辑专家副本。"
+    },
+    {
+      "en": "Redundant Expert",
+      "zh": "冗余专家",
+      "text": "为负载均衡增加的物理专家副本，会占额外权重空间。"
+    },
+    {
+      "en": "Local Expert",
+      "zh": "本地专家",
+      "text": "当前 Rank 上持有并负责计算的物理专家。"
+    },
+    {
+      "en": "Permute",
+      "zh": "重排",
+      "text": "按专家整理 Token/路由项，使专家计算能按块执行。"
+    },
+    {
+      "en": "Padding",
+      "zh": "补齐",
+      "text": "把专家工作量补齐到块大小等边界；占位不是新真实 Token。"
+    },
+    {
+      "en": "Dispatch",
+      "zh": "分发",
+      "text": "将激活和路由元数据准备并送到拥有目标专家的执行位置。"
+    },
+    {
+      "en": "Combine",
+      "zh": "合并",
+      "text": "将专家输出按 Token 与权重归约并恢复原顺序。"
+    },
+    {
+      "en": "All-to-All",
+      "zh": "全到全集合通信",
+      "text": "各 Rank 向其他 Rank 交换数据的一类集合通信；具体后端不一定直接调用同名原语。"
+    },
+    {
+      "en": "AllGather / ReduceScatter",
+      "zh": "全收集 / 归约分散",
+      "text": "某些 EP 后端用这两种集合操作组合实现 Dispatch/Combine。"
+    },
+    {
+      "en": "TP",
+      "zh": "张量并行",
+      "text": "Tensor Parallelism；切分矩阵等张量计算，具体通信由层实现决定。"
+    },
+    {
+      "en": "EP",
+      "zh": "专家并行",
+      "text": "Expert Parallelism；将专家分布到不同 Rank，并处理 Token 路由。"
+    },
+    {
+      "en": "DP",
+      "zh": "数据并行",
+      "text": "Data Parallelism；不同请求/数据分片在多个副本或组上处理。"
+    },
+    {
+      "en": "Rank",
+      "zh": "并行秩",
+      "text": "集合通信/并行组中的一个参与者；可按 TP/DP/EP 组分别理解。"
+    },
+    {
+      "en": "AllReduce",
+      "zh": "全归约",
+      "text": "将各 Rank 值归约并分发结果的集合操作；本课未把它塞进每个 Dense FFN。"
+    },
+    {
+      "en": "EPLB",
+      "zh": "专家并行负载均衡",
+      "text": "Expert Parallelism Load Balancing；统计负载并复制/重排专家。"
+    },
+    {
+      "en": "Grouped GEMM",
+      "zh": "分组矩阵乘",
+      "text": "多个工作块可使用不同专家权重的矩阵计算组织方式。"
+    },
+    {
+      "en": "Workspace",
+      "zh": "临时工作区",
+      "text": "专家 GEMM、激活、通信等使用的临时缓冲区，需要进入显存账。"
+    },
+    {
+      "en": "CUDA Graph",
+      "zh": "CUDA 图",
+      "text": "记录后可回放的一组 GPU 操作；捕获和执行也会涉及显存与形状约束。"
+    },
+    {
+      "en": "TTFT",
+      "zh": "首 Token 时间",
+      "text": "Time To First Token；包含哪些服务阶段必须看指标定义。"
+    },
+    {
+      "en": "ITL",
+      "zh": "Token 间延迟",
+      "text": "Inter-Token Latency；相邻输出 Token 的时间间隔。"
+    },
+    {
+      "en": "TPOT",
+      "zh": "每输出 Token 时间",
+      "text": "Time Per Output Token；与 ITL 相关但统计口径可能不同。"
+    },
+    {
+      "en": "Throughput",
+      "zh": "吞吐量",
+      "text": "单位时间处理量，必须注明输入/输出 Token 或请求口径。"
+    },
+    {
+      "en": "Profiling",
+      "zh": "性能剖析",
+      "text": "采集时间线、硬件计数器或 Kernel 统计以验证瓶颈假设。"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "GPU-Util 低于 100% 不能直接证明不是 compute-bound",
+      "confidence": "官方文档",
+      "refs": [
+        {
+          "project": "nvidia",
+          "file": "NVIDIA NVML · nvmlUtilization_t",
+          "line": 0,
+          "loc": "Device Structs / Public Variables",
+          "url": "https://docs.nvidia.com/deploy/archive/R510/nvml-api/structnvmlUtilization__t.html",
+          "text": "Percent of time over the past sample period during which one or more kernels was executing on the GPU.",
+          "kind": "官方文档"
+        },
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "A high value in one field does not alone prove that the application is compute- or memory-bound; compare several related metrics over a representative interval and correlate them with application throughput.",
+          "kind": "官方文档"
+        }
+      ]
+    },
+    {
+      "claim": "GPU-Util 达到 100% 也不能证明 Tensor Core 已打满",
+      "confidence": "官方文档",
+      "refs": [
+        {
+          "project": "nvidia",
+          "file": "NVIDIA NVML · nvmlUtilization_t",
+          "line": 0,
+          "loc": "Device Structs / Public Variables",
+          "url": "https://docs.nvidia.com/deploy/archive/R510/nvml-api/structnvmlUtilization__t.html",
+          "text": "Percent of time over the past sample period during which one or more kernels was executing on the GPU.",
+          "kind": "官方文档"
+        },
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "The fraction of cycles the tensor (HMMA / IMMA) pipe was active.",
+          "kind": "官方文档"
+        }
+      ]
+    },
+    {
+      "claim": "NVML memory 百分比不是直接的字节带宽",
+      "confidence": "官方文档",
+      "refs": [
+        {
+          "project": "nvidia",
+          "file": "NVIDIA NVML · nvmlUtilization_t",
+          "line": 0,
+          "loc": "Device Structs / Public Variables",
+          "url": "https://docs.nvidia.com/deploy/archive/R510/nvml-api/structnvmlUtilization__t.html",
+          "text": "Percent of time over the past sample period during which global (device) memory was being read or written.",
+          "kind": "官方文档"
+        }
+      ]
+    },
+    {
+      "claim": "SM Active 中等待内存的 Warp 也算 active",
+      "confidence": "官方文档",
+      "refs": [
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "Note that “active” does not necessarily mean a warp is actively computing.",
+          "kind": "官方文档"
+        }
+      ]
+    },
+    {
+      "claim": "Dense LlamaMLP 使用统一 Gate/Up、激活和 Down 路径",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/llama.py",
+          "line": 119,
+          "text": "x, _ = self.gate_up_proj(x)",
+          "loc": "vllm/model_executor/models/llama.py:119",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L119"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/llama.py",
+          "line": 121,
+          "text": "x, _ = self.down_proj(x)",
+          "loc": "vllm/model_executor/models/llama.py:121",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/llama.py#L121"
+        }
+      ]
+    },
+    {
+      "claim": "MoE Router Logits 与专家执行器入口已定位",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/mixtral.py",
+          "line": 139,
+          "text": "router_logits, _ = self.gate(hidden_states)",
+          "loc": "vllm/model_executor/models/mixtral.py:139",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/mixtral.py#L139"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/models/mixtral.py",
+          "line": 140,
+          "text": "final_hidden_states = self.experts(hidden_states, router_logits)",
+          "loc": "vllm/model_executor/models/mixtral.py:140",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/models/mixtral.py#L140"
+        }
+      ]
+    },
+    {
+      "claim": "模块化 MoE 主链路由源码注释明确给出",
+      "confidence": "注释说明",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 60,
+          "text": "# [Router] → [Quantize-Dispatch] → [Permute-Experts-Unpermute] → [Combine]",
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:60",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L60"
+        }
+      ]
+    },
+    {
+      "claim": "MoE 稀疏激活减少 FLOPs 不等于必然降低端到端延迟",
+      "confidence": "推断",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 1230,
+          "text": "flops[\"routed_ffn\"] = 2 * D * 3 * MI * num_activated_tokens * Lm",
+          "loc": "vllm/v1/metrics/perf.py:1230",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1230"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+          "line": 145,
+          "text": "recv_x = comm.all_to_all_single(send_x.reshape(world, cap * h)).reshape(",
+          "loc": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py:145",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py#L145"
+        }
+      ]
+    },
+    {
+      "claim": "所有 MoE 都执行两次字面 All-to-All 是错误推广",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/config/parallel.py",
+          "line": 147,
+          "text": "return \"allgather_reducescatter\"",
+          "loc": "vllm/config/parallel.py:147",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L147"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "line": 1072,
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:FusedMoEParallelConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1072",
+          "text": "FusedMoEParallelConfig（ClassDef）"
+        }
+      ]
+    },
+    {
+      "claim": "alltoall_batched 后端确实使用 all_to_all_single",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+          "line": 145,
+          "text": "recv_x = comm.all_to_all_single(send_x.reshape(world, cap * h)).reshape(",
+          "loc": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py:145",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py#L145"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py",
+          "line": 234,
+          "text": "send_out = comm.all_to_all_single(",
+          "loc": "vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py:234",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/prepare_finalize/alltoall_batched.py#L234"
+        }
+      ]
+    },
+    {
+      "claim": "auto 在多数不满足特定 NVLink 条件下回退 AG/RS",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/config/parallel.py",
+          "line": 146,
+          "text": "if not _prefers_one_sided_all2all(config):",
+          "loc": "vllm/config/parallel.py:146",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L146"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/config/parallel.py",
+          "line": 147,
+          "text": "return \"allgather_reducescatter\"",
+          "loc": "vllm/config/parallel.py:147",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/parallel.py#L147"
+        }
+      ]
+    },
+    {
+      "claim": "单机单卡 MoE 不会仅因模型类型自动产生跨卡 EP",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "line": 1072,
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:FusedMoEParallelConfig",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1072",
+          "text": "FusedMoEParallelConfig（ClassDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "line": 1094,
+          "text": "return self.use_ep and (",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1094",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1094"
+        }
+      ]
+    },
+    {
+      "claim": "EP 开启时 MoE 内部 tp_size=1 且每设备持有本地专家",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "line": 1310,
+          "text": "tp_size=1,",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1310",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1310"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/config.py",
+          "line": 1305,
+          "text": "# In EP, each device owns a set of experts fully. There is no tensor",
+          "loc": "vllm/model_executor/layers/fused_moe/config.py:1305",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/config.py#L1305"
+        }
+      ]
+    },
+    {
+      "claim": "专家 Token 按块大小补齐有直接源码依据",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 107,
+          "text": "This function pads the number of tokens that each expert needs to process",
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:107",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L107"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 137,
+          "text": "max_num_tokens_padded = topk_ids.numel() + num_experts * (block_size - 1)",
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:137",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L137"
+        }
+      ]
+    },
+    {
+      "claim": "小 Batch 的 Padding 比例可在教学模型中计算",
+      "confidence": "推断",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 117,
+          "text": "- As block_size is 4, we pad 1 token for each expert.",
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:117",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L117"
+        }
+      ]
+    },
+    {
+      "claim": "Padding 对真实 Kernel 时间的固定影响百分比未确认",
+      "confidence": "未确认",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py",
+          "line": 107,
+          "text": "This function pads the number of tokens that each expert needs to process",
+          "loc": "vllm/model_executor/layers/fused_moe/moe_align_block_size.py:107",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/moe_align_block_size.py#L107"
+        }
+      ]
+    },
+    {
+      "claim": "expert_ids 决定矩阵块使用哪个专家权重",
+      "confidence": "注释说明",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+          "line": 136,
+          "text": "block. It determines which expert matrix from B should be used for",
+          "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:136",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L136"
+        }
+      ]
+    },
+    {
+      "claim": "专家计算包含两次 GEMM、激活和归约",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+          "line": 1883,
+          "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:fused_experts_impl",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L1883",
+          "text": "fused_experts_impl（FunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+          "line": 2091,
+          "text": "ops.moe_sum(",
+          "loc": "vllm/model_executor/layers/fused_moe/fused_moe.py:2091",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/fused_moe.py#L2091"
+        }
+      ]
+    },
+    {
+      "claim": "每层 MoE 更接近受最忙 Rank 限制",
+      "confidence": "注释说明",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 85,
+          "text": "Each MoE layer waits for its busiest rank, so the sum of per-layer maxima",
+          "loc": "vllm/distributed/eplb/eplb_state.py:85",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L85"
+        }
+      ]
+    },
+    {
+      "claim": "平均 GPU 利用率可能掩盖 Rank 间不均衡",
+      "confidence": "推断",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 85,
+          "text": "Each MoE layer waits for its busiest rank, so the sum of per-layer maxima",
+          "loc": "vllm/distributed/eplb/eplb_state.py:85",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L85"
+        },
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "These metrics are interval averages, not a kernel trace.",
+          "kind": "官方文档"
+        }
+      ]
+    },
+    {
+      "claim": "EPLB 逻辑/物理/冗余专家概念有源码术语定义",
+      "confidence": "注释说明",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 7,
+          "text": "- **Logical Expert**: An expert that is part of the model's logical structure.",
+          "loc": "vllm/distributed/eplb/eplb_state.py:7",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L7"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 10,
+          "text": "- **Redundant Expert**: To achieve load balancing, for some popular logical",
+          "loc": "vllm/distributed/eplb/eplb_state.py:10",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L10"
+        }
+      ]
+    },
+    {
+      "claim": "EPLB 复制热点并平衡打包不是无成本优化",
+      "confidence": "推断",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/policy/default.py",
+          "line": 75,
+          "loc": "vllm/distributed/eplb/policy/default.py:replicate_experts",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/policy/default.py#L75",
+          "text": "replicate_experts（FunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/policy/default.py",
+          "line": 22,
+          "loc": "vllm/distributed/eplb/policy/default.py:balanced_packing",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/policy/default.py#L22",
+          "text": "balanced_packing（FunctionDef）"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/distributed/eplb/eplb_state.py",
+          "line": 10,
+          "text": "- **Redundant Expert**: To achieve load balancing, for some popular logical",
+          "loc": "vllm/distributed/eplb/eplb_state.py:10",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/distributed/eplb/eplb_state.py#L10"
+        }
+      ]
+    },
+    {
+      "claim": "Dense FFN FLOPs 公式来自 vLLM perf.py",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 1226,
+          "text": "flops[\"dense_ffn\"] = 2 * D * 3 * DI * T * Ld",
+          "loc": "vllm/v1/metrics/perf.py:1226",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1226"
+        }
+      ]
+    },
+    {
+      "claim": "MoE Routed/Shared FFN FLOPs 分开计算",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 1230,
+          "text": "flops[\"routed_ffn\"] = 2 * D * 3 * MI * num_activated_tokens * Lm",
+          "loc": "vllm/v1/metrics/perf.py:1230",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1230"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 1234,
+          "text": "flops[\"shared_ffn\"] = 2 * D * 3 * MI * S * T * Lm",
+          "loc": "vllm/v1/metrics/perf.py:1234",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1234"
+        }
+      ]
+    },
+    {
+      "claim": "MoE 权重读取模型使用激活专家并集的简化估计",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 1290,
+          "text": "num_activated_experts = min(num_activated_tokens, num_experts)",
+          "loc": "vllm/v1/metrics/perf.py:1290",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1290"
+        }
+      ]
+    },
+    {
+      "claim": "该权重读取模型明确假设完美负载均衡",
+      "confidence": "注释说明",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 1289,
+          "text": "# FIXME: Assume perfect load balancing for now.",
+          "loc": "vllm/v1/metrics/perf.py:1289",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1289"
+        }
+      ]
+    },
+    {
+      "claim": "浏览器 FLOPs/Bytes 实验不是实测 Benchmark",
+      "confidence": "推断",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/perf.py",
+          "line": 1289,
+          "text": "# FIXME: Assume perfect load balancing for now.",
+          "loc": "vllm/v1/metrics/perf.py:1289",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/perf.py#L1289"
+        }
+      ]
+    },
+    {
+      "claim": "总参数大可能挤压 KV 容量，但具体数量未实测",
+      "confidence": "推断",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "line": 819,
+          "text": "self.available_kv_cache_memory_bytes = (",
+          "loc": "vllm/v1/worker/gpu_worker.py:819",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L819"
+        }
+      ]
+    },
+    {
+      "claim": "KV 可用量扣除非 KV 画像与 CUDA Graph 估计",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "line": 819,
+          "text": "self.available_kv_cache_memory_bytes = (",
+          "loc": "vllm/v1/worker/gpu_worker.py:819",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L819"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/gpu_worker.py",
+          "line": 822,
+          "text": "- cudagraph_memory_estimate",
+          "loc": "vllm/v1/worker/gpu_worker.py:822",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/gpu_worker.py#L822"
+        }
+      ]
+    },
+    {
+      "claim": "gpu_memory_utilization 字段声明 None 后再解析",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/config/cache.py",
+          "line": 499,
+          "text": "return 1.0",
+          "loc": "vllm/config/cache.py:499",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/cache.py#L499"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/config/cache.py",
+          "line": 500,
+          "text": "return self.DEFAULT_GPU_MEMORY_UTILIZATION",
+          "loc": "vllm/config/cache.py:500",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/cache.py#L500"
+        }
+      ]
+    },
+    {
+      "claim": "2048/128 不是所有服务的无条件运行时默认",
+      "confidence": "注释说明",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/config/scheduler.py",
+          "line": 50,
+          "text": "The default value here is mainly for convenience when testing.",
+          "loc": "vllm/config/scheduler.py:50",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/config/scheduler.py#L50"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/engine/arg_utils.py",
+          "line": 3045,
+          "text": "# Use different default values for different hardware.",
+          "loc": "vllm/engine/arg_utils.py:3045",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3045"
+        }
+      ]
+    },
+    {
+      "claim": "EngineArgs 还会处理 Batched DP、吞吐模式与模型长度",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/engine/arg_utils.py",
+          "line": 3261,
+          "text": "if parallel_config.use_batched_dp_moe:",
+          "loc": "vllm/engine/arg_utils.py:3261",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3261"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/engine/arg_utils.py",
+          "line": 3278,
+          "text": "if self.performance_mode == \"throughput\":",
+          "loc": "vllm/engine/arg_utils.py:3278",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3278"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/engine/arg_utils.py",
+          "line": 3315,
+          "text": "self.max_num_batched_tokens = min(",
+          "loc": "vllm/engine/arg_utils.py:3315",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/engine/arg_utils.py#L3315"
+        }
+      ]
+    },
+    {
+      "claim": "TTFT/ITL/TPOT/Queue/Prefill/Decode 指标名称已定位",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 945,
+          "text": "name=\"vllm:time_to_first_token_seconds\",",
+          "loc": "vllm/v1/metrics/loggers.py:945",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L945"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 955,
+          "text": "name=\"vllm:inter_token_latency_seconds\",",
+          "loc": "vllm/v1/metrics/loggers.py:955",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L955"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 965,
+          "text": "name=\"vllm:request_time_per_output_token_seconds\",",
+          "loc": "vllm/v1/metrics/loggers.py:965",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L965"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/v1/metrics/loggers.py",
+          "line": 985,
+          "text": "name=\"vllm:request_queue_time_seconds\",",
+          "loc": "vllm/v1/metrics/loggers.py:985",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/metrics/loggers.py#L985"
+        }
+      ]
+    },
+    {
+      "claim": "IterationTimer 区间包括 host submission gaps",
+      "confidence": "注释说明",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/v1/worker/iteration_timing.py",
+          "line": 8,
+          "text": "including host submission gaps.",
+          "loc": "vllm/v1/worker/iteration_timing.py:8",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/v1/worker/iteration_timing.py#L8"
+        }
+      ]
+    },
+    {
+      "claim": "Torch Profiler/Perfetto/Kernel Summary/Nsight 入口有源码依据",
+      "confidence": "注释说明",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/benchmarks/forward/profile.py",
+          "line": 6,
+          "text": "`torch.profiler` after timing. Each rank writes a Perfetto trace and a kernel",
+          "loc": "vllm/benchmarks/forward/profile.py:6",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L6"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/benchmarks/forward/profile.py",
+          "line": 7,
+          "text": "summary (`<case>.rank<r>.kernels.json`): per-kernel time per forward, sorted.",
+          "loc": "vllm/benchmarks/forward/profile.py:7",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L7"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/benchmarks/forward/profile.py",
+          "line": 14,
+          "text": "`nsys profile --capture-range=cudaProfilerApi --capture-range-end=repeat",
+          "loc": "vllm/benchmarks/forward/profile.py:14",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/benchmarks/forward/profile.py#L14"
+        }
+      ]
+    },
+    {
+      "claim": "路由模拟支持 uniform/normal，不代表真实模型路由",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py",
+          "line": 55,
+          "text": "distributions for testing different routing patterns.",
+          "loc": "vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py:55",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/router/routing_simulator_router.py#L55"
+        }
+      ]
+    },
+    {
+      "claim": "真实 Top-K 专家 ID 可由 Capturer 在前向捕获",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py",
+          "line": 80,
+          "text": "Layer-level hooks call `capture` inside the forward pass. Routing",
+          "loc": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py:80",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/routed_experts_capturer.py#L80"
+        },
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py",
+          "line": 123,
+          "text": "def capture(self, layer_id: int, topk_ids: torch.Tensor) -> None:",
+          "loc": "vllm/model_executor/layers/fused_moe/routed_experts_capturer.py:123",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/routed_experts_capturer.py#L123"
+        }
+      ]
+    },
+    {
+      "claim": "TYPE_CHECKING 是 Python 条件而非 C 宏，运行时不执行 pass 分支",
+      "confidence": "源码支撑",
+      "refs": [
+        {
+          "project": "vllm",
+          "file": "vllm/model_executor/layers/fused_moe/modular_kernel.py",
+          "line": 50,
+          "text": "if TYPE_CHECKING:",
+          "loc": "vllm/model_executor/layers/fused_moe/modular_kernel.py:50",
+          "url": "https://github.com/vllm-project/vllm/blob/f07ca06331e194be6b7ef56504f38a0f258535ee/vllm/model_executor/layers/fused_moe/modular_kernel.py#L50"
+        }
+      ]
+    },
+    {
+      "claim": "具体模型质量、284B/552B、M5 Ultra 与 150GB+ 未在本课确认",
+      "confidence": "未确认",
+      "refs": []
+    },
+    {
+      "claim": "特定 Dense/MoE 的吞吐、延迟和固定加速比未在本课实测",
+      "confidence": "未确认",
+      "refs": [
+        {
+          "project": "nvidia",
+          "file": "NVIDIA DCGM · Profiling Metrics",
+          "line": 0,
+          "loc": "Profiling / Metrics / When profiling metrics are useful",
+          "url": "https://docs.nvidia.com/datacenter/dcgm/latest/learn/modules/profiling.html",
+          "text": "A high value in one field does not alone prove that the application is compute- or memory-bound; compare several related metrics over a representative interval and correlate them with application throughput.",
+          "kind": "官方文档"
+        }
+      ]
+    }
+  ]
+}
