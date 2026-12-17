@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "candidateCount": 83,
+  "citationCount": 162,
+  "parameterCount": 33,
+  "moduleCount": 9,
+  "notRuntimeValidated": [
+    "镜像在线可拉取性",
+    "manifest 平台实际内容",
+    "签名与 SBOM",
+    "三家真实硬件端到端运行",
+    "AIOS 资源名和内部 Harbor 规则"
+  ],
+  "guards": [
+    "无未展开 Ascend 宏",
+    "所有候选有引用",
+    "Iluvatar V4 不映射 V4.1",
+    "Iluvatar BF16/W4A8 镜像保持不同",
+    "结构化引用均由源文件行号生成"
+  ]
+}

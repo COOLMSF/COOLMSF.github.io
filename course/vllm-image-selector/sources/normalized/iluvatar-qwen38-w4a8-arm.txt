@@ -1,0 +1,104 @@
+SOURCE_URL: https://ixkb.iluvatar.com.cn:9443/webdoc/view/Pub8a16948a9fab3db401a17c4499a12448.html
+RAW_HTML_SHA256: 4878bbd50dfda2024c364135237aba5c14c77b600aa8ee19050123bef9dfa7e2
+NORMALIZED_FROM_RAW_HTML: whitespace collapsed; scripts/styles excluded
+
+Qwen3.8-27B-w4a8模型部署（SDK5.0.0+arm)-天数智芯知识库系统
+Toggle navigation
+首页
+知识
+检索
+登录
+×Close
+[Title]
+[Message]
+[BtnOk]
+[BtnCancel]
+登录后关注
+336
+0
+查询码:
+00000843
+Qwen3.8-27B-w4a8模型部署（SDK5.0.0+arm)
+专家
+2026年10月27日
+发布
+,于
+2026年12月01日
+编辑
+一、测试环境
+SDK版本：5.0.0
+GPU型号：MR100、BI150、BI150S
+CPU架构：arm
+二、安装SDK5.0.0
+智铠系列参考文档
+MR50_MR100_arm升级SDK到5.0.0-天数智芯知识库系统
+天垓150系列参考文档
+BI150_BI150s_arm升级SDK到5.0.0-天数智芯知识库系统
+三、创建容器
+1. 获取镜像
+docker pull registry.iluvatar.com.cn:10443/release/vllm:0.27.1_py3.12-corex.5.0.0-ubuntu24.04
+2. 创建容器
+docker run -dit \
+-v /usr/src:/usr/src \
+-v /lib/modules:/lib/modules \
+-v /dev:/dev \
+-v /home:/home \
+-v /data:/data \
+--network=host \
+--name=test \
+--ipc=host \
+--privileged \
+-v /usr/local/corex/bin/ixsmi:/usr/local/corex/bin/ixsmi \
+-v /usr/local/corex/lib64/libixml.so:/usr/local/corex/lib64/libixml.so \
+-v /usr/local/corex/lib64/libcuda.so:/usr/local/corex/lib64/libcuda.so \
+-v /usr/local/corex/lib64/libcuda.so.1:/usr/local/corex/lib64/libcuda.so.1 \
+--cap-add=ALL \
+--pid=host \
+registry.iluvatar.com.cn:10443/release/vllm:0.27.1_py3.12-corex.5.0.0-ubuntu24.04 \
+/bin/bash
+四、模型部署
+1. 下载权重
+注：在10月19日之前下过这个权重，必须要重新下载，因为权重有更新。
+通过ModelScope下载Qwen3.8-27B-W4A8模型权重：
+docker exec -it test bash
+mkdir -p /data/models
+pip install modelscope
+cd /data/models
+modelscope download --model iluvatar-corex/Qwen3.8-27B-W4A8 --local_dir ./Qwen3.8-27B-W4A8
+2. 启动服务
+export VLLM_ENFORCE_CUDA_GRAPH=1
+vllm serve "/data/models/Qwen3.8-27B-W4A8" \
+--trust-remote-code \
+-tp 2 \
+--gpu-memory-utilization 0.95 \
+--enable-auto-tool-choice \
+--tool-call-parser qwen3_coder \
+--reasoning-parser qwen3 \
+--mm-encoder-tp-mode data \
+--limit-mm-per-prompt '{"image":4,"video":1}' \
+--compilation_config '{"cudagraph_mode": "FULL_DECODE_ONLY", "mode": 0}'
+3. curl请求验证
+curl -s http://127.0.0.1:8000/v1/chat/completions \
+-H "Content-Type: application/json" \
+-d '{
+"model": "/data/models/Qwen3.8-27B-W4A8",
+"messages": [
+{"role": "user", "content": "介绍一下湖南省常德市美食"}
+],
+"max_tokens": 8192,
+"temperature": 0
+}'
+笔记
+×
+知识笔记：
+好评 1
+1
+差评 0
+推荐知识
+目录
+×
+附件预览
+天数智芯知识库系统
+-V
+5.2.7
+-wcp

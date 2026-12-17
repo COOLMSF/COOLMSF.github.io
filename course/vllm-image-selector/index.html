@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="面向紫光云 AIOS 的 vLLM 多厂商镜像选择决策器：用精确硬件、模型权重、量化、软件栈与证据边界，避免逐个下载几十 GB 镜像试错。">
+  <title>vLLM 多厂商镜像选择决策器｜AIOS 部署前交互课</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    (function(){try{var t=localStorage.getItem('vllm-image-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="返回课程首页">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>AIOS · vLLM</strong><small>镜像选择决策器</small></span>
+    </a>
+    <button class="nav-toggle icon-button" id="nav-toggle" aria-label="展开导航" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="课程导航">
+      <a href="#selector">决策器</a><a href="#flow">主流程</a><a href="#modules">九模块</a><a href="#evidence">证据库</a><a href="#schema">数据结构</a><a href="#parameters">参数手册</a><a href="#glossary">术语</a>
+    </nav>
+    <button class="theme-toggle icon-button" id="theme-toggle" aria-label="切换深浅色" title="切换深浅色">
+      <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span>部署前选型，而不是部署后试错</p>
+          <h1>别再逐个下载<br><em>几十 GB</em> 的 vLLM 镜像</h1>
+          <p class="hero-lead">把「昇腾 / NVIDIA / 天数智芯 × 精确硬件 × 驱动/SDK × 精确权重 × 量化 × CPU × OS」变成一次<strong>有证据、会拦截、可验收</strong>的选择。</p>
+          <div class="hero-actions"><a class="button primary" href="#selector">开始选择镜像<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></a><a class="button ghost" href="#architecture">先建立心智模型</a></div>
+          <div class="hero-boundary"><svg viewBox="0 0 24 24"><path d="M12 3 3.5 6.5v5c0 5 3.6 8.3 8.5 9.5 4.9-1.2 8.5-4.5 8.5-9.5v-5L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><p><strong>原则：</strong>信息不足不推荐；组合未确认不写成已支持；无精确匹配不回退 <code>latest</code>。</p></div>
+        </div>
+        <div class="hero-visual" aria-label="选型公式示意图">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="decision-core"><span>7+1</span><strong>维度交叉核验</strong><small>Evidence first</small></div>
+          <div class="orbit-chip chip-a">精确硬件</div><div class="orbit-chip chip-b">Checkpoint</div><div class="orbit-chip chip-c">量化格式</div><div class="orbit-chip chip-d">驱动 / SDK</div><div class="orbit-chip chip-e">CPU / OS</div>
+          <div class="hero-ticket"><span class="ticket-status"></span><div><small>OUTPUT</small><strong>候选 + 证据 + 边界</strong></div><code>≠ 生产认证</code></div>
+        </div>
+      </div>
+      <div class="fact-strip" id="fact-strip" aria-label="课程事实统计"></div>
+    </section>
+
+    <section class="section architecture-section" id="architecture">
+      <div class="section-heading"><div><p class="kicker">Mental model · 01</p><h2>一张图看清：镜像只是其中一层</h2></div><p>点击节点查看职责。最重要的分界线：<strong>容器用户态 ≠ 宿主机驱动与固件</strong>。</p></div>
+      <div class="architecture-layout">
+        <div class="panorama-card">
+          <svg class="panorama" viewBox="0 0 960 520" role="img" aria-label="可点击的 vLLM 镜像选型全景架构图">
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+            <path class="flow-line" d="M180 110H285M460 110H565M740 110H820M370 180V235M660 180V235M180 405H285M460 405H565M740 405H820"/>
+            <path class="flow-line dashed" d="M370 295V345M660 295V345M110 180V345M865 180V345"/>
+            <g class="arch-node" data-arch="input" tabindex="0" role="button" aria-label="客户事实输入"><rect x="25" y="55" width="155" height="125" rx="18"/><text x="102" y="91" class="node-overline">INPUT</text><text x="102" y="123" class="node-title">客户事实</text><text x="102" y="151" class="node-sub">硬件 · 权重 · 软件栈</text></g>
+            <g class="arch-node" data-arch="evidence" tabindex="0" role="button" aria-label="固定证据库"><rect x="285" y="55" width="175" height="125" rx="18"/><text x="372" y="91" class="node-overline">EVIDENCE</text><text x="372" y="123" class="node-title">固定证据库</text><text x="372" y="151" class="node-sub">commit · recipe · 官方页</text></g>
+            <g class="arch-node primary-node" data-arch="selector" tabindex="0" role="button" aria-label="决策核心"><rect x="565" y="55" width="175" height="125" rx="18"/><text x="652" y="91" class="node-overline">DECISION</text><text x="652" y="123" class="node-title">决策核心</text><text x="652" y="151" class="node-sub">匹配 · 拦截 · 相近证据</text></g>
+            <g class="arch-node" data-arch="candidate" tabindex="0" role="button" aria-label="镜像候选"><rect x="820" y="55" width="120" height="125" rx="18"/><text x="880" y="91" class="node-overline">OUTPUT</text><text x="880" y="123" class="node-title">镜像候选</text><text x="880" y="151" class="node-sub">附证据边界</text></g>
+            <g class="arch-node" data-arch="registry" tabindex="0" role="button" aria-label="镜像仓库与加速"><rect x="25" y="350" width="155" height="110" rx="18"/><text x="102" y="385" class="node-overline">OCI</text><text x="102" y="417" class="node-title">仓库 / 加速</text><text x="102" y="442" class="node-sub">tag · digest · manifest</text></g>
+            <g class="arch-node" data-arch="container" tabindex="0" role="button" aria-label="容器用户态"><rect x="285" y="235" width="175" height="110" rx="18"/><text x="372" y="270" class="node-overline">USER SPACE</text><text x="372" y="302" class="node-title">容器用户态</text><text x="372" y="327" class="node-sub">CANN · CoreX · vLLM</text></g>
+            <g class="arch-node" data-arch="plugin" tabindex="0" role="button" aria-label="平台插件分派"><rect x="565" y="235" width="175" height="110" rx="18"/><text x="652" y="270" class="node-overline">RUNTIME</text><text x="652" y="302" class="node-title">平台插件分派</text><text x="652" y="327" class="node-sub">entry_points → Platform</text></g>
+            <g class="arch-node" data-arch="yaml" tabindex="0" role="button" aria-label="AIOS 与 K8s"><rect x="285" y="350" width="175" height="110" rx="18"/><text x="372" y="385" class="node-overline">DEPLOY</text><text x="372" y="417" class="node-title">AIOS / K8s</text><text x="372" y="442" class="node-sub">资源名必须确认</text></g>
+            <g class="arch-node" data-arch="host" tabindex="0" role="button" aria-label="宿主机驱动固件"><rect x="565" y="350" width="175" height="110" rx="18"/><text x="652" y="385" class="node-overline">HOST</text><text x="652" y="417" class="node-title">宿主机</text><text x="652" y="442" class="node-sub">驱动 · 固件 · 设备</text></g>
+            <g class="arch-node success-node" data-arch="acceptance" tabindex="0" role="button" aria-label="运行验收"><rect x="820" y="350" width="120" height="110" rx="18"/><text x="880" y="385" class="node-overline">VERIFY</text><text x="880" y="417" class="node-title">运行验收</text><text x="880" y="442" class="node-sub">导入 · API · 日志</text></g>
+          </svg>
+        </div>
+        <aside class="arch-detail" id="arch-detail" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <section class="section selector-section" id="selector">
+      <div class="section-heading light-heading"><div><p class="kicker">Decision tool · 02</p><h2>镜像选择决策器</h2></div><p>必填维度未齐时会主动拦截。你可以先用示例，再替换成客户现场的真实值。</p></div>
+      <div class="preset-row" aria-label="示例场景">
+        <span>快速载入反例 / 示例：</span>
+        <button class="chip-button" data-preset="iluvatar-bf16">天数 · Qwen3.8 BF16</button>
+        <button class="chip-button" data-preset="iluvatar-w4a8">天数 · 同机改 W4A8</button>
+        <button class="chip-button" data-preset="ascend-qwen4">昇腾 · Qwen4 A3</button>
+        <button class="chip-button" data-preset="nvidia-gb10">NVIDIA · GB10 Qwen4</button>
+        <button class="chip-button" data-preset="v4-not-v41">DeepSeek V4 ≠ V4.1</button>
+      </div>
+      <div class="selector-shell">
+        <form class="selector-form" id="selector-form">
+          <div class="form-heading"><span>01</span><div><h3>填写客户现场事实</h3><p>不要只填“Qwen4”或“昇腾”</p></div></div>
+          <div class="form-grid">
+            <label><span>芯片厂商 <b>*</b></span><select name="vendor" id="field-vendor" required><option value="">请选择</option></select></label>
+            <label><span>精确硬件型号 <b>*</b></span><select name="hardware" id="field-hardware" required><option value="">请选择厂商</option></select></label>
+            <label class="wide"><span>模型精确系列 <b>*</b></span><select name="modelFamily" id="field-model" required><option value="">请选择厂商</option></select></label>
+            <label class="wide"><span>精确 checkpoint / 权重 <b>*</b></span><select name="checkpoint" id="field-checkpoint" required><option value="">请先选择模型</option></select></label>
+            <label><span>量化格式 <b>*</b></span><select name="quantization" id="field-quantization" required><option value="">请先选择权重</option></select></label>
+            <label><span>CPU 架构 <b>*</b></span><select name="cpu" id="field-cpu" required><option value="">请选择</option><option value="x86_64">x86_64 / amd64</option><option value="arm">ARM / aarch64</option><option value="other">其他（条件核验）</option></select></label>
+            <label><span>操作系统 <b>*</b></span><select name="os" id="field-os" required><option value="">请选择</option><option value="ubuntu">Ubuntu</option><option value="openeuler">openEuler</option><option value="other-linux">其他 Linux（条件核验）</option></select></label>
+            <label><span>驱动 / HDK / SDK <b>*</b></span><input name="stack" id="field-stack" type="text" placeholder="例如 5.0.0 / 26.2.RC1" autocomplete="off" required></label>
+          </div>
+          <label class="confirmation"><input type="checkbox" id="field-stack-confirmed"><span><strong>我已核对软件栈兼容性</strong><small>NVIDIA 等配方未固定通用驱动版本时必须勾选；填写版本本身不等于已兼容。</small></span></label>
+          <div class="form-actions"><button class="button primary" type="submit">生成有证据的候选<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><button class="button ghost" type="button" id="reset-selector">清空</button></div>
+          <p class="form-footnote">本工具不访问后端，不会拉取镜像；结果仅代表当前固定文档证据。</p>
+        </form>
+        <div class="selector-output" id="selector-output" aria-live="polite">
+          <div class="empty-state"><div class="empty-radar"><i></i><i></i><span></span></div><h3>等待完整的选型输入</h3><p>这里会输出精确候选、条件候选或不相近推荐的原因，不会默认给一个“最新镜像”。</p></div>
+        </div>
+      </div>
+      <div class="deployment-workspace" id="deployment-workspace" hidden>
+        <div class="workspace-heading"><div><p class="kicker">Candidate workspace</p><h3>拉取、部署与验收参考</h3></div><button class="text-button" id="close-workspace">收起</button></div>
+        <div class="selected-candidate" id="selected-candidate"></div>
+        <div class="deployment-grid">
+          <div class="deploy-panel">
+            <h4>1. 选择获取路径</h4>
+            <label><span>镜像获取方式</span><select id="acquisition-mode"><option value="original">原始仓库地址</option><option value="daocloud">DaoCloud 前缀规则（同步未确认）</option><option value="nju-quay">南京大学 Quay 规则（仅 Quay）</option></select></label>
+            <div class="code-block"><div class="code-heading"><span>拉取命令</span><button class="copy-button" data-copy-target="pull-command">复制</button></div><pre id="pull-command"></pre></div>
+            <p class="inline-warning" id="acquisition-warning"></p>
+            <h4>2. 填写 AIOS 边界</h4>
+            <div class="yaml-options">
+              <label><span>device-plugin 资源名</span><input id="yaml-resource" value="REPLACE_WITH_AIOS_DEVICE_RESOURCE"></label>
+              <label><span>容器内模型路径</span><input id="yaml-model-path" value="/models/checkpoint"></label>
+              <label><span>宿主机模型目录</span><input id="yaml-host-path" value="/data/models/checkpoint"></label>
+            </div>
+            <button class="button secondary" id="generate-yaml">生成 K8s 参考 YAML</button>
+          </div>
+          <div class="deploy-panel acceptance-panel"><h4>3. 下载前与运行后验收</h4><ol class="acceptance-list" id="acceptance-list"></ol><div class="scope-note"><strong>仍未验证</strong><p>实际可拉取性、manifest 内容、签名/SBOM、三家真实硬件运行、AIOS 内部资源规则。</p></div></div>
+        </div>
+        <div class="code-block yaml-block" id="yaml-output-block" hidden><div class="code-heading"><span>参考 YAML · 必须替换显式占位项</span><button class="copy-button" data-copy-target="yaml-output">复制</button></div><pre id="yaml-output"></pre></div>
+      </div>
+    </section>
+
+    <section class="section flow-section" id="flow">
+      <div class="section-heading"><div><p class="kicker">Guided flow · 03</p><h2>主流程分步动画</h2></div><p>完整路径解释每一道闸门；快速路径只保留现场执行必须做的五步。</p></div>
+      <div class="flow-toolbar">
+        <div class="segmented" role="group" aria-label="流程路径"><button class="active" data-flow-mode="full">完整路径 <span>8 步</span></button><button data-flow-mode="quick">快速路径 <span>5 步</span></button></div>
+        <div class="playback"><button class="icon-button" id="flow-prev" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="button primary small" id="flow-play"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg><span>自动播放</span></button><button class="icon-button" id="flow-next" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><label class="speed-label">速度<select id="flow-speed"><option value="2400">0.5×</option><option value="1600" selected>1×</option><option value="800">2×</option></select></label></div>
+      </div>
+      <div class="flow-progress" id="flow-progress"></div>
+      <div class="flow-stage" id="flow-stage" aria-live="polite"></div>
+    </section>
+
+    <section class="section modules-section" id="modules">
+      <div class="section-heading"><div><p class="kicker">Source course · 04</p><h2>九个模块：先心智模型，再落到源码</h2></div><p>每个模块都有作用、关键文件、参数、调用链、设计动机和常见误区，并附可信度与行号。</p></div>
+      <div class="module-layout"><div class="module-tabs" id="module-tabs" role="tablist" aria-label="课程模块"></div><div class="module-content" id="module-content"></div></div>
+    </section>
+
+    <section class="section evidence-section" id="evidence">
+      <div class="section-heading"><div><p class="kicker">Evidence browser · 05</p><h2>镜像与证据浏览器</h2></div><p>直接查看全部生成候选。硬件 <code>verified</code> 与变体 <code>supported</code> 分开显示，不做无条件笛卡尔积。</p></div>
+      <div class="table-tools">
+        <label class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="evidence-search" type="search" placeholder="搜索镜像、checkpoint、硬件或引用"></label>
+        <select id="evidence-vendor" aria-label="按厂商筛选"><option value="">全部厂商</option></select>
+        <select id="evidence-model" aria-label="按模型筛选"><option value="">全部模型</option></select>
+        <select id="evidence-kind" aria-label="按证据类型筛选"><option value="">全部结果类型</option><option value="exact">精确文档候选</option><option value="conditional">条件候选</option></select>
+        <select id="evidence-sort" aria-label="候选排序"><option value="id">按 ID 排序</option><option value="vendor">按厂商排序</option><option value="hardware">按硬件排序</option><option value="image">按镜像排序</option></select>
+      </div>
+      <div class="table-summary" id="evidence-summary"></div>
+      <div class="table-wrap"><table class="data-table" id="evidence-table"><thead><tr><th>厂商 / 硬件</th><th>模型 / 精确权重</th><th>量化 / 软件栈</th><th>镜像</th><th>证据边界</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="section schema-section" id="schema">
+      <div class="section-heading"><div><p class="kicker">Data inspector · 06</p><h2>配置与数据结构浏览器</h2></div><p>字段、类型与示例直接从生成数据反射；源码 commit 和网页快照哈希同时可查。</p></div>
+      <div class="schema-tabs segmented" role="tablist"><button class="active" data-schema="input">输入结构</button><button data-schema="candidate">候选结构</button><button data-schema="baseline">证据基线</button><button data-schema="macros">宏与构建</button></div>
+      <div id="schema-content"></div>
+    </section>
+
+    <section class="section parameters-section" id="parameters">
+      <div class="section-heading"><div><p class="kicker">Parameter handbook · 07</p><h2>可搜索、筛选、排序的参数手册</h2></div><p>只收录影响大、常调或易误解的项，并区分运行时默认、构建默认、文档宏、示例值与未确认。</p></div>
+      <div class="table-tools"><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="parameter-search" type="search" placeholder="搜索参数、默认值或说明"></label><select id="parameter-category"><option value="">全部类别</option></select><select id="parameter-impact"><option value="">全部筛选标准</option><option>影响大</option><option>常调</option><option>易误解</option></select><select id="parameter-sort"><option value="name">按名称</option><option value="category">按类别</option><option value="kind">按值类型</option></select></div>
+      <div class="table-summary" id="parameter-summary"></div>
+      <div class="table-wrap"><table class="data-table parameter-table" id="parameter-table"><thead><tr><th>参数 / 类别</th><th>默认值或约束</th><th>值类型</th><th>筛选标准</th><th>为什么值得看</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="section glossary-section" id="glossary">
+      <div class="section-heading"><div><p class="kicker">Glossary · 08</p><h2>中英术语表</h2></div><p>第一次遇到术语时，先理解它属于供应链、平台、模型还是资源层。</p></div>
+      <label class="search-box glossary-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="glossary-search" type="search" placeholder="搜索 TP、Checkpoint、CANN、量化……"></label>
+      <div class="glossary-grid" id="glossary-grid"></div>
+    </section>
+
+    <section class="section audit-section" id="audit">
+      <div class="section-heading"><div><p class="kicker">Final audit · 09</p><h2>自检清单：我们知道什么，也不知道什么</h2></div><p>逐条标注源码支撑、官方文档、推断性防护规则与未确认，不把缺口藏在脚注里。</p></div>
+      <div class="audit-grid" id="audit-grid"></div>
+      <div class="final-cta"><div><p class="kicker">Ready for the field?</p><h2>先选一个候选，再做一次完整验收。</h2><p>不要从镜像列表开始；从客户现场事实开始。</p></div><a class="button primary" href="#selector">返回决策器</a></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div><strong>vLLM 多厂商镜像选择决策器</strong><p>固定源码与官方文档证据 · 纯前端 · 不依赖后端 · 不自动拉取镜像</p></div><div><span id="footer-generated"></span><a href="data/facts.json" download>下载 facts.json</a><a href="data/build-report.json" download>构建报告</a></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/data.js"></script>
+  <script src="assets/selector.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
