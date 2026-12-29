@@ -1,0 +1,91 @@
+# -*- coding: utf-8 -*-
+"""高级课：6 个容量 / 性能计算器定义（计算逻辑在 assets/app.js 的 calcCompute）。"""
+
+CALCULATORS = [
+    {
+        "id": "roofline", "title": "Roofline：decode 瓶颈判断", "en": "Decode Roofline", "cred": "infer",
+        "desc": "给模型结构、精度、batch 与上下文，估算 decode 每步的权重 + KV 读取字节、算术强度，并判断受限于 HBM 带宽还是算力。面试回答「为什么 decode 慢」「大 batch 到多少才变算力受限」时现场算。",
+        "inputs": [
+            {"key": "params", "label": "参数量", "unit": "B", "default": 70, "step": 1, "min": 0.1},
+            {"key": "bpp", "label": "权重每参数字节", "unit": "B", "default": 2, "step": 1, "min": 0.5},
+            {"key": "batch", "label": "decode batch", "unit": "路", "default": 32, "step": 1, "min": 1},
+            {"key": "kvtok", "label": "每 token KV（全模型）", "unit": "KB", "default": 320, "step": 1, "min": 0},
+            {"key": "ctx", "label": "平均上下文", "unit": "tokens", "default": 4096, "step": 128, "min": 1},
+            {"key": "peak", "label": "单卡峰值算力", "unit": "TFLOPS", "default": 989, "step": 1, "min": 1},
+            {"key": "bw", "label": "HBM 带宽", "unit": "GB/s", "default": 3350, "step": 10, "min": 1},
+        ],
+        "formula": "权重字节 = P × bpp；KV 字节 = batch × KV/token × 上下文；FLOPs = 2 × P × batch；AI = FLOPs / 总字节；机器拐点 = 峰值算力 / HBM 带宽；步时下限 = max(总字节 / 带宽, FLOPs / 峰值)",
+        "hint": "典型答法：70B、FP16、batch=32、上下文 4K → 权重 140 GB 远大于 KV（约 42 GB），AI 只有几十，远低于拐点（约 295），所以「decode 是访存受限，优化方向是降字节（量化 / GQA / MLA / KV 量化）或加 batch，而不是换更快 GEMM」。注意 KV/token 要填全模型口径：GQA 70B 约 320 KB，MLA 类约 68.6 KB，差异会改变结论。",
+    },
+    {
+        "id": "mfu", "title": "训练吞吐与 MFU 估算器", "en": "Training MFU", "cred": "infer",
+        "desc": "由参数量、每步 token 数、卡数、峰值算力与 step 时间估算训练有效算力与 MFU（Model FLOPs Utilization），并反推 1T token 的训练天数。用于回答「这套集群训练效率怎样、瓶颈在哪」。",
+        "inputs": [
+            {"key": "params", "label": "参数量", "unit": "B", "default": 70, "step": 1, "min": 0.1},
+            {"key": "tokens", "label": "每步 token 数", "unit": "M", "default": 4, "step": 0.5, "min": 0.01},
+            {"key": "gpus", "label": "GPU 数", "unit": "卡", "default": 512, "step": 1, "min": 1},
+            {"key": "peak", "label": "单卡峰值算力（BF16/FP16）", "unit": "TFLOPS", "default": 989, "step": 1, "min": 1},
+            {"key": "step", "label": "单步耗时", "unit": "s", "default": 12, "step": 0.5, "min": 0.001},
+        ],
+        "formula": "每步 FLOPs ≈ 6 × P × T（训练前向 + 反向）；有效算力 = 每步 FLOPs / step 时间；MFU = 有效算力 / (卡数 × 单卡峰值)",
+        "hint": "MFU 是「数字口径」不是「结论」：解释 MFU 低的时候要拆分原因——PP 气泡、重计算多算的 FLOPs、padding、通信等待、数据加载、故障重启、低精度受限等。对照组：想验证通信占比，可做「只跑计算 / 开通信」消融；注意 6ND 只是近似（注意力长序列项未单列、重计算会让真实 FLOPs 更高）。",
+    },
+    {
+        "id": "pd", "title": "PD 分离配比与 KV 传输账本", "en": "Prefill/Decode Sizing", "cred": "infer",
+        "desc": "按 QPS、输入 / 输出长度与单卡 prefill / decode 吞吐，估算 Prefill 池与 Decode 池的卡数配比，并算出每请求 KV 体积、传输耗时与聚合带宽需求，判断 KV 传输是否会成为瓶颈。",
+        "inputs": [
+            {"key": "qps", "label": "请求率", "unit": "req/s", "default": 5, "step": 0.5, "min": 0.01},
+            {"key": "lin", "label": "平均输入长度", "unit": "tokens", "default": 2000, "step": 100, "min": 1},
+            {"key": "lout", "label": "平均输出长度", "unit": "tokens", "default": 500, "step": 50, "min": 1},
+            {"key": "pt", "label": "单卡 prefill 吞吐", "unit": "tokens/s", "default": 6000, "step": 500, "min": 1},
+            {"key": "dt", "label": "单卡 decode 吞吐", "unit": "tokens/s", "default": 600, "step": 50, "min": 1},
+            {"key": "kvkb", "label": "每 token KV", "unit": "KB", "default": 68.6, "step": 1, "min": 0.1},
+            {"key": "bw", "label": "KV 传输有效带宽", "unit": "GB/s", "default": 40, "step": 1, "min": 0.1},
+            {"key": "margin", "label": "冗余系数", "unit": "×", "default": 1.3, "step": 0.1, "min": 0.1},
+        ],
+        "formula": "Prefill 卡数 = ceil(QPS × 输入长度 × 冗余 / 单卡 prefill 吞吐)；Decode 卡数 = ceil(QPS × 输出长度 × 冗余 / 单卡 decode 吞吐)；KV 体积 = 输入 token × KV/token；传输耗时 = KV 体积 / 有效带宽；聚合带宽 = QPS × KV 体积",
+        "hint": "先说明「单卡吞吐是压测出来的假设值，不是固定常数」；实际 decode 卡数还会被 KV 显存约束（并发 × 上下文 × KV/token ≤ KV 预算），所以两池都要用 roofline 与显存双算。KV 传输耗时要和「prefill 计算耗时」对比，占比高才值得为传输做优化（KV 量化、同机部署、更高带宽）。",
+    },
+    {
+        "id": "spec", "title": "投机解码加速比估算", "en": "Speculative Decoding Speedup", "cred": "infer",
+        "desc": "由每轮候选数 γ、接受率 α 与 draft 相对成本 c，估算每轮期望接受 token 数、理论加速比与「加速比 = 1 的接受率阈值」，用于判断该不该上投机解码、γ 设多大。",
+        "inputs": [
+            {"key": "gamma", "label": "每轮候选数 γ", "unit": "个", "default": 4, "step": 1, "min": 1},
+            {"key": "alpha", "label": "单 token 接受率 α", "unit": "0-1", "default": 0.7, "step": 0.05, "min": 0, "max": 0.99},
+            {"key": "cost", "label": "draft 单步相对成本 c", "unit": "×target", "default": 0.15, "step": 0.05, "min": 0},
+        ],
+        "formula": "E[accepted] = (1 − α^(γ+1)) / (1 − α)；每轮耗时 ≈ 1 + γ·c（1 次 target 验证 + γ 次 draft）；加速比 ≈ E / (1 + γ·c)",
+        "hint": "先用它给出量级，再补「真实收益还要扣掉」：draft 权重与 KV 显存、verify 时 batch 变大导致的带宽压力、拒绝重采样、与 CUDA Graph / grammar 的冲突。面试里 α 要敢于说「取决于任务：代码补全 / 格式化输出高，开放对话低，需要实测」。",
+    },
+    {
+        "id": "xfer", "title": "KV 传输耗时与网络选型", "en": "KV Transfer Cost", "cred": "infer",
+        "desc": "给定每 token KV 字节、序列长度、并发数与网络有效带宽，估算单请求 KV 体积、传输耗时与并发总耗时，并对比 100GbE 与 400G IB 的量级，用于 PD 分离的网络选型。",
+        "inputs": [
+            {"key": "kvkb", "label": "每 token KV", "unit": "KB", "default": 68.6, "step": 1, "min": 0.1},
+            {"key": "seq", "label": "传输的序列长度", "unit": "tokens", "default": 8192, "step": 256, "min": 1},
+            {"key": "batch", "label": "并发传输数", "unit": "个", "default": 4, "step": 1, "min": 1},
+            {"key": "bw", "label": "有效带宽", "unit": "GB/s", "default": 40, "step": 1, "min": 0.1},
+        ],
+        "formula": "KV 体积 = KV/token × 序列长度；单请求耗时 = KV 体积 / 有效带宽；并发总耗时 = 并发数 × KV 体积 / 有效带宽（共享同一网卡）；参考：100GbE ≈ 12.5 GB/s，400G IB 理论 ≈ 50 GB/s",
+        "hint": "常用口径：400 Gb/s = 50 GB/s 理论，实际有效按 0.8 量级估（40 GB/s）。KV 体积随输入长度线性增长，所以长 prompt 的 PD 分离对网络更敏感；「传输耗时 < prefill 耗时的 10%~20%」通常可接受（经验推断，需按 SLO 校准）。",
+    },
+    {
+        "id": "moe", "title": "MoE 专家并行显存与 AllToAll 带宽", "en": "MoE EP Sizing", "cred": "infer",
+        "desc": "由专家总数、topk、EP 度与单专家参数量，估算每卡专家权重显存、每 token 的 AllToAll 发送字节与单步所需单向带宽，判断 EP 度是否被互联带宽卡住。",
+        "inputs": [
+            {"key": "experts", "label": "专家总数 E", "unit": "个", "default": 256, "step": 1, "min": 1},
+            {"key": "topk", "label": "每 token 激活专家数 topk", "unit": "个", "default": 8, "step": 1, "min": 1},
+            {"key": "ep", "label": "EP 并行度", "unit": "卡", "default": 32, "step": 1, "min": 1},
+            {"key": "eper", "label": "单专家参数量", "unit": "M", "default": 44, "step": 1, "min": 0.1},
+            {"key": "bpp", "label": "每参数字节", "unit": "B", "default": 2, "step": 1, "min": 0.5},
+            {"key": "hidden", "label": "hidden 维度", "unit": "维", "default": 7168, "step": 1, "min": 1},
+            {"key": "tokens", "label": "每步 token 数", "unit": "个", "default": 8192, "step": 128, "min": 1},
+            {"key": "stime", "label": "单步时间", "unit": "s", "default": 0.05, "step": 0.005, "min": 0.001},
+            {"key": "bw", "label": "单卡互联有效单向带宽", "unit": "GB/s", "default": 25, "step": 1, "min": 0.1},
+            {"key": "mem", "label": "单卡显存", "unit": "GB", "default": 80, "step": 1, "min": 1},
+            {"key": "redun", "label": "每卡冗余专家数", "unit": "个", "default": 0, "step": 1, "min": 0},
+        ],
+        "formula": "每卡专家数 = E / EP + 冗余；权重显存 = 每卡专家数 × 单专家参数 × 字节；每 token 发送字节 ≈ topk × hidden × 字节 × (EP−1)/EP；单步发送量 = 每步 token × 每 token 发送字节；所需带宽 = 单步发送量 / 单步时间",
+        "hint": "这是乐观下界（按 token 均匀分布、忽略 AllGather / Combine 回程与负载不均）；面试要先说假设，再指出真实系统还要叠加：回程 AllToAll、专家热点导致的长尾、协议开销。结论通常是「EP 度受互联带宽限制，解药是节点内 EP + 跨机少切、DeepEP 类通信内核、EPLB 负载均衡、topk 控制」。",
+    },
+]
