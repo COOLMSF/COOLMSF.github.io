@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Infra 高性能 Profile · NVIDIA GPU × NCCL × vLLM 瓶颈定位</title>
+<style>
+:root{
+  --bg:#f6f7fb; --bg2:#ffffff; --bg3:#eceff6; --fg:#17202e; --fg2:#47536a; --muted:#8590a4;
+  --accent:#2563eb; --accent2:#7c3aed; --ok:#059669; --warn:#b45309; --bad:#dc2626;
+  --border:#dce2ee; --code-bg:#f0f2f8; --shadow:0 1px 4px rgba(20,30,50,.08);
+  --tag-src:#e6f6ee; --tag-src-fg:#067a52; --tag-inf:#fff3dd; --tag-inf-fg:#9a6200; --tag-unc:#fdeaea; --tag-unc-fg:#b91c1c;
+  --vllm:#2563eb; --nccl:#7c3aed; --gpu:#0e7490; --tool:#b45309;
+  --hl:#dbeafe;
+}
+html.dark{
+  --bg:#0e1320; --bg2:#161d2e; --bg3:#1e2639; --fg:#e7ecf6; --fg2:#aeb9cc; --muted:#7b879b;
+  --accent:#60a5fa; --accent2:#a78bfa; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --border:#28324c; --code-bg:#1b2337; --shadow:0 1px 6px rgba(0,0,0,.4);
+  --tag-src:#0d2e22; --tag-src-fg:#4ade80; --tag-inf:#2e2410; --tag-inf-fg:#fbbf24; --tag-unc:#301414; --tag-unc-fg:#f87171;
+  --hl:#1e3a5f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px}
+a{color:var(--accent);text-decoration:none}
+.container{max-width:1100px;margin:0 auto;padding:0 16px}
+header.hero{background:linear-gradient(135deg,#2563eb 0%,#7c3aed 60%,#0e7490 100%);color:#fff;padding:46px 0 34px}
+header.hero h1{font-size:26px;margin-bottom:10px}
+header.hero p{opacity:.93;max-width:860px}
+.badge-row{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.badge-row span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:99px;font-size:12px}
+.badge-row code{background:none;color:#fff}
+nav.topnav{position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch}
+nav.topnav .inner{display:flex;gap:4px;white-space:nowrap;padding:0 8px;max-width:1100px;margin:0 auto}
+nav.topnav a{padding:11px 12px;font-size:13px;color:var(--fg2);border-bottom:2px solid transparent;display:inline-block}
+nav.topnav a:hover,nav.topnav a.active{color:var(--accent);border-bottom-color:var(--accent)}
+main{padding:26px 0 90px}
+section.page{display:none;animation:fade .25s}
+section.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:21px;margin:24px 0 12px;padding-left:12px;border-left:4px solid var(--accent)}
+h3{font-size:17px;margin:20px 0 8px}
+h4{font-size:14.5px;margin:12px 0 4px;color:var(--accent)}
+p{margin:8px 0}
+.dim{color:var(--fg2)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0;box-shadow:var(--shadow)}
+.six{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.six .card{margin:0}
+@media(max-width:760px){.six{grid-template-columns:1fr}}
+.analogy{background:var(--bg3);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14px}
+.analogy b{color:var(--accent2)}
+code{background:var(--code-bg);border-radius:4px;padding:1px 6px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.6}
+pre code{background:none;padding:0}
+.cite{font-family:Menlo,monospace;font-size:11.5px;color:var(--muted);background:var(--code-bg);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;margin-left:4px;vertical-align:1px}
+.tag.src{background:var(--tag-src);color:var(--tag-src-fg)}
+.tag.inf{background:var(--tag-inf);color:var(--tag-inf-fg)}
+.tag.unc{background:var(--tag-unc);color:var(--tag-unc-fg)}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px;background:var(--bg2);border-radius:8px;overflow:hidden}
+th,td{border:1px solid var(--border);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--bg3);font-weight:600}
+tbody tr:hover{background:var(--bg3)}
+.tablewrap{max-height:460px;overflow:auto;border-radius:8px;margin:8px 0}
+.tablewrap table{margin:0}
+.svgwrap{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px;margin:12px 0;overflow-x:auto}
+.node{cursor:pointer}
+.node:hover rect{stroke-width:2.6}
+.stepper-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:8px 15px;font-size:13.5px;cursor:pointer;font-family:inherit}
+button:hover{opacity:.9}
+button.ghost{background:var(--bg3);color:var(--fg);border:1px solid var(--border)}
+.step-box{border-left:4px solid var(--accent);background:var(--bg2);border-radius:0 10px 10px 0;padding:14px 18px;margin:10px 0;min-height:140px}
+.step-num{font-size:12px;color:var(--muted);letter-spacing:1px}
+.step-title{font-size:16px;font-weight:700;margin:4px 0}
+.progressbar{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;margin:8px 0}
+.progressbar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{font-size:12px;padding:3px 11px;border-radius:99px;border:1px solid var(--border);background:var(--bg2);color:var(--fg2);cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=search],select{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--fg);font-size:13.5px;font-family:inherit;margin:6px 4px 6px 0}
+input[type=search]{width:100%;max-width:380px}
+.theme-toggle{position:fixed;right:16px;bottom:16px;z-index:99;width:44px;height:44px;border-radius:50%;font-size:18px;box-shadow:var(--shadow)}
+.warnbox{border-left:4px solid var(--warn);background:var(--bg3);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
+.okbox{border-left:4px solid var(--ok);background:var(--bg3);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.kv{font-size:13px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--fg2);margin:8px 0}
+footer{border-top:1px solid var(--border);padding:20px 0;color:var(--muted);font-size:12.5px;text-align:center}
+details{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+.flow{font-family:Menlo,monospace;font-size:12.5px;line-height:1.9;color:var(--fg2)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="container">
+    <h1>AI Infra 高性能 Profile · NVIDIA GPU × NCCL × vLLM 瓶颈定位</h1>
+    <p>面向「会 C 和 Linux 命令行，了解 Python 基本语法，但没做过性能剖析」的读者。一条 vLLM 推理请求慢下来了，到底是 GPU 算力吃满、显存带宽卡住、NCCL 集合通信在等，还是调度器把 KV cache 用爆了？本课用 <b>vLLM 的 44 个指标 → NCCL profiler 插件事件 → CUPTI 的 8 类 GPU 活动 → Chrome Trace</b>，把每个毫秒归因到源码级机制。</p>
+    <div class="badge-row">
+      <span>vLLM <code id="b-vllm"></code></span>
+      <span>NCCL <code id="b-nccl"></code></span>
+      <span>Kineto <code id="b-kineto"></code></span>
+      <span id="b-count"></span>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav"><div class="inner" id="navlist"></div></nav>
+
+<main class="container">
+
+<!-- ================= 全景 ================= -->
+<section class="page" id="p-overview">
+  <h2>全景架构图（节点可点击）</h2>
+  <p class="dim">三层被观测对象 + 右侧工具箱。蓝色=vLLM 服务层，紫色=NCCL 通信层，青色=GPU/驱动层。点任意节点跳到对应章节。</p>
+  <div class="svgwrap"><svg id="archsvg" viewBox="0 0 1020 700" width="1020">
+    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="var(--muted)"/></marker></defs>
+    <style>
+      .lbox{fill:var(--bg3);stroke:var(--border);stroke-width:1.4}
+      .lt{fill:var(--fg);font-size:12.5px;font-weight:600}
+      .ls{fill:var(--fg2);font-size:10.5px}
+      .band{fill:var(--bg3);opacity:.42;stroke:var(--border)}
+      .bl{fill:var(--muted);font-size:11px}
+      .edge{stroke:var(--muted);stroke-width:1.3;fill:none;marker-end:url(#arr)}
+    </style>
+
+    <!-- Band 1 vLLM -->
+    <rect class="band" x="14" y="16" width="790" height="178" rx="12"/>
+    <text class="bl" x="26" y="36">① vLLM 服务层（Python）— 被 perf 的对象</text>
+    <g class="node" data-go="p-proto"><rect class="lbox" x="34" y="48" width="215" height="42" rx="8"/><text class="lt" x="141" y="67" text-anchor="middle">API Server (FastAPI)</text><text class="ls" x="141" y="82" text-anchor="middle">/v1/chat · /metrics · /start_profile</text></g>
+    <g class="node" data-go="p-arch"><rect class="lbox" x="288" y="48" width="215" height="42" rx="8"/><text class="lt" x="395" y="67" text-anchor="middle">AsyncLLM / EngineCore</text><text class="ls" x="395" y="82" text-anchor="middle">async_llm.py:251</text></g>
+    <g class="node" data-go="p-engine"><rect class="lbox" x="542" y="48" width="240" height="42" rx="8"/><text class="lt" x="662" y="67" text-anchor="middle">Scheduler（continuous batching）</text><text class="ls" x="662" y="82" text-anchor="middle">scheduler.py:2104 抢占</text></g>
+    <g class="node" data-go="p-arch"><rect class="lbox" x="34" y="112" width="215" height="42" rx="8"/><text class="lt" x="141" y="131" text-anchor="middle">StatLoggerManager</text><text class="ls" x="141" y="146" text-anchor="middle">loggers.py:1408 · 44 metrics</text></g>
+    <g class="node" data-go="p-fast"><rect class="lbox" x="288" y="112" width="215" height="42" rx="8"/><text class="lt" x="395" y="131" text-anchor="middle">GPUModelRunner · CUDA Graph</text><text class="ls" x="395" y="146" text-anchor="middle">cudagraph padding 指标</text></g>
+    <g class="node" data-go="p-engine"><rect class="lbox" x="542" y="112" width="240" height="42" rx="8"/><text class="lt" x="662" y="131" text-anchor="middle">KV Cache 管理器</text><text class="ls" x="662" y="146" text-anchor="middle">kv_cache_usage_perc:632</text></g>
+
+    <!-- Band 2 NCCL -->
+    <rect class="band" x="14" y="210" width="790" height="178" rx="12"/>
+    <text class="bl" x="26" y="230">② NCCL 通信层 — 多卡/多机时的集合通信</text>
+    <g class="node" data-go="p-engine"><rect class="lbox" x="34" y="242" width="215" height="42" rx="8"/><text class="lt" x="141" y="261" text-anchor="middle">Collective 内核</text><text class="ls" x="141" y="276" text-anchor="middle">ring / tree / NVLS · all_reduce.h</text></g>
+    <g class="node" data-go="p-arch"><rect class="lbox" x="288" y="242" width="215" height="42" rx="8"/><text class="lt" x="395" y="261" text-anchor="middle">Proxy 线程 / 通道</text><text class="ls" x="395" y="276" text-anchor="middle">proxy.cc · comm.h:678</text></g>
+    <g class="node" data-go="p-engine"><rect class="lbox" x="542" y="242" width="240" height="42" rx="8"/><text class="lt" x="662" y="261" text-anchor="middle">Tuning / Cost Model</text><text class="ls" x="662" y="276" text-anchor="middle">NCCL_ALGO · NCCL_PROTO</text></g>
+    <g class="node" data-go="p-main"><rect class="lbox" x="34" y="306" width="215" height="42" rx="8"/><text class="lt" x="141" y="325" text-anchor="middle">profiler 插件 (v1..v8)</text><text class="ls" x="141" y="340" text-anchor="middle">NCCL_PROFILER_PLUGIN</text></g>
+    <g class="node" data-go="p-main"><rect class="lbox" x="288" y="306" width="215" height="42" rx="8"/><text class="lt" x="395" y="325" text-anchor="middle">profiler 线程 / 时钟校准</text><text class="ls" x="395" y="340" text-anchor="middle">profiler.cc:50-73</text></g>
+    <g class="node" data-go="p-engine"><rect class="lbox" x="542" y="306" width="240" height="42" rx="8"/><text class="lt" x="662" y="325" text-anchor="middle">设备端打点 kernel_profiler.cuh</text><text class="ls" x="662" y="340" text-anchor="middle">%globaltimer · host-pinned 计数</text></g>
+
+    <!-- Band 3 GPU -->
+    <rect class="band" x="14" y="404" width="790" height="150" rx="12"/>
+    <text class="bl" x="26" y="424">③ NVIDIA GPU / 驱动层</text>
+    <g class="node" data-go="p-engine"><rect class="lbox" x="34" y="436" width="215" height="42" rx="8"/><text class="lt" x="141" y="455" text-anchor="middle">SM Kernel：GEMM · Attention</text><text class="ls" x="141" y="470" text-anchor="middle">compute-bound / memory-bound</text></g>
+    <g class="node" data-go="p-engine"><rect class="lbox" x="288" y="436" width="215" height="42" rx="8"/><text class="lt" x="395" y="455" text-anchor="middle">HBM / NVLink / PCIe</text><text class="ls" x="395" y="470" text-anchor="middle">带宽是 decode 的墙</text></g>
+    <g class="node" data-go="p-main"><rect class="lbox" x="542" y="436" width="240" height="42" rx="8"/><text class="lt" x="662" y="455" text-anchor="middle">CUPTI（8 类 activity）</text><text class="ls" x="662" y="470" text-anchor="middle">CuptiActivityApi.cpp:369-406</text></g>
+    <g class="node" data-go="p-fast"><rect class="lbox" x="34" y="492" width="215" height="42" rx="8"/><text class="lt" x="141" y="511" text-anchor="middle">CUDA Graph replay</text><text class="ls" x="141" y="526" text-anchor="middle">cuda-samples/6_Performance</text></g>
+    <g class="node" data-go="p-engine"><rect class="lbox" x="288" y="492" width="215" height="42" rx="8"/><text class="lt" x="395" y="511" text-anchor="middle">Copy Engine / NVSwitch</text><text class="ls" x="395" y="526" text-anchor="middle">CeColl 事件 · NVLS</text></g>
+    <g class="node" data-go="p-main"><rect class="lbox" x="542" y="492" width="240" height="42" rx="8"/><text class="lt" x="662" y="511" text-anchor="middle">libkineto → Chrome Trace</text><text class="ls" x="662" y="526" text-anchor="middle">output_json.cpp:461,853</text></g>
+
+    <!-- Right rail: toolbox & outputs -->
+    <rect class="band" x="822" y="16" width="184" height="538" rx="12"/>
+    <text class="bl" x="834" y="36">④ 采集工具 &amp; 产出</text>
+    <g class="node" data-go="p-config"><rect class="lbox" x="834" y="48" width="160" height="42" rx="8"/><text class="lt" x="914" y="67" text-anchor="middle">/metrics</text><text class="ls" x="914" y="82" text-anchor="middle">Prometheus 文本</text></g>
+    <g class="node" data-go="p-main"><rect class="lbox" x="834" y="102" width="160" height="42" rx="8"/><text class="lt" x="914" y="121" text-anchor="middle">/start_profile</text><text class="ls" x="914" y="136" text-anchor="middle">torch.profiler</text></g>
+    <g class="node" data-go="p-main"><rect class="lbox" x="834" y="156" width="160" height="42" rx="8"/><text class="lt" x="914" y="175" text-anchor="middle">.pt.trace.json.gz</text><text class="ls" x="914" y="190" text-anchor="middle">Perfetto 可打开</text></g>
+    <g class="node" data-go="p-proto"><rect class="lbox" x="834" y="210" width="160" height="42" rx="8"/><text class="lt" x="914" y="229" text-anchor="middle">NCCL 插件事件流</text><text class="ls" x="914" y="244" text-anchor="middle">16 类事件 × 32 状态</text></g>
+    <g class="node" data-go="p-ops"><rect class="lbox" x="834" y="264" width="160" height="42" rx="8"/><text class="lt" x="914" y="283" text-anchor="middle">NCCL_DEBUG 日志</text><text class="ls" x="914" y="298" text-anchor="middle">debug.cc:43-118</text></g>
+    <g class="node" data-go="p-ops"><rect class="lbox" x="834" y="318" width="160" height="42" rx="8"/><text class="lt" x="914" y="337" text-anchor="middle">vllm bench</text><text class="ls" x="914" y="352" text-anchor="middle">serve/latency/throughput</text></g>
+    <g class="node" data-go="p-build"><rect class="lbox" x="834" y="372" width="160" height="42" rx="8"/><text class="lt" x="914" y="391" text-anchor="middle">NCCL 诊断工具</text><text class="ls" x="914" y="406" text-anchor="middle">diagnostics/p2p.cc</text></g>
+    <g class="node" data-go="p-build"><rect class="lbox" x="834" y="426" width="160" height="42" rx="8"/><text class="lt" x="914" y="445" text-anchor="middle">ncclparam -l</text><text class="ls" x="914" y="460" text-anchor="middle">导出全部参数</text></g>
+    <g class="node" data-go="p-params"><rect class="lbox" x="834" y="480" width="160" height="42" rx="8"/><text class="lt" x="914" y="499" text-anchor="middle">参数手册</text><text class="ls" x="914" y="514" text-anchor="middle">54 条 · 可搜索筛选</text></g>
+
+    <path class="edge" d="M249 69 L288 69"/><path class="edge" d="M503 69 L542 69"/>
+    <path class="edge" d="M395 90 L395 112"/><path class="edge" d="M662 90 L662 112"/>
+    <path class="edge" d="M249 133 L288 133"/>
+    <path class="edge" d="M395 154 C395 190 180 190 141 242"/>
+    <path class="edge" d="M662 154 C662 190 480 190 420 242"/>
+    <path class="edge" d="M141 284 L141 306"/><path class="edge" d="M395 284 L395 306"/><path class="edge" d="M662 284 L662 306"/>
+    <path class="edge" d="M141 348 L141 436"/><path class="edge" d="M395 348 L395 436"/><path class="edge" d="M662 348 L662 436"/>
+    <path class="edge" d="M249 457 L288 457"/><path class="edge" d="M503 457 L542 457"/>
+    <path class="edge" d="M141 478 L141 492"/><path class="edge" d="M395 478 L395 492"/><path class="edge" d="M662 478 L662 492"/>
+    <path class="edge" d="M782 457 C805 457 800 69 834 69"/>
+    <path class="edge" d="M782 69 C805 69 808 123 834 123"/>
+    <path class="edge" d="M782 133 C805 133 810 177 834 177"/>
+  </svg></div>
+  <div class="legend"><span><span class="tag src">源码</span>=源码明确实现</span><span><span class="tag inf">注释</span>=注释/docstring 说明</span><span><span class="tag unc">推断</span>=推断（未逐行核对）</span></div>
+
+  <div class="analogy"><b>类比</b>：把 vLLM 看成一家 24 小时餐厅——<b>调度器</b>是领班（决定这一轮让哪些客人上菜）、<b>GPU 的 SM</b> 是后厨灶台、<b>KV Cache</b> 是备菜台、<b>NCCL</b> 是几家分店之间的传菜通道（NVLink/网线）、<b>profiler</b> 是餐厅里的「监工秒表」。</div>
+  <div class="card"><b>技术定义</b>：<b>Profiling</b>（性能剖析）= 在尽量低开销下，把一段执行期内的<b>指标（metrics）</b>、<b>事件时间线（trace）</b>、<b>硬件计数器</b>采集起来，把时间归因到具体组件。本课的三条观测通道：① vLLM 的 Prometheus 指标（服务级：TTFT/ITL/吞吐/KV 使用率/抢占）；② NCCL 的 profiler 插件（通信级：proxy 等待、kernel 通道、算法/协议）；③ CUPTI + Kineto（硬件级：GPU kernel 耗时、memcpy、runtime 调用）。</div>
+  <div class="toc"><div class="grid3" id="toc-cards"></div></div>
+</section>
+
+<!-- ================= ① 架构 ================= -->
+<section class="page" id="p-arch">
+  <h2>① 整体架构与进程/线程模型</h2>
+  <div class="analogy"><b>类比</b>：三家单位在同一栋楼里办公——vLLM 调度室管「派单」，NCCL 物流部管「跨楼搬运」，GPU 车间管「加工」。性能问题先要判断是哪家出了状况。</div>
+  <div class="card"><b>技术定义</b>：<b>continuous batching</b>（连续批处理）指 schedulе 每个 step 把「仍在生成的请求」与新到的 prefill 请求混在一个 batch 里一起前向；<b>TP/DP/PP</b> 分别指 tensor/pipeline/data parallelism，其中 TP 会在每一层触发集合通信（allreduce），这就是 NCCL 出现在 vLLM 性能分析里的原因。</div>
+  <div class="six">
+    <div class="card"><h4>作用是什么</h4>三层观测对象：<b>vLLM 服务层</b>（调度、KV cache、批处理）、<b>NCCL 通信层</b>（TP/DP/PP 的集合通信）、<b>GPU 执行层</b>（kernel、显存带宽、CUDA Graph）。profiler 只是把三层的信号采集到同一个时间轴上的工具。</div>
+    <div class="card"><h4>关键文件·结构体·函数</h4>
+      <code>StatLoggerBase</code> <span class="cite">vllm/v1/metrics/loggers.py:55</span>；<code>LoggingStatLogger</code> :113；<code>PrometheusStatLogger</code> :486；<code>StatLoggerManager</code> :1408。<br>
+      <code>GpuWorker.profile()</code> <span class="cite">vllm/v1/worker/gpu_worker.py:1702</span>；<code>TorchProfilerWrapper</code> <span class="cite">vllm/profiler/wrapper.py:228</span>。<br>
+      NCCL：<code>ncclProfilerPlugin</code> <span class="cite">nccl/src/plugin/profiler.cc:119</span>；<code>ncclProfilerThread</code> <span class="cite">profiler.cc:74</span>；<code>ncclProfilerPluginInit</code> <span class="cite">profiler.cc:1096</span>。<br>
+      CUPTI：<code>cuptiActivityRegisterCallbacks</code> <span class="cite">kineto/libkineto/src/CuptiActivityApi.cpp:362</span>。</div>
+    <div class="card"><h4>关键参数与默认值</h4><code>tensor_parallel_size=1</code> <span class="cite">vllm/config/parallel.py:307</span>；<code>max_num_seqs=128</code> <span class="cite">vllm/config/scheduler.py:42,62</span>；<code>gpu_memory_utilization=None→1.0/0.92</code> <span class="cite">vllm/config/cache.py:238-249</span>；<code>enable_mfu_metrics=False</code> <span class="cite">vllm/config/observability.py:96</span>。</div>
+    <div class="card"><h4>调用链/数据流</h4><div class="flow">API Server → AsyncLLM → EngineCore（调度循环）→ Scheduler → GPUModelRunner → GPU kernels；旁路：StatLoggerManager.record() → 控制台/ /metrics；TP 时：每层 allreduce → NCCL proxy → kernel。</div></div>
+    <div class="card"><h4>为什么这样设计（动机）</h4>三层解耦：调度器只关心 token 预算与 KV 块；NCCL 只关心通道/拓扑；GPU 只知道 kernel。性能问题必须分层定位，否则容易把「调度等 KV」误判成「GPU 慢」。指标采集走独立 StatLogger，日志用 <code>log_fn = logger.debug if self.engine_is_idle else logger.info</code> 避免空闲刷屏 <span class="cite">loggers.py:283-287</span> <span class="tag src">源码</span>。</div>
+    <div class="card"><h4>常见误区</h4>❶ 以为 GPU utilization 高就是没问题——decode 阶段 GPU 在等 HBM 带宽时 SM 利用率也会很高。❷ 以为 NCCL 是在 GPU 之外跑的独立进程——它在同一个进程里创建 proxy 线程/内核通道。❸ 把 vLLM 的 <code>num_requests_waiting</code> 当队列长度——它只统计未 deferred 的等待请求，另有 <code>num_requests_waiting_by_reason</code> <span class="cite">loggers.py:550-560</span>。</div>
+  </div>
+</section>
+
+<!-- ================= ② 主流程 ================= -->
+<section class="page" id="p-main">
+  <h2>② 主流程 · 一次瓶颈定位的完整闭环（篇幅加倍）</h2>
+  <div class="analogy"><b>类比</b>：医生看病——先量体温血压（/metrics 指标），再决定照 X 光还是做 CT（torch.profiler vs NCCL profiler），最后对片子逐项读片（trace 归因）。乱上全套 CT 既慢又贵（profiling 有开销）。</div>
+  <div class="card"><b>技术定义</b>：<b>TTFT</b>（Time To First Token，首 token 延迟）、<b>ITL</b>（Inter-Token Latency，相邻 token 间隔）、<b>TPOT</b>（Time Per Output Token，每输出 token 平均耗时）、<b>MFU</b>（Model FLOPs Utilization，模型算力利用率）。这些指标在 vLLM 里都是一等公民的 Prometheus 指标（脚本解析 44 条）。</div>
+
+  <h3>选择路径（快 / 慢）</h3>
+  <div class="chip-row" id="pathchips">
+    <span class="chip on" data-path="fast">快速路径 · 单卡/计算·显存瓶颈（指标 → torch profiler → CUPTI 热 kernel）</span>
+    <span class="chip" data-path="slow">慢速路径 · 多卡/通信瓶颈（指标 → NCCL profiler 插件 → 算法/协议/重叠）</span>
+  </div>
+  <div class="progressbar"><div id="pbar" style="width:0%"></div></div>
+  <div class="stepper-controls">
+    <button id="btn-prev">⬅ 上一步</button>
+    <button id="btn-next">下一步 ➡</button>
+    <button id="btn-auto">▶ 自动播放</button>
+    <button id="btn-speed" class="ghost">速度：1.8s</button>
+    <span style="font-size:12.5px;color:var(--muted)" id="stepcnt"></span>
+  </div>
+  <div class="step-box" id="stepbox"></div>
+
+  <h3>主流程的六件事速查</h3>
+  <div class="six">
+    <div class="card"><h4>作用是什么</h4>把「服务级指标异常」逐步收敛到「可验证的组件级根因」，每一步都有可复现的命令和可核对的数据。</div>
+    <div class="card"><h4>关键文件·函数</h4><code>GET /metrics</code> <span class="cite">vllm/entrypoints/serve/instrumentator/metrics.py:56-80</span>；<code>vllm bench serve</code> <span class="cite">vllm/entrypoints/cli/benchmark/serve.py</span>；<code>/start_profile</code> <span class="cite">vllm/entrypoints/serve/profile/api_router.py:38</span>；<code>ncclProfilerPluginLoad</code> <span class="cite">nccl/src/plugin/profiler.cc:468</span>；<code>ncclTuningComputeTuning</code> <span class="cite">nccl/src/tuning/tuning.cc:353</span>。</div>
+    <div class="card"><h4>关键参数与默认值</h4>基准：<code>--profiler-config.profiler=torch</code> 需配 <code>torch_profiler_dir</code>（必填，<span class="cite">config/profiler.py:229-230</span>）；采集窗口 <code>delay_iterations=0</code>、<code>max_iterations=0</code>、<code>warmup_iterations=0</code>、<code>active_iterations=5</code>（脚本解析）；NCCL 开关 <code>NCCL_PROFILER_PLUGIN</code>（<span class="cite">profiler.cc:477</span>）。</div>
+    <div class="card"><h4>调用链</h4><div class="flow">指标（Prometheus）→ 归因假设 → /start_profile → 采集（CUPTI / NCCL 插件）→ /stop_profile → trace/事件 + Top 表 → 回读指标验证</div></div>
+    <div class="card"><h4>为什么这样设计（动机）</h4>先廉价后昂贵：/metrics 是常开的（<span class="cite">loggers.py:283-330</span> 每次 log 周期打印吞吐/Running/Waiting/Preemptions/KV cache），细粒度 trace 开销大且窗口难对准，所以用 delay/max/warmup 收敛（<span class="cite">config/profiler.py:147-193</span>）；NCCL 侧把设备端打点写入 host-pinned 计数器由 CPU proxy 线程发事件，避免每个事件都同步 CPU（<span class="cite">kernel_profiler.cuh:15-21</span> 注释）。</div>
+    <div class="card"><h4>常见误区</h4>❶ 在低并发下看到 TTFT 正常就认为 prefill 无问题——高并发下queue time 与 chunked prefill 才暴露。❷ 只盯 GPU util 不看 <code>vllm:num_preemptions</code> 与 <code>kv_cache_usage_perc</code> <span class="cite">loggers.py:632,751</span>。❸ 把 NCCL 慢直接归因于网络——先看 proxy wait 与算法/协议选择（tuning）是否合适。</div>
+  </div>
+</section>
+
+<!-- ================= ③ 配置层 ================= -->
+<section class="page" id="p-config">
+  <h2>③ 配置与持久化层（配置项决定你「看到什么」）</h2>
+  <div class="analogy"><b>类比</b>：餐厅的「营业规则」（每桌最多点几道菜 = max_num_batched_tokens；同时开几桌 = max_num_seqs；备菜台留多少 = gpu_memory_utilization）决定了你会观察到什么瓶颈。</div>
+  <div class="card"><b>技术定义</b>：vLLM 的所有行为由启动期 dataclass（<code>SchedulerConfig</code> / <code>CacheConfig</code> / <code>ParallelConfig</code> / <code>ObservabilityConfig</code> / <code>ProfilerConfig</code>）驱动，校验后随 <code>VllmConfig</code> 广播到各进程；运行期仅少量 API 可覆盖（profiler 的 prefix/delay/max）。NCCL 通过 <code>DEFINE_NCCL_PARAM</code> 参数系统统一解析环境变量 <span class="cite">nccl/src/param/param.cc:8-20</span>，并提供 <code>ncclParamDumpAll()</code> 导出 <span class="cite">nccl/src/param/ncclparam.cc</span>。</div>
+  <h3>关键参数与默认值（脚本解析，完整表见参数手册）</h3>
+  <div class="tablewrap"><table id="cfg-table"><thead><tr><th>配置</th><th>字段</th><th>默认值（脚本解析）</th><th>行号</th></tr></thead><tbody></tbody></table></div>
+  <div class="six">
+    <div class="card"><h4>作用是什么</h4>把「服务容量 / KV 容量 / 并行形态 / 采集内容」固化为启动配置，作为瓶颈分析的输入前提。</div>
+    <div class="card"><h4>为什么这样设计（动机）</h4>启动期一次校验，避免运行期改配置导致采样数据前后不一致；profiler 的运行期覆盖只留了安全子集（prefix/delay/max/profiler_kwargs，<span class="cite">vllm/entrypoints/serve/profile/api_router.py:28-31</span>）。</div>
+    <div class="card"><h4>常见误区</h4>❶ 不知道 <code>gpu_memory_utilization</code> 未设时默认不是 0.9——无扩展 KV cache 时是 0.92、有扩展 KV cache 时是 1.0，且只作用于当前实例 <span class="cite">vllm/config/cache.py:244-249</span> <span class="tag inf">注释</span>。❷ 把 <code>NCCL_DEBUG=INFO</code> 长期开着，INFO 日志量很大影响性能；排障时开，用 <code>NCCL_DEBUG_FILE</code> 落盘 <span class="cite">nccl/src/debug.cc:118</span>。</div>
+    <div class="card"><h4>持久化在哪</h4>vLLM 指标本身不落盘，靠 <code>/metrics</code> 拉取；trace 落 <code>torch_profiler_dir</code>（gzip 默认开，<span class="cite">vllm/config/profiler.py:124</span>）；NCCL 日志落 <code>NCCL_DEBUG_FILE</code>；拓扑/通信图可 dump（<code>NCCL_TOPO_DUMP_FILE</code>、<code>NCCL_GRAPH_DUMP_FILE</code>，见环境变量表）。</div>
+    <div class="card"><h4>调用链</h4><div class="flow">CLI --profiler-config.* → ProfilerConfig 校验器 (<span class="cite">config/profiler.py:204</span>) → VllmConfig → GPUWorker → validate_worker_profiler_config (<span class="cite">wrapper.py:727</span>)</div></div>
+    <div class="card"><h4>关键文件</h4><code>vllm/config/scheduler.py</code>、<code>cache.py</code>、<code>parallel.py</code>、<code>observability.py</code>、<code>profiler.py</code>；<code>nccl/src/param/param.cc</code>、<code>param_registry.cc</code>、<code>ncclparam.cc</code>。</div>
+  </div>
+</section>
+
+<!-- ================= ④ 协议与指标 ================= -->
+<section class="page" id="p-proto">
+  <h2>④ 对外协议栈 · 指标、API 与 trace 格式</h2>
+  <div class="analogy"><b>类比</b>：指标是「体检报告」（数字摘要），trace 是「录像回放」（逐帧时间线），NCCL 插件事件是「物流单」（每单的发货/到货等待时间）。</div>
+  <div class="card"><b>技术定义</b>：<b>Prometheus 文本格式</b>（<code>/metrics</code>，HTTP 拉取）；<b>Chrome Trace JSON</b>（<code>traceEvents</code> 数组，Perfetto/chrome://tracing 兼容）；<b>NCCL profiler 插件 ABI</b>（a C struct of function pointers: startEvent/stopEvent/recordEventState/finalize，版本 v1..v8，<span class="cite">nccl/src/plugin/profiler.cc:30-37</span>）。</div>
+  <div class="six">
+    <div class="card"><h4>作用是什么</h4>三类出口：给监控系统（Prometheus）、给 trace 查看器（Chrome Trace JSON）、给 NCCL 插件（回调事件流）。</div>
+    <div class="card"><h4>关键文件·函数</h4><code>attach_router()</code> + <code>make_asgi_app(registry)</code> 挂载 <code>/metrics</code> <span class="cite">vllm/entrypoints/serve/instrumentator/metrics.py:56-80</span>；<code>ChromeTraceLogger::handleTraceStart/handleActivity</code> <span class="cite">kineto/libkineto/src/output_json.cpp:461,853</span>；<code>profiler_v4.cc:82,116,120,126</code>（startEvent / recordEventState / finalize / stopEvent）。</div>
+    <div class="card"><h4>关键参数与默认值</h4>vLLM 指标共 <b>44</b> 条（脚本解析 loggers.py）；直方图分桶定义见 <code>vllm/v1/metrics/buckets.py</code>。<code>torch_profiler_use_gzip=True</code> 默认 <span class="cite">config/profiler.py:124</span>。</div>
+    <div class="card"><h4>调用链</h4><div class="flow">/metrics ← FastAPI Mount ← prometheus_client registry；trace 文件 = {prefix}_{rank}.pt.trace.json.gz；NCCL 事件 = 插件 ABI 回调（vfptr）</div></div>
+    <div class="card"><h4>为什么这样设计（动机）</h4>指标走 pull 模式（对服务零侵入、随时拉）；trace 用开放 JSON schema 一次采集多工具回放；NCCL 用版本化插件 ABI（<code>getNcclProfiler_v1..v8</code>）让外部 profiler（如 Nsight、dcgm）无需改 NCCL 即可接入。</div>
+    <div class="card"><h4>常见误区</h4>❶ 把 <code>vllm:inter_token_latency_seconds</code> 当 TTFT——两者直方图不同（<span class="cite">loggers.py:972,982</span>）。❷ 以为 <code>/metrics</code> 包含 trace 明细——不，trace 只落文件。❸ 忽略 histogram 是累计桶（cumulative buckets），要看分位需用 histogram_quantile。</div>
+  </div>
+  <h3>44 个 vLLM Prometheus 指标（脚本解析）</h3>
+  <input type="search" id="metric-search" placeholder="搜索指标名 / 含义，如 preempt、kv、token…">
+  <div class="tablewrap"><table id="metric-table"><thead><tr><th>类型</th><th>指标名</th><th>说明（docstring）</th><th>行号</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<!-- ================= ⑤ 执行引擎 ================= -->
+<section class="page" id="p-engine">
+  <h2>⑤ 底层执行引擎 · GPU kernel / NCCL 集合通信 / vLLM 调度</h2>
+  <div class="analogy"><b>类比</b>：GPU 是「车间」——compute-bound 是灶台不够用（算力），memory-bound 是取菜太慢（显存带宽）；NCCL 是「跨店传菜」，ring 是围成一圈接力传，tree 是分层汇总，NVLS 是共享中转台（NVSwitch 内聚合）。</div>
+  <div class="card"><b>技术定义</b>：<b>Roofline</b>：性能上限 = min(峰值算力, 带宽×算术强度)。vLLM 的 <code>PerfStats</code> 就按 per-GPU FLOPs 与读写字节数估算 <span class="cite">vllm/v1/metrics/perf.py:90-94</span>；<code>ExecutionContext</code> 聚合 prefill/decode 的 token×context 乘积用于 attention 量估算 <span class="cite">perf.py:98-121</span>。</div>
+  <div class="six">
+    <div class="card"><h4>作用是什么</h4>解释「时间花在哪」的三层机制：内核执行（compute/显存）、集合通信（算法/协议/通道）、调度批处理（prefill/decode 混合、抢占）。</div>
+    <div class="card"><h4>关键文件·结构体·函数</h4>GPU：CUPTI 8 类 activity <span class="cite">kineto/libkineto/src/CuptiActivityApi.cpp:369-406</span>；NCCL：<code>src/device/all_reduce.h</code>、<code>prims_simple.h</code>、<code>prims_ll128.h</code>、<code>coll_sizes.h:104-118</code>（chunk/slice steps、LL128 尺寸折算）；tuning：<code>tuning.cc:353-357</code> <code>ncclTuningComputeTuning → ncclTuningCostModelSimModel</code>；vLLM：<code>scheduler.py:2104 _preempt_request</code>。</div>
+    <div class="card"><h4>关键参数与默认值</h4><code>NCCL_ALGO</code>/<code>NCCL_PROTO</code> 语法：<code>NCCL_ALGO="ring,collnetdirect;allreduce:tree,collnetdirect;broadcast:ring"</code> <span class="cite">nccl/src/tuning/cost_model.cc:15-28</span>；未设时走 tuning 代价模型（<span class="cite">tuning.cc:194</span> 默认回退 RING）。</div>
+    <div class="card"><h4>调用链/数据流</h4><div class="flow">Scheduler.schedule() → GPUModelRunner.execute → CUDA kernels（GEMM/Attention）→ CUPTI 事件 → Kineto；每层 allreduce → NCCL enqueue → proxy 线程/内核通道 → NVLink/IB</div></div>
+    <div class="card"><h4>为什么这样设计（动机）</h4>NCCL 把「选算法/协议」做成代价模型 + 环境变量覆盖：拓扑和消息大小变化时自动选（<code>tuning.cc:353-357</code>），专家可用 NCCL_ALGO/NCCL_PROTO 强制验证（<code>tuning.cc:325</code>）。vLLM 用 chunked prefill 把长 prompt 拆进多 step，避免 decode 被长 prefill 堵住（<span class="cite">config/scheduler.py</span>，默认 enable_chunked_prefill=True 由脚本解析）。</div>
+    <div class="card"><h4>常见误区</h4>❶ 把「decode 慢」当「GPU 算力不够」——decode 每步读全部 KV cache，通常是 memory-bound（带宽墙）。❷ 以为 NCCL 的 ring 总是最优——小消息走 LL/LL128、大消息走 Simple，拓扑含 NVSwitch 时 NVLS 可能更快（代价模型决定）。❸ 把 `prefill` 与 `decode` 的耗时混在一起看——分相直方图 <code>request_prefill_time_seconds</code> 与 <code>request_decode_time_seconds</code> 已分开提供 <span class="cite">loggers.py:1032,1042</span>。</div>
+  </div>
+</section>
+
+<!-- ================= ⑥ 加速路径 ================= -->
+<section class="page" id="p-fast">
+  <h2>⑥ 高性能路径 / 加速技术</h2>
+  <div class="analogy"><b>类比</b>：同样一桌菜，能不能少跑几趟腿——CUDA Graph 是「把跑堂路线录下来重放」，前缀缓存是「上次切好的菜直接用」，NVLS 是「中央传菜台」。但每一步加速都可能引入新的开销（padding tokens、同步点）。</div>
+  <p class="dim">每一条都说清「靠什么机制」以及「在哪个指标里能看见它的代价」。</p>
+  <div class="card"><b>vLLM · CUDA Graph</b>：把一小批 kernel 录成一张图整段 replay 降低 launch 开销。代价是 batch 尺寸会按图尺寸向上取整，产生 padding —— 指标里明明白白：<code>vllm:cudagraph_step_tokens</code>（step 实际 token 数）与 <code>vllm:cudagraph_padding_tokens</code> <span class="cite">loggers.py:911,921</span>。CUDA 官方样例见 <code>cuda-samples/Samples/6_Performance/cudaGraphsPerfScaling</code>。<span class="tag src">源码</span></div>
+  <div class="card"><b>vLLM · Prefix Caching</b>：命中相同 prompt 前缀时复用其 KV 块，直接减少 prefill token。看 <code>vllm:prefix_cache_queries</code> / <code>vllm:prefix_cache_hits</code> <span class="cite">loggers.py:674,685</span>；<code>vllm:prompt_tokens_cached</code> <span class="cite">loggers.py:785</span>。开关 <code>enable_prefix_caching</code> 默认 True（脚本解析）。<span class="tag src">源码</span></div>
+  <div class="card"><b>vLLM · Chunked Prefill 与长 prefill 阈值</b>：<code>enable_chunked_prefill=True</code>（脚本解析 <span class="cite">vllm/config/scheduler.py</span>）；<code>long_prefill_token_threshold=0</code>（字段 <span class="cite">scheduler.py:105</span>）。<span class="tag src">源码</span></div>
+  <div class="card"><b>vLLM · MFU 指标</b>：<code>--enable-mfu-metrics</code> 打开后（<span class="cite">vllm/envs.py:2447</span> 有相关调试日志说明；配置默认 False <span class="cite">vllm/config/observability.py:96</span>，CLI flag <span class="cite">vllm/engine/arg_utils.py:1815</span>）由 <code>PerfStats</code> 估 FLOPs/bytes（<span class="cite">perf.py:90-94,1664</span>）——MFU 把「到手算力/峰值算力」量化，是判断是否值得上更硬核优化的标尺。<span class="tag src">源码</span></div>
+  <div class="card"><b>NCCL · 对称内核 &amp; 新事件</b>：<code>kernel_profiler.cuh</code> 注释「Sym kr... symmetric and general kernel profiler support」——对称内核在 v7/v8 事件里多了 <code>ncclProfileKernelPhase</code> 子事件 <span class="cite">nccl/src/include/plugin/nccl_profiler.h</span>（脚本解析）；环境变量 <code>NCCL_SYM_KERNEL</code>、<code>NCCL_SYM_CE_THRESHOLD</code> 出现在源码 <span class="cite">cost_model.cc:367</span> / <span class="cite">enqueue/enqueue.cc:48</span>。<span class="tag src">源码</span></div>
+  <div class="card"><b>NCCL · NVLS / CollNet / CE</b>：NVLS 走 NVSwitch 共享内存聚合（<code>src/transport/nvls.cc</code>，NCCL_NVLS_CHUNKSIZE <span class="cite">nvls.cc:218</span>）；Copy Engine 集合通信有独立事件 <code>ncclProfileCeColl</code> <span class="cite">nccl_profiler.h</span>（脚本解析，v6）。<span class="tag src">源码</span></div>
+  <div class="card"><b>Profiling 自身的低开销机制</b>：CUPTI activity 异步缓冲（回调注册 <span class="cite">CuptiActivityApi.cpp:362</span>，缓冲满/flush 时批量交还）；vLLM 用 wait/warmup/active 三态窗口（<span class="cite">vllm/config/profiler.py:174-193</span> 注释原话「During wait, the profiler is completely off with zero overhead.」）；NCCL 设备端打点只在 <code>args->profilerMode</code> 非零且 <code>threadIdx.x==0</code> 时写 16B 计数槽（<span class="cite">kernel_profiler.cuh:23-40</span>）。<span class="tag inf">注释</span></div>
+</section>
+
+<!-- ================= ⑦ 资源控制 ================= -->
+<section class="page" id="p-qos">
+  <h2>⑦ 资源控制（QoS / 调度 / 容量）</h2>
+  <div class="analogy"><b>类比</b>：餐厅排队策略——每轮最多做多少菜（token 预算）、同时开几桌（max_num_seqs）、备菜台不够时把客人请回大厅等（preemption）还是退菜。这些策略的副作用都会变成指标。</div>
+  <table class="small"><thead><tr><th>机制</th><th>源码行为</th><th>引用</th></tr></thead><tbody>
+    <tr><td>token 预算</td><td><code>max_num_batched_tokens</code> 默认 2048（常量 <code>DEFAULT_MAX_NUM_BATCHED_TOKENS</code>）；批量 DP 另有 256 常量</td><td><span class="cite">vllm/config/scheduler.py:41-42,48</span></td></tr>
+    <tr><td>并发请求上限</td><td><code>max_num_seqs</code> 默认 128</td><td><span class="cite">scheduler.py:43,62</span></td></tr>
+    <tr><td>调度策略</td><td><code>policy</code> 默认 <code>"fcfs"</code></td><td><span class="cite">scheduler.py:207</span></td></tr>
+    <tr><td>KV 容量</td><td><code>gpu_memory_utilization</code> 决定 KV 大小；<code>kv_cache_usage_perc</code> gauge 告警</td><td><span class="cite">cache.py:238-249</span> / <span class="cite">loggers.py:632</span></td></tr>
+    <tr><td>抢占</td><td>KV 不足时 <code>_preempt_request</code>，<code>request.num_preemptions += 1</code>，暴露为 <code>vllm:num_preemptions</code> / <code>request_num_preemptions</code></td><td><span class="cite">scheduler.py:2104,2143-2145</span> / <span class="cite">loggers.py:751,1052</span></td></tr>
+    <tr><td>NCCL 通道/线程</td><td><code>comm.h</code> 的 <code>nChannels</code>/<code>collChannels</code>/<code>p2pnChannels</code>；<code>NCCL_NTHREADS</code>、<code>NCCL_LL128_NTHREADS</code> 控制内核线程数</td><td><span class="cite">nccl/src/include/comm.h:678-687</span> / <span class="cite">tuning_general.cc:97,111</span></td></tr>
+    <tr><td>NCCL 缓冲与 inflight</td><td>profiler 插件最多 inflight = MAXCHANNELS × MAX_PROFILER_EVENTS_PER_CHANNEL × 4；超限会丢事件并记 droppedOps</td><td><span class="cite">nccl/src/plugin/profiler.cc:48,1842</span></td></tr>
+    <tr><td>profiling 开销预算</td><td>delay/max 步数窗口 + schedule 三态 + ignore_frontend</td><td><span class="cite">vllm/config/profiler.py:147-193</span></td></tr>
+  </tbody></table>
+  <div class="card"><h4>常见误区</h4>❶ <code>max_num_batched_tokens</code> 开大能提高吞吐，但会拉长单 step 时间导致 ITL 变差——这是 TTFT/ITL 权衡的主旋钮。<span class="tag inf">推断</span>（基于 continuous batching 机制）❷ 看到 <code>num_preemptions</code> 增长说明 KV 容量不够或并发过高，先调 <code>max_num_seqs</code>/<code>gpu_memory_utilization</code>，别急着优化 kernel。<span class="tag inf">推断</span></div>
+</section>
+
+<!-- ================= ⑧ 运维 ================= -->
+<section class="page" id="p-ops">
+  <h2>⑧ 命令行与运维入口</h2>
+  <h3>1. 压测与基准</h3>
+  <pre><code># vllm bench 子命令（脚本解析自 entrypoints/cli/benchmark/*.py）
+vllm bench serve        # 仿真服务压测：吞吐 + TTFT/ITL/TPOT 分位
+vllm bench latency      # 单请求延迟
+vllm bench throughput   # 离线吞吐
+vllm bench sweep        # 参数扫描
+vllm bench startup      # 冷启动耗时
+vllm bench forward      # 单 forward 基准
+vllm bench mm-processor # 多模态处理器基准</code></pre>
+  <p class="dim">子命令名来自脚本解析（<span class="cite">vllm/entrypoints/cli/benchmark/{serve,latency,throughput,sweep,startup,forward,mm_processor}.py</span>）。注意 <code>serve</code> 在 <span class="cite">main.py:24-35</span> 有一段「委托给 Rust 二进制」的分支，由 <code>VLLM_USE_RUST_BENCH</code> 控制。<span class="tag src">源码</span></p>
+  <h3>2. 实时指标</h3>
+  <pre><code>curl -s http://localhost:8000/metrics | grep -E "vllm:(time_to_first_token|inter_token|num_preemptions|kv_cache_usage)"</code></pre>
+  <h3>3. 细粒度 trace</h3>
+  <pre><code>vllm serve &lt;model&gt; --profiler-config.profiler=torch --profiler-config.torch_profiler_dir=/tmp/traces
+curl -X POST http://localhost:8000/start_profile -H 'Content-Type: application/json' -d '{"profile_prefix":"tp4"}'
+# ... 跑负载 ...
+curl -X POST http://localhost:8000/stop_profile
+# /tmp/traces/tp4_rank*.pt.trace.json.gz  →  Perfetto / chrome://tracing</code></pre>
+  <h3>4. NCCL 排障旋钮</h3>
+  <p>环境变量名均从 <code>nccl/src</code> 源码提取（脚本解析 50 个，节选）：<code>NCCL_DEBUG=INFO</code>（<span class="cite">debug.cc:43</span>）、<code>NCCL_DEBUG_SUBSYS</code>（<span class="cite">debug.cc:68</span>）、<code>NCCL_DEBUG_FILE</code>（<span class="cite">debug.cc:118</span>）、<code>NCCL_PROFILER_PLUGIN</code>（<span class="cite">profiler.cc:477</span>）、<code>NCCL_ALGO</code>/<code>NCCL_PROTO</code>（<span class="cite">tuning.cc:325</span>）、<code>NCCL_TOPO_DUMP_FILE</code>（<span class="cite">init.cc:1445</span>）、<code>NCCL_GRAPH_DUMP_FILE</code>（<span class="cite">graph/search.cc:1531</span>）、<code>NCCL_PROXY_CPUSET</code>（<span class="cite">proxy.cc:933</span>）。</p>
+  <h3>5. 服务日志里的指标行</h3>
+  <p>控制台每 log 周期一行：<code>Avg prompt throughput ... Avg generation throughput ... Running ... Waiting ... KV cache usage ... Preemptions ...</code>（<span class="cite">loggers.py:283-330</span>），空闲时降为 debug <span class="cite">loggers.py:287</span>。<span class="tag src">源码</span></p>
+  <h3>6. 外部工具（未在源码仓库中，标注为外部）</h3>
+  <p><code>nsys</code>/<code>ncu</code>/<code>dcgmi</code>/<code>nvidia-smi</code> 是 NVIDIA 独立工具链，本课未从仓库源码核对，仅作导航；其 GPU 侧数据来源与本课 CUPTI 章节相通。<span class="tag unc">推断</span></p>
+</section>
+
+<!-- ================= ⑨ 构建调试 ================= -->
+<section class="page" id="p-build">
+  <h2>⑨ 构建、测试与调试手段</h2>
+  <div class="six">
+    <div class="card"><h4>1. NCCL 自带参数导出工具</h4><code>src/param/ncclparam.cc</code> 是一个独立 main：初始化 comm 后调用 <code>ncclParamDumpAll()</code> 打印全部参数与说明（<code>-l</code> 长格式、<code>-a</code> 含私有参数）。这是核对「参数默认值」最权威的本地办法。<span class="tag src">源码</span></div>
+    <div class="card"><h4>2. NCCL 诊断程序</h4><code>src/diagnostics/</code> 下有 <code>p2p.cc</code> 与 <code>ib_write_bw.cc</code>（带 <code>.h</code>），用于点对点与 IB 带宽诊断；这些是源码树内工具，非 nccl-tests。<span class="tag src">源码</span></div>
+    <div class="card"><h4>3. 代码级调试</h4><code>NCCL_DEBUG</code> 参数定义在 <code>src/debug.cc:43</code>；<code>NCCL_DEBUG_SUBSYS</code> 默认值 <code>NCCL_INIT | NCCL_BOOTSTRAP | NCCL_ENV</code>（<span class="cite">debug.cc:68</span>）。Kineto 侧 <code>KINETO_LOG_LEVEL</code>（<span class="cite">kineto/libkineto/src/Logger.cpp:61</span>）、<code>KINETO_CONFIG</code> 配置文件路径（<span class="cite">ConfigLoader.cpp:26</span>）。</div>
+    <div class="card"><h4>4. CUDA 样例对照</h4><code>cuda-samples/Samples/6_Performance/</code> 提供官方性能样例：<code>cudaGraphsPerfScaling</code>、<code>LargeKernelParameter</code>、<code>UnifiedMemoryPerf</code>、<code>alignedTypes</code>、<code>transpose</code>——用来理解 CUDA Graph/对齐/统一内存对性能的影响。<span class="tag src">源码</span></div>
+    <div class="card"><h4>5. 编译/宏开关</h4>Kineto 相关代码在 PyTorch 侧被 <code>#ifdef USE_KINETO</code> 条件编译（<span class="cite">torch/csrc/profiler/kineto_shim.cpp:25</span>），未开启时报 "Saving a trace requires using torch.profiler with Kineto support (USE_KINETO=1)"（<span class="cite">kineto_shim.cpp:302</span>）。<span class="tag src">源码</span></div>
+    <div class="card"><h4>6. 测试资产</h4>vLLM 仓库有 <code>tests/</code> 与 <code>benchmarks/</code> 目录（<code>vllm/benchmarks/</code> 包含 serve/latency/throughput 等）；kineto 有 <code>benchmarks/json_output_benchmark.cpp</code> 与 perfetto 子目录。<span class="tag src">源码</span></div>
+  </div>
+</section>
+
+<!-- ================= 参数手册 ================= -->
+<section class="page" id="p-params">
+  <h2>参数手册（脚本生成 · 54 条）</h2>
+  <p class="dim">默认值/行号由脚本从源码 AST/正则解析生成。<b>筛选标准</b>：<b>影响大</b>=改变瓶颈形态或采集内容；<b>常调</b>=做 profile 必碰；<b>易误解</b>=语义反直觉或有坑。</p>
+  <div style="display:flex;flex-wrap:wrap;align-items:center">
+    <input type="search" id="psearch" placeholder="搜索参数 / 说明 / 引用…">
+    <select id="pgroup"><option value="all">全部分组</option></select>
+  </div>
+  <div class="chip-row" id="pfilter">
+    <span class="chip on" data-f="all">全部</span>
+    <span class="chip" data-f="big">影响大</span>
+    <span class="chip" data-f="common">常调</span>
+    <span class="chip" data-f="trap">易误解</span>
+  </div>
+  <div class="tablewrap" style="max-height:620px"><table id="ptable"><thead><tr>
+    <th data-s="name" style="cursor:pointer">参数 ▲▼</th><th data-s="default" style="cursor:pointer">默认值（脚本解析）▲▼</th><th data-s="group" style="cursor:pointer">分组 ▲▼</th><th>分类</th><th>说明</th></tr></thead>
+    <tbody id="pbody"></tbody></table></div>
+</section>
+
+<!-- ================= 数据结构 / 全量清单 ================= -->
+<section class="page" id="p-data">
+  <h2>数据结构浏览器（全部脚本解析）</h2>
+  <h3>NCCL profiler 事件类型（16 种，<span class="cite">nccl/src/include/plugin/nccl_profiler.h</span>）</h3>
+  <div class="tablewrap"><table id="ev-table"><thead><tr><th>事件名</th><th>bit</th><th>源码注释</th><th>行号</th></tr></thead><tbody></tbody></table></div>
+  <h3>NCCL profiler 事件状态（32 种）</h3>
+  <div class="tablewrap"><table id="st-table"><thead><tr><th>状态名</th><th>值</th><th>源码注释</th><th>行号</th></tr></thead><tbody></tbody></table></div>
+  <h3>CUPTI activity 类型（8 种，<span class="cite">kineto/libkineto/src/CuptiActivityApi.cpp</span>）</h3>
+  <div class="tablewrap"><table id="cu-table"><thead><tr><th>Activity 类型</th><th>启用行号</th></tr></thead><tbody></tbody></table></div>
+  <h3>NCCL 参数定义（DEFINE_NCCL_PARAM，21 条）</h3>
+  <div class="tablewrap"><table id="np-table"><thead><tr><th>环境变量</th><th>类型</th><th>默认值</th><th>位置</th></tr></thead><tbody></tbody></table></div>
+  <h3>NCCL 环境变量全量（源码字符串提取，50 个）</h3>
+  <div class="tablewrap"><table id="ne-table"><thead><tr><th>环境变量</th><th>首次出现位置</th></tr></thead><tbody></tbody></table></div>
+  <h3>vLLM 关键配置（AST 解析）</h3>
+  <div class="tablewrap"><table id="vc-table"><thead><tr><th>类</th><th>字段</th><th>默认值</th><th>行号</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<!-- ================= 术语表 ================= -->
+<section class="page" id="p-glossary">
+  <h2>术语表（中英对照）</h2>
+  <div class="tablewrap" style="max-height:none"><table id="gtable"><thead><tr><th>术语</th><th>英文</th><th>一句话解释</th></tr></thead><tbody>
+    <tr><td>性能剖析</td><td>Profiling</td><td>低开销记录执行期指标与事件，用于归因。</td></tr>
+    <tr><td>追踪</td><td>Tracing</td><td>带时间轴的事件流（Chrome Trace / Perfetto）。</td></tr>
+    <tr><td>指标</td><td>Metrics</td><td>聚合数字（计数/仪表/直方图），Prometheus 拉取。</td></tr>
+    <tr><td>直方图</td><td>Histogram</td><td>分桶累计计数，用于算分位数。</td></tr>
+    <tr><td>仪表</td><td>Gauge</td><td>可增可减的当前值，如 KV 使用率、运行中请求数。</td></tr>
+    <tr><td>计数器</td><td>Counter</td><td>只增不减的累计值，如 preemption 次数、prompt tokens。</td></tr>
+    <tr><td>首 token 延迟</td><td>TTFT</td><td>请求到第一个 token 返回的时间。</td></tr>
+    <tr><td>相邻 token 延迟</td><td>ITL</td><td>相邻输出 token 的间隔。</td></tr>
+    <tr><td>每输出 token 耗时</td><td>TPOT</td><td>输出阶段平均每 token 时间。</td></tr>
+    <tr><td>模型算力利用率</td><td>MFU</td><td>实际到手 FLOPS / 硬件峰值 FLOPS。</td></tr>
+    <tr><td>屋顶线模型</td><td>Roofline</td><td>性能上限 = min(算力, 带宽×算术强度)。</td></tr>
+    <tr><td>算术强度</td><td>Arithmetic Intensity</td><td>每字节访存对应的浮点运算数。</td></tr>
+    <tr><td>计算受限 / 带宽受限</td><td>Compute-bound / Memory-bound</td><td>瓶颈在算力还是在显存带宽。prefill 通常前者，decode 通常后者。</td></tr>
+    <tr><td>连续批处理</td><td>Continuous Batching</td><td>每 step 动态组批，prefill/decode 混跑。</td></tr>
+    <tr><td>分块预填充</td><td>Chunked Prefill</td><td>长 prompt 拆成多个 step 做，降低对 decode 的阻塞。</td></tr>
+    <tr><td>前缀缓存</td><td>Prefix Caching</td><td>复用相同 prompt 前缀的 KV 块。</td></tr>
+    <tr><td>键值缓存</td><td>KV Cache</td><td>存 attention 的 K/V，按页/块管理。</td></tr>
+    <tr><td>抢占</td><td>Preemption</td><td>KV 容量不足时驱逐运行中请求（重算/换出）。</td></tr>
+    <tr><td>张量并行</td><td>Tensor Parallelism</td><td>按层内切分权重，每层需集合通信。</td></tr>
+    <tr><td>数据并行 / 流水并行</td><td>DP / PP</td><td>复制实例 / 按层分段。</td></tr>
+    <tr><td>集合通信</td><td>Collective Communication</td><td>allreduce/allgather/broadcast 等多卡协同原语。</td></tr>
+    <tr><td>环形 / 树形算法</td><td>Ring / Tree</td><td>NCCL 的两种传输拓扑：环上接力 vs 分层汇聚。</td></tr>
+    <tr><td>NVLS</td><td>NVLink SHARP</td><td>借助 NVSwitch 共享内存做聚合，减少 GPU 间流量。</td></tr>
+    <tr><td>协议</td><td>LL / LL128 / Simple</td><td>NCCL 的底层传输协议：低延迟小包 / 128B 对齐 / 大块流式。</td></tr>
+    <tr><td>通道</td><td>Channel</td><td>NCCL 并行通信的通道，数量由拓扑与 tuning 决定。</td></tr>
+    <tr><td>代理线程</td><td>Proxy Thread</td><td>NCCL 里负责推进网络发送/接收的 CPU 线程。</td></tr>
+    <tr><td>拷贝引擎</td><td>Copy Engine (CE)</td><td>异步 DMA 引擎，NCCL 可用 CE 做集合通信。</td></tr>
+    <tr><td>对称内核</td><td>Symmetric Kernel</td><td>多卡同一套对称地址/内核协同执行的新路径。</td></tr>
+    <tr><td>代价模型</td><td>Cost Model / Tuning</td><td>NCCL 用解析模型预测各算法/协议耗时并选最优。</td></tr>
+    <tr><td>GPUDirect RDMA</td><td>GDR</td><td>网卡直接读写显存，绕过主机内存。</td></tr>
+    <tr><td>CUDA 图</td><td>CUDA Graph</td><td>预捕获 kernel 序列后整段重放，减少 launch 开销。</td></tr>
+    <tr><td>填充 token</td><td>Padding tokens</td><td>CUDA Graph 固定 batch 尺寸造成的多余计算。</td></tr>
+    <tr><td>CUPTI</td><td>CUDA Profiling Tools Interface</td><td>NVIDIA 官方 GPU 活动采集接口。</td></tr>
+    <tr><td>活动记录</td><td>Activity</td><td>CUPTI 的一类事件记录（kernel/memcpy/runtime…）。</td></tr>
+    <tr><td>关联 ID</td><td>Correlation ID</td><td>配对 CPU launch 与 GPU 执行的 id。</td></tr>
+    <tr><td>设备端打点</td><td>Device-side Profiling</td><td>在 kernel 内用 <code>%globaltimer</code> 写时间戳到 host-pinned 内存。</td></tr>
+    <tr><td>时钟校准</td><td>Clock Calibration</td><td>GPU globaltimer 与 CPU 时钟的线性映射。</td></tr>
+    <tr><td>等待/预热/活跃步</td><td>Wait / Warmup / Active</td><td>torch.profiler schedule 三态：关 / 采而弃 / 正式采。</td></tr>
+    <tr><td>延迟/最大步数</td><td>delay / max iterations</td><td>vLLM profiler 的启动延迟与采集步数上限。</td></tr>
+    <tr><td>插件</td><td>Plugin (NCCL profiler)</td><td>通过版本化 ABI 接入的外部性能采集器。</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ================= 自检 ================= -->
+<section class="page" id="p-check">
+  <h2>自检清单（逐条标注可信度）</h2>
+  <div id="checklist"></div>
+</section>
+
+</main>
+<footer>AI Infra 高性能 Profile · vLLM <span id="f-vllm"></span> / NCCL <span id="f-nccl"></span> / Kineto <span id="f-kineto"></span> · 结构化数据由脚本解析生成 · <span id="y"></span></footer>
+<button class="theme-toggle ghost" id="tt" title="深浅色切换">🌙</button>
+
+<script id="page-data" type="application/json">{
+ "baseline": {
+  "vllm": "f282d186 2026-12-29",
+  "nccl": "351f33f 2026-11-23",
+  "kineto": "ae1f4eb 2026-09-24"
+ },
+ "metrics": [
+  {
+   "kind": "gauge",
+   "name": "vllm:num_requests_running",
+   "doc": "Number of requests in model execution batches.",
+   "line": 540
+  },
+  {
+   "kind": "gauge",
+   "name": "vllm:num_requests_waiting",
+   "doc": "Number of requests waiting to be processed.",
+   "line": 550
+  },
+  {
+   "kind": "gauge",
+   "name": "vllm:num_requests_waiting_by_reason",
+   "doc": "",
+   "line": 560
+  },
+  {
+   "kind": "gauge",
+   "name": "vllm:num_requests_kv_fetch_by_stage",
+   "doc": "",
+   "line": 585
+  },
+  {
+   "kind": "gauge",
+   "name": "vllm:engine_sleep_state",
+   "doc": "",
+   "line": 606
+  },
+  {
+   "kind": "gauge",
+   "name": "vllm:kv_cache_usage_perc",
+   "doc": "KV-cache usage. 1 means 100 percent usage.",
+   "line": 632
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:corrupted_requests",
+   "doc": "",
+   "line": 643
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:watermark_requests",
+   "doc": "",
+   "line": 656
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:prefix_cache_queries",
+   "doc": "",
+   "line": 674
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:prefix_cache_hits",
+   "doc": "",
+   "line": 685
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:external_prefix_cache_queries",
+   "doc": "",
+   "line": 698
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:external_prefix_cache_hits",
+   "doc": "",
+   "line": 710
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:mm_cache_queries",
+   "doc": "",
+   "line": 726
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:mm_cache_hits",
+   "doc": "",
+   "line": 737
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:num_preemptions",
+   "doc": "Cumulative number of preemption from the engine.",
+   "line": 751
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:prompt_tokens",
+   "doc": "Number of prefill tokens processed.",
+   "line": 760
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:prompt_tokens_by_source",
+   "doc": "Number of prompt tokens by source.",
+   "line": 770
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:prompt_tokens_cached",
+   "doc": "Number of cached prompt tokens (local + external).",
+   "line": 785
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:prompt_tokens_cached_by_source",
+   "doc": "",
+   "line": 794
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:generation_tokens",
+   "doc": "Number of generation tokens processed.",
+   "line": 811
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:request_success",
+   "doc": "Count of successfully processed requests.",
+   "line": 821
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:admission_rejections",
+   "doc": "",
+   "line": 860
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_prompt_tokens",
+   "doc": "Number of prefill tokens processed.",
+   "line": 877
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_generation_tokens",
+   "doc": "Number of generation tokens processed.",
+   "line": 887
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:iteration_tokens_total",
+   "doc": "Histogram of number of tokens per engine_step.",
+   "line": 900
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:cudagraph_step_tokens",
+   "doc": "",
+   "line": 911
+  },
+  {
+   "kind": "counter",
+   "name": "vllm:cudagraph_padding_tokens",
+   "doc": "",
+   "line": 921
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_max_num_generation_tokens",
+   "doc": "Histogram of maximum number of requested generation tokens.",
+   "line": 939
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_params_n",
+   "doc": "Histogram of the n request parameter.",
+   "line": 949
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_params_max_tokens",
+   "doc": "Histogram of the max_tokens request parameter.",
+   "line": 959
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:time_to_first_token_seconds",
+   "doc": "Histogram of time to first token in seconds.",
+   "line": 972
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:inter_token_latency_seconds",
+   "doc": "Histogram of inter-token latency in seconds.",
+   "line": 982
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_time_per_output_token_seconds",
+   "doc": "Histogram of time_per_output_token_seconds per request.",
+   "line": 992
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:e2e_request_latency_seconds",
+   "doc": "Histogram of e2e request latency in seconds.",
+   "line": 1002
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_queue_time_seconds",
+   "doc": "Histogram of time spent in WAITING phase for request.",
+   "line": 1012
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_inference_time_seconds",
+   "doc": "Histogram of time spent in RUNNING phase for request.",
+   "line": 1022
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_prefill_time_seconds",
+   "doc": "Histogram of time spent in PREFILL phase for request.",
+   "line": 1032
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_decode_time_seconds",
+   "doc": "Histogram of time spent in DECODE phase for request.",
+   "line": 1042
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_num_preemptions",
+   "doc": "Histogram of the number of times a request was preempted.",
+   "line": 1052
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:request_prefill_kv_computed_tokens",
+   "doc": "",
+   "line": 1062
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:kv_block_lifetime_seconds",
+   "doc": "",
+   "line": 1083
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:kv_block_idle_before_evict_seconds",
+   "doc": "",
+   "line": 1096
+  },
+  {
+   "kind": "histogram",
+   "name": "vllm:kv_block_reuse_gap_seconds",
+   "doc": "",
+   "line": 1109
+  },
+  {
+   "kind": "gauge",
+   "name": "vllm:lora_requests_info",
+   "doc": "Running stats on lora requests.",
+   "line": 1145
+  }
+ ],
+ "nccl_envs": [
+  {
+   "env": "NCCL_ALGO",
+   "file": "src/tuning/cost_model.cc",
+   "line": 366
+  },
+  {
+   "env": "NCCL_CHECK_MODE",
+   "file": "src/init.cc",
+   "line": 2664
+  },
+  {
+   "env": "NCCL_COLLNET_ENABLE",
+   "file": "src/init.cc",
+   "line": 2581
+  },
+  {
+   "env": "NCCL_COMM_ID",
+   "file": "src/init.cc",
+   "line": 3036
+  },
+  {
+   "env": "NCCL_COMM_PROPERTIES_INITIALIZER",
+   "file": "src/dev_runtime.cc",
+   "line": 2047
+  },
+  {
+   "env": "NCCL_CONF_FILE",
+   "file": "src/misc/param.cc",
+   "line": 54
+  },
+  {
+   "env": "NCCL_CTA_POLICY",
+   "file": "src/init.cc",
+   "line": 97
+  },
+  {
+   "env": "NCCL_DEV_COMM_REQUIREMENTS_INITIALIZER",
+   "file": "src/dev_runtime.cc",
+   "line": 2181
+  },
+  {
+   "env": "NCCL_ENV_PLUGIN",
+   "file": "src/plugin/env.cc",
+   "line": 43
+  },
+  {
+   "env": "NCCL_GIN_CONNECTION_RAIL",
+   "file": "src/dev_runtime.cc",
+   "line": 1554
+  },
+  {
+   "env": "NCCL_GIN_PLUGIN",
+   "file": "src/plugin/gin.cc",
+   "line": 209
+  },
+  {
+   "env": "NCCL_GRAPH_DUMP_FILE",
+   "file": "src/graph/search.cc",
+   "line": 1531
+  },
+  {
+   "env": "NCCL_GRAPH_FILE",
+   "file": "src/graph/search.cc",
+   "line": 1293
+  },
+  {
+   "env": "NCCL_HOSTID",
+   "file": "src/misc/utils.cc",
+   "line": 125
+  },
+  {
+   "env": "NCCL_IBVERBS_LIB",
+   "file": "src/misc/ibvsymbols.cc",
+   "line": 79
+  },
+  {
+   "env": "NCCL_IB_ADDR_FAMILY",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 145
+  },
+  {
+   "env": "NCCL_IB_ADDR_RANGE",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 167
+  },
+  {
+   "env": "NCCL_IB_HCA",
+   "file": "src/transport/net_ib/init.cc",
+   "line": 464
+  },
+  {
+   "env": "NCCL_IB_RAIL_POLICY",
+   "file": "src/transport/net_ib/init.cc",
+   "line": 349
+  },
+  {
+   "env": "NCCL_LAUNCH_MODE",
+   "file": "src/init.cc",
+   "line": 1973
+  },
+  {
+   "env": "NCCL_LL128_NTHREADS",
+   "file": "src/tuning/tuning_general.cc",
+   "line": 111
+  },
+  {
+   "env": "NCCL_NET",
+   "file": "src/init.cc",
+   "line": 2550
+  },
+  {
+   "env": "NCCL_NETDEVS_POLICY",
+   "file": "src/graph/topo.cc",
+   "line": 2253
+  },
+  {
+   "env": "NCCL_NET_FORCE_MERGE",
+   "file": "src/graph/topo.cc",
+   "line": 1907
+  },
+  {
+   "env": "NCCL_NET_GDR_LEVEL",
+   "file": "src/graph/paths.cc",
+   "line": 542
+  },
+  {
+   "env": "NCCL_NET_MERGE_LEVEL",
+   "file": "src/graph/topo.cc",
+   "line": 1908
+  },
+  {
+   "env": "NCCL_NET_MERGE_POLICY",
+   "file": "src/graph/topo.cc",
+   "line": 1919
+  },
+  {
+   "env": "NCCL_NET_PLUGIN",
+   "file": "src/plugin/net.cc",
+   "line": 116
+  },
+  {
+   "env": "NCCL_NO_CACHE",
+   "file": "src/param/param.cc",
+   "line": 25
+  },
+  {
+   "env": "NCCL_NTHREADS",
+   "file": "src/tuning/tuning_general.cc",
+   "line": 97
+  },
+  {
+   "env": "NCCL_NVLS_CHUNKSIZE",
+   "file": "src/transport/nvls.cc",
+   "line": 218
+  },
+  {
+   "env": "NCCL_OOB_NET_IFNAME",
+   "file": "src/bootstrap.cc",
+   "line": 570
+  },
+  {
+   "env": "NCCL_P2P_DISABLE",
+   "file": "src/graph/paths.cc",
+   "line": 310
+  },
+  {
+   "env": "NCCL_P2P_LEVEL",
+   "file": "src/graph/paths.cc",
+   "line": 310
+  },
+  {
+   "env": "NCCL_PARAM_DUMP_ALL",
+   "file": "src/param/ncclparam.cc",
+   "line": 31
+  },
+  {
+   "env": "NCCL_PROFILER_PLUGIN",
+   "file": "src/plugin/profiler.cc",
+   "line": 477
+  },
+  {
+   "env": "NCCL_PROTO",
+   "file": "src/tuning/cost_model.cc",
+   "line": 365
+  },
+  {
+   "env": "NCCL_PROXY_CPUSET",
+   "file": "src/proxy.cc",
+   "line": 933
+  },
+  {
+   "env": "NCCL_RAS_ADDR",
+   "file": "src/ras/client_support.cc",
+   "line": 172
+  },
+  {
+   "env": "NCCL_RAS_TIMEOUT_FACTOR",
+   "file": "src/ras/ras_param.cc",
+   "line": 28
+  },
+  {
+   "env": "NCCL_RMA_PLUGIN",
+   "file": "src/plugin/rma.cc",
+   "line": 179
+  },
+  {
+   "env": "NCCL_SOCKET_FAMILY",
+   "file": "src/misc/socket.cc",
+   "line": 201
+  },
+  {
+   "env": "NCCL_SOCKET_IFNAME",
+   "file": "src/misc/socket.cc",
+   "line": 217
+  },
+  {
+   "env": "NCCL_SOCKET_MAGIC",
+   "file": "src/misc/socket.cc",
+   "line": 30
+  },
+  {
+   "env": "NCCL_SYM_CE_THRESHOLD",
+   "file": "src/enqueue/enqueue.cc",
+   "line": 48
+  },
+  {
+   "env": "NCCL_SYM_KERNEL",
+   "file": "src/tuning/cost_model.cc",
+   "line": 367
+  },
+  {
+   "env": "NCCL_THREAD_THRESHOLDS",
+   "file": "src/tuning/tuning_general.cc",
+   "line": 125
+  },
+  {
+   "env": "NCCL_TOPO_DUMP_FILE",
+   "file": "src/init.cc",
+   "line": 1445
+  },
+  {
+   "env": "NCCL_TOPO_FILE",
+   "file": "src/graph/topo.cc",
+   "line": 2006
+  },
+  {
+   "env": "NCCL_TUNER_PLUGIN",
+   "file": "src/plugin/tuner.cc",
+   "line": 60
+  }
+ ],
+ "nccl_params": [
+  {
+   "symbol": "ncclParamDebugLevel",
+   "type": "ncclDebugLogLevel",
+   "env": "NCCL_DEBUG",
+   "default": "NCCL_LOG_NONE",
+   "file": "src/debug.cc",
+   "line": 43
+  },
+  {
+   "symbol": "ncclParamDebugLevels",
+   "type": "uint32_t",
+   "env": "NCCL_DEBUG_LEVELS",
+   "default": "0",
+   "file": "src/debug.cc",
+   "line": 54
+  },
+  {
+   "symbol": "ncclParamDebugSubsys",
+   "type": "uint64_t",
+   "env": "NCCL_DEBUG_SUBSYS",
+   "default": "NCCL_INIT | NCCL_BOOTSTRAP | NCCL_ENV",
+   "file": "src/debug.cc",
+   "line": 68
+  },
+  {
+   "symbol": "ncclParamWarnEnableDebugInfo",
+   "type": "bool",
+   "env": "NCCL_WARN_ENABLE_DEBUG_INFO",
+   "default": "false",
+   "file": "src/debug.cc",
+   "line": 94
+  },
+  {
+   "symbol": "ncclParamDebugTimestampLevel",
+   "type": "uint32_t",
+   "env": "NCCL_DEBUG_TIMESTAMP_LEVELS",
+   "default": "(1u << NCCL_LOG_WARN) | (1u << NCCL_LOG_ATTN)",
+   "file": "src/debug.cc",
+   "line": 98
+  },
+  {
+   "symbol": "ncclParamSetThreadName",
+   "type": "bool",
+   "env": "NCCL_SET_THREAD_NAME",
+   "default": "false",
+   "file": "src/debug.cc",
+   "line": 480
+  },
+  {
+   "symbol": "ncclParamIbGidIndex",
+   "type": "int32_t",
+   "env": "NCCL_IB_GID_INDEX",
+   "default": "NCCL_PARAM_VAL_AUTO",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 13
+  },
+  {
+   "symbol": "ncclParamIbRoutableFlidIbGidIndex",
+   "type": "int32_t",
+   "env": "NCCL_IB_ROUTABLE_FLID_GID_INDEX",
+   "default": "1",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 21
+  },
+  {
+   "symbol": "ncclParamIbRoceVersionNum",
+   "type": "int32_t",
+   "env": "NCCL_IB_ROCE_VERSION_NUM",
+   "default": "2",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 23
+  },
+  {
+   "symbol": "ncclParamIbTimeout",
+   "type": "uint8_t",
+   "env": "NCCL_IB_TIMEOUT",
+   "default": "20",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 26
+  },
+  {
+   "symbol": "ncclParamIbRetryCnt",
+   "type": "uint8_t",
+   "env": "NCCL_IB_RETRY_CNT",
+   "default": "7",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 32
+  },
+  {
+   "symbol": "ncclParamIbPkey",
+   "type": "uint16_t",
+   "env": "NCCL_IB_PKEY",
+   "default": "0",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 35
+  },
+  {
+   "symbol": "ncclParamIbUseInline",
+   "type": "bool",
+   "env": "NCCL_IB_USE_INLINE",
+   "default": "false",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 38
+  },
+  {
+   "symbol": "ncclParamIbSl",
+   "type": "int32_t",
+   "env": "NCCL_IB_SL",
+   "default": "NCCL_PARAM_VAL_AUTO",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 41
+  },
+  {
+   "symbol": "ncclParamIbTc",
+   "type": "int32_t",
+   "env": "NCCL_IB_TC",
+   "default": "NCCL_PARAM_VAL_AUTO",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 49
+  },
+  {
+   "symbol": "ncclParamIbFifoTc",
+   "type": "int32_t",
+   "env": "NCCL_IB_FIFO_TC",
+   "default": "NCCL_PARAM_VAL_AUTO",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 57
+  },
+  {
+   "symbol": "ncclParamIbEceEnable",
+   "type": "bool",
+   "env": "NCCL_IB_ECE_ENABLE",
+   "default": "true",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 65
+  },
+  {
+   "symbol": "ncclParamIbQpsPerConn",
+   "type": "int32_t",
+   "env": "NCCL_IB_QPS_PER_CONNECTION",
+   "default": "1",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 106
+  },
+  {
+   "symbol": "ncclParamIbWarnRailLocal",
+   "type": "bool",
+   "env": "NCCL_IB_WARN_RAIL_LOCAL",
+   "default": "false",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 1185
+  },
+  {
+   "symbol": "ncclParamIbGdrFlushDisable",
+   "type": "bool",
+   "env": "NCCL_GDR_FLUSH_DISABLE",
+   "default": "false",
+   "file": "src/transport/net_ib/connect.cc",
+   "line": 1463
+  },
+  {
+   "symbol": "ncclParamDumpAllFlag",
+   "type": "bool",
+   "env": "NCCL_PARAM_DUMP_ALL",
+   "default": "false",
+   "file": "src/param/param.cc",
+   "line": 16
+  }
+ ],
+ "nccl_events": [
+  {
+   "name": "ncclProfileGroup",
+   "bit": 0,
+   "comment": "group event type",
+   "line": 12
+  },
+  {
+   "name": "ncclProfileColl",
+   "bit": 1,
+   "comment": "host collective call event type",
+   "line": 13
+  },
+  {
+   "name": "ncclProfileP2p",
+   "bit": 2,
+   "comment": "host point-to-point call event type",
+   "line": 14
+  },
+  {
+   "name": "ncclProfileProxyOp",
+   "bit": 3,
+   "comment": "proxy operation event type",
+   "line": 15
+  },
+  {
+   "name": "ncclProfileProxyStep",
+   "bit": 4,
+   "comment": "proxy step event type",
+   "line": 16
+  },
+  {
+   "name": "ncclProfileProxyCtrl",
+   "bit": 5,
+   "comment": "proxy control event type",
+   "line": 17
+  },
+  {
+   "name": "ncclProfileKernelCh",
+   "bit": 6,
+   "comment": "kernel channel event type",
+   "line": 18
+  },
+  {
+   "name": "ncclProfileNetPlugin",
+   "bit": 7,
+   "comment": "network plugin-defined, events",
+   "line": 19
+  },
+  {
+   "name": "ncclProfileGroupApi",
+   "bit": 8,
+   "comment": "Group API events",
+   "line": 20
+  },
+  {
+   "name": "ncclProfileCollApi",
+   "bit": 9,
+   "comment": "Collective API events",
+   "line": 21
+  },
+  {
+   "name": "ncclProfileP2pApi",
+   "bit": 10,
+   "comment": "Point-to-Point API events",
+   "line": 22
+  },
+  {
+   "name": "ncclProfileKernelLaunch",
+   "bit": 11,
+   "comment": "Kernel launch events",
+   "line": 23
+  },
+  {
+   "name": "ncclProfileCeColl",
+   "bit": 12,
+   "comment": "CE collective operation",
+   "line": 25
+  },
+  {
+   "name": "ncclProfileCeSync",
+   "bit": 13,
+   "comment": "CE synchronization operation",
+   "line": 26
+  },
+  {
+   "name": "ncclProfileCeBatch",
+   "bit": 14,
+   "comment": "CE batch operation",
+   "line": 27
+  },
+  {
+   "name": "ncclProfileKernelPhase",
+   "bit": 15,
+   "comment": "kernel barrier phase sub-event",
+   "line": 30
+  }
+ ],
+ "nccl_states": [
+  {
+   "name": "ncclProfilerProxyOpSendPosted",
+   "value": 0,
+   "comment": "deprecated in v4",
+   "line": 34
+  },
+  {
+   "name": "ncclProfilerProxyOpSendRemFifoWait",
+   "value": 1,
+   "comment": "deprecated in v4",
+   "line": 35
+  },
+  {
+   "name": "ncclProfilerProxyOpSendTransmitted",
+   "value": 2,
+   "comment": "deprecated in v4",
+   "line": 36
+  },
+  {
+   "name": "ncclProfilerProxyOpSendDone",
+   "value": 3,
+   "comment": "deprecated in v4",
+   "line": 37
+  },
+  {
+   "name": "ncclProfilerProxyOpRecvPosted",
+   "value": 4,
+   "comment": "deprecated in v4",
+   "line": 38
+  },
+  {
+   "name": "ncclProfilerProxyOpRecvReceived",
+   "value": 5,
+   "comment": "deprecated in v4",
+   "line": 39
+  },
+  {
+   "name": "ncclProfilerProxyOpRecvTransmitted",
+   "value": 6,
+   "comment": "deprecated in v4",
+   "line": 40
+  },
+  {
+   "name": "ncclProfilerProxyOpRecvDone",
+   "value": 7,
+   "comment": "deprecated in v4",
+   "line": 41
+  },
+  {
+   "name": "ncclProfilerProxyOpInProgress_v4",
+   "value": 19,
+   "comment": "",
+   "line": 42
+  },
+  {
+   "name": "ncclProfilerProxyStepSendGPUWait",
+   "value": 8,
+   "comment": "",
+   "line": 45
+  },
+  {
+   "name": "ncclProfilerProxyStepSendPeerWait_v4",
+   "value": 20,
+   "comment": "",
+   "line": 46
+  },
+  {
+   "name": "ncclProfilerProxyStepSendWait",
+   "value": 9,
+   "comment": "",
+   "line": 47
+  },
+  {
+   "name": "ncclProfilerProxyStepRecvWait",
+   "value": 10,
+   "comment": "",
+   "line": 48
+  },
+  {
+   "name": "ncclProfilerProxyStepRecvFlushWait",
+   "value": 11,
+   "comment": "",
+   "line": 49
+  },
+  {
+   "name": "ncclProfilerProxyStepRecvGPUWait",
+   "value": 12,
+   "comment": "",
+   "line": 50
+  },
+  {
+   "name": "ncclProfilerProxyCtrlIdle",
+   "value": 13,
+   "comment": "",
+   "line": 53
+  },
+  {
+   "name": "ncclProfilerProxyCtrlActive",
+   "value": 14,
+   "comment": "",
+   "line": 54
+  },
+  {
+   "name": "ncclProfilerProxyCtrlSleep",
+   "value": 15,
+   "comment": "",
+   "line": 55
+  },
+  {
+   "name": "ncclProfilerProxyCtrlWakeup",
+   "value": 16,
+   "comment": "",
+   "line": 56
+  },
+  {
+   "name": "ncclProfilerProxyCtrlAppend",
+   "value": 17,
+   "comment": "",
+   "line": 57
+  },
+  {
+   "name": "ncclProfilerProxyCtrlAppendEnd",
+   "value": 18,
+   "comment": "",
+   "line": 58
+  },
+  {
+   "name": "ncclProfilerNetPluginUpdate",
+   "value": 21,
+   "comment": "",
+   "line": 61
+  },
+  {
+   "name": "ncclProfilerKernelChStop",
+   "value": 22,
+   "comment": "",
+   "line": 64
+  },
+  {
+   "name": "ncclProfilerGroupStartApiStop",
+   "value": 23,
+   "comment": "",
+   "line": 67
+  },
+  {
+   "name": "ncclProfilerGroupEndApiStart",
+   "value": 24,
+   "comment": "",
+   "line": 68
+  },
+  {
+   "name": "ncclProfilerCeCollStart",
+   "value": 25,
+   "comment": "CE collective operation begins",
+   "line": 71
+  },
+  {
+   "name": "ncclProfilerCeCollComplete",
+   "value": 26,
+   "comment": "CE collective operation completes",
+   "line": 72
+  },
+  {
+   "name": "ncclProfilerCeSyncStart",
+   "value": 27,
+   "comment": "CE synchronization begins",
+   "line": 73
+  },
+  {
+   "name": "ncclProfilerCeSyncComplete",
+   "value": 28,
+   "comment": "CE synchronization completes",
+   "line": 74
+  },
+  {
+   "name": "ncclProfilerCeBatchStart",
+   "value": 29,
+   "comment": "CE batch operation begins",
+   "line": 75
+  },
+  {
+   "name": "ncclProfilerCeBatchComplete",
+   "value": 30,
+   "comment": "CE batch operation completes",
+   "line": 76
+  },
+  {
+   "name": "ncclProfilerKernelPhaseStop",
+   "value": 31,
+   "comment": "",
+   "line": 79
+  }
+ ],
+ "cupti_kinds": [
+  {
+   "kind": "CUPTI_ACTIVITY_KIND_CONCURRENT_KERNEL",
+   "line": 133
+  },
+  {
+   "kind": "CUPTI_ACTIVITY_KIND_MEMCPY",
+   "line": 369
+  },
+  {
+   "kind": "CUPTI_ACTIVITY_KIND_MEMSET",
+   "line": 372
+  },
+  {
+   "kind": "CUPTI_ACTIVITY_KIND_EXTERNAL_CORRELATION",
+   "line": 378
+  },
+  {
+   "kind": "CUPTI_ACTIVITY_KIND_SYNCHRONIZATION",
+   "line": 385
+  },
+  {
+   "kind": "CUPTI_ACTIVITY_KIND_RUNTIME",
+   "line": 388
+  },
+  {
+   "kind": "CUPTI_ACTIVITY_KIND_DRIVER",
+   "line": 395
+  },
+  {
+   "kind": "CUPTI_ACTIVITY_KIND_OVERHEAD",
+   "line": 406
+  }
+ ],
+ "bench": [
+  {
+   "file": "serve.py",
+   "cli_name": "serve"
+  },
+  {
+   "file": "latency.py",
+   "cli_name": "latency"
+  },
+  {
+   "file": "throughput.py",
+   "cli_name": "throughput"
+  },
+  {
+   "file": "sweep.py",
+   "cli_name": "sweep"
+  },
+  {
+   "file": "startup.py",
+   "cli_name": "startup"
+  },
+  {
+   "file": "forward.py",
+   "cli_name": "forward"
+  },
+  {
+   "file": "mm_processor.py",
+   "cli_name": "mm-processor"
+  }
+ ],
+ "vllm_cfg": {
+  "scheduler": [
+   {
+    "field": "max_num_batched_tokens",
+    "default": "Field(default=DEFAULT_MAX_NUM_BATCHED_TOKENS, ge=1)",
+    "line": 48
+   },
+   {
+    "field": "max_num_seqs",
+    "default": "Field(default=DEFAULT_MAX_NUM_SEQS, ge=1)",
+    "line": 62
+   },
+   {
+    "field": "long_prefill_token_threshold",
+    "default": "Field(default=0, ge=0)",
+    "line": 105
+   },
+   {
+    "field": "enable_chunked_prefill",
+    "default": "True",
+    "line": 172
+   },
+   {
+    "field": "async_scheduling",
+    "default": "None",
+    "line": 306
+   }
+  ],
+  "cache": [
+   {
+    "field": "block_size",
+    "default": "Field(default=None, gt=0)",
+    "line": 206
+   },
+   {
+    "field": "gpu_memory_utilization",
+    "default": "Field(default=None, gt=0, le=1)",
+    "line": 238
+   },
+   {
+    "field": "cache_dtype",
+    "default": "'auto'",
+    "line": 267
+   },
+   {
+    "field": "enable_prefix_caching",
+    "default": "True",
+    "line": 293
+   }
+  ],
+  "parallel": [
+   {
+    "field": "pipeline_parallel_size",
+    "default": "Field(default=1, ge=1)",
+    "line": 305
+   },
+   {
+    "field": "tensor_parallel_size",
+    "default": "Field(default=1, ge=1)",
+    "line": 307
+   },
+   {
+    "field": "data_parallel_size",
+    "default": "Field(default=1, ge=1)",
+    "line": 323
+   },
+   {
+    "field": "enable_expert_parallel",
+    "default": "False",
+    "line": 372
+   },
+   {
+    "field": "enable_eplb",
+    "default": "False",
+    "line": 389
+   },
+   {
+    "field": "distributed_executor_backend",
+    "default": "None",
+    "line": 520
+   }
+  ],
+  "observability": [
+   {
+    "field": "collect_detailed_traces",
+    "default": "None",
+    "line": 43
+   },
+   {
+    "field": "enable_mfu_metrics",
+    "default": "False",
+    "line": 96
+   },
+   {
+    "field": "enable_logging_iteration_details",
+    "default": "False",
+    "line": 104
+   }
+  ],
+  "constants": {
+   "DEFAULT_MAX_NUM_BATCHED_TOKENS": {
+    "value": 2048,
+    "line": 41
+   },
+   "DEFAULT_MAX_NUM_BATCHED_TOKENS_FOR_BATCHED_DP": {
+    "value": 256,
+    "line": 42
+   },
+   "DEFAULT_MAX_NUM_SEQS": {
+    "value": 128,
+    "line": 43
+   }
+  }
+ },
+ "manual": [
+  {
+   "name": "profiler",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "None",
+   "src": "vllm/config/profiler.py（字段 profiler）",
+   "cats": [
+    "big",
+    "common"
+   ],
+   "note": "选 torch / cuda / proton；None=禁用。torch=Kineto 采集；proton=Triton Proton；cuda=配合外部 Nsight。"
+  },
+  {
+   "name": "torch_profiler_dir",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "",
+   "src": "vllm/config/profiler.py（字段 torch_profiler_dir）",
+   "cats": [
+    "common"
+   ],
+   "note": "trace 输出目录（必填，转绝对路径，支持 gs:// s3://）。"
+  },
+  {
+   "name": "torch_profiler_activities",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "None",
+   "src": "vllm/config/profiler.py（字段 torch_profiler_activities）",
+   "cats": [
+    "common"
+   ],
+   "note": "CPU/CUDA 等；None=平台默认（cuda 平台 CPU+CUDA）。"
+  },
+  {
+   "name": "warmup_iterations",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "0",
+   "src": "vllm/config/profiler.py（字段 warmup_iterations）",
+   "cats": [
+    "big",
+    "common",
+    "trap"
+   ],
+   "note": "warmup 步采而弃；>0 才启用 schedule 模式。"
+  },
+  {
+   "name": "active_iterations",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "5",
+   "src": "vllm/config/profiler.py（字段 active_iterations）",
+   "cats": [
+    "common",
+    "trap"
+   ],
+   "note": "schedule 正式记录步数（默认 5）；与 max_iterations 是两套计数。"
+  },
+  {
+   "name": "wait_iterations",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "0",
+   "src": "vllm/config/profiler.py（字段 wait_iterations）",
+   "cats": [
+    "common"
+   ],
+   "note": "schedule 前导等待：profiler 完全关闭零开销。"
+  },
+  {
+   "name": "delay_iterations",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "0",
+   "src": "vllm/config/profiler.py（字段 delay_iterations）",
+   "cats": [
+    "big",
+    "common",
+    "trap"
+   ],
+   "note": "start_profile 后跳过 N 个引擎 step 再开录；API 可覆盖。"
+  },
+  {
+   "name": "max_iterations",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "0",
+   "src": "vllm/config/profiler.py（字段 max_iterations）",
+   "cats": [
+    "big",
+    "common",
+    "trap"
+   ],
+   "note": "最多录 N 个有效 step 自动停；0=不限。到限走公开 stop() 复位 _active。"
+  },
+  {
+   "name": "detailed_trace_annotation",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "False",
+   "src": "vllm/config/profiler.py（字段 detailed_trace_annotation）",
+   "cats": [
+    "big",
+    "trap"
+   ],
+   "note": "细粒度 roofline 注解（sk/sqsq/sqsk）。默认只有请求/token 计数。"
+  },
+  {
+   "name": "ignore_frontend",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "False",
+   "src": "vllm/config/profiler.py（字段 ignore_frontend）",
+   "cats": [
+    "big",
+    "trap"
+   ],
+   "note": "关前端 CPU 采集；开 delay/max 却不关会有整段高开销 trace。"
+  },
+  {
+   "name": "torch_profiler_with_stack",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "True",
+   "src": "vllm/config/profiler.py（字段 torch_profiler_with_stack）",
+   "cats": [
+    "trap"
+   ],
+   "note": "默认 True；栈采集开销大，生产采样可关。"
+  },
+  {
+   "name": "torch_profiler_use_gzip",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "True",
+   "src": "vllm/config/profiler.py（字段 torch_profiler_use_gzip）",
+   "cats": [
+    "common",
+    "trap"
+   ],
+   "note": "默认 True，trace 为 .gz。"
+  },
+  {
+   "name": "torch_profiler_dump_cuda_time_total",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "True",
+   "src": "vllm/config/profiler.py（字段 torch_profiler_dump_cuda_time_total）",
+   "cats": [
+    "common"
+   ],
+   "note": "stop 时导出自设备时间 Top 表（排序键 self_device_time_total）。"
+  },
+  {
+   "name": "torch_profiler_with_flops",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "False",
+   "src": "vllm/config/profiler.py（字段 torch_profiler_with_flops）",
+   "cats": [
+    "common"
+   ],
+   "note": "估算 FLOPs；默认关。"
+  },
+  {
+   "name": "torch_profiler_record_shapes",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "False",
+   "src": "vllm/config/profiler.py（字段 torch_profiler_record_shapes）",
+   "cats": [
+    "common"
+   ],
+   "note": "记录张量 shape；默认关。"
+  },
+  {
+   "name": "torch_profiler_with_memory",
+   "group": "vLLM profiler（torch.profiler/Kineto）",
+   "default": "False",
+   "src": "vllm/config/profiler.py（字段 torch_profiler_with_memory）",
+   "cats": [
+    "common"
+   ],
+   "note": "显存分配/释放剖析；默认关。"
+  },
+  {
+   "name": "max_num_batched_tokens",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "2048（常量 DEFAULT_MAX_NUM_BATCHED_TOKENS，scheduler.py:41）",
+   "src": "vllm/config/scheduler.py:48",
+   "cats": [
+    "big",
+    "common",
+    "trap"
+   ],
+   "note": "一步最多塞多少 token（prefill+decode 合计预算）；prefill 吞吐与 ITL 的主要旋钮。"
+  },
+  {
+   "name": "max_num_seqs",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "128（常量 DEFAULT_MAX_NUM_SEQS，scheduler.py:43）",
+   "src": "vllm/config/scheduler.py:62",
+   "cats": [
+    "big",
+    "common"
+   ],
+   "note": "同时运行的最大请求数（batch 宽度上限）；决定 CUDA graph 尺寸与并发。"
+  },
+  {
+   "name": "long_prefill_token_threshold",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "0",
+   "src": "vllm/config/scheduler.py:105",
+   "cats": [
+    "trap"
+   ],
+   "note": "长 prefill 阈值；0=关闭该策略。"
+  },
+  {
+   "name": "enable_chunked_prefill",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "True",
+   "src": "vllm/config/scheduler.py",
+   "cats": [
+    "big",
+    "common"
+   ],
+   "note": "分块 prefill：长 prompt 拆进多个 step，降低 TTFT 尖峰并让 decode 不被长 prefill 堵死。"
+  },
+  {
+   "name": "async_scheduling",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "None",
+   "src": "vllm/config/scheduler.py",
+   "cats": [
+    "trap"
+   ],
+   "note": "异步调度开关；None=默认跟随平台。"
+  },
+  {
+   "name": "block_size",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "None",
+   "src": "vllm/config/cache.py:206",
+   "cats": [
+    "trap"
+   ],
+   "note": "KV cache 块大小（None=按模型/后端自动推断）。"
+  },
+  {
+   "name": "gpu_memory_utilization",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "None",
+   "src": "vllm/config/cache.py:238-249,566",
+   "cats": [
+    "big",
+    "trap"
+   ],
+   "note": "显存配额比例；未设时有无扩展 KV cache 决定 1.0/0.92。调低会挤压 KV cache 容量。"
+  },
+  {
+   "name": "cache_dtype",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "auto",
+   "src": "vllm/config/cache.py",
+   "cats": [
+    "common"
+   ],
+   "note": "KV cache 数值类型，默认 auto。"
+  },
+  {
+   "name": "enable_prefix_caching",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "True",
+   "src": "vllm/config/cache.py",
+   "cats": [
+    "big",
+    "common"
+   ],
+   "note": "前缀缓存复用相同 prompt 前缀的 KV；看 prefix_cache_queries/hits 命中率。"
+  },
+  {
+   "name": "pipeline_parallel_size",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "1",
+   "src": "vllm/config/parallel.py:305",
+   "cats": [
+    "common"
+   ],
+   "note": "PP 并行度，默认 1。"
+  },
+  {
+   "name": "tensor_parallel_size",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "1",
+   "src": "vllm/config/parallel.py:307",
+   "cats": [
+    "big",
+    "common"
+   ],
+   "note": "TP 并行度；引入 NCCL allreduce/通信，是通信瓶颈分析的起点。"
+  },
+  {
+   "name": "data_parallel_size",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "1",
+   "src": "vllm/config/parallel.py:323",
+   "cats": [
+    "common"
+   ],
+   "note": "DP 并行度，默认 1。"
+  },
+  {
+   "name": "enable_expert_parallel",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "False",
+   "src": "vllm/config/parallel.py",
+   "cats": [
+    "common"
+   ],
+   "note": "MoE 专家并行开关，默认 False。"
+  },
+  {
+   "name": "enable_mfu_metrics",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "False",
+   "src": "vllm/config/observability.py:96",
+   "cats": [
+    "big",
+    "trap"
+   ],
+   "note": "打开 MFU（模型算力利用率）指标；默认关。依赖 flops/bytes 估算（perf.py）。"
+  },
+  {
+   "name": "enable_logging_iteration_details",
+   "group": "vLLM Scheduler/Cache/Parallel",
+   "default": "False",
+   "src": "vllm/config/observability.py",
+   "cats": [
+    "common"
+   ],
+   "note": "每步 iteration 细节日志（context/generation 请求与 token 数）。"
+  },
+  {
+   "name": "NCCL_PROFILER_PLUGIN",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/plugin/profiler.cc:477",
+   "cats": [
+    "big",
+    "common"
+   ],
+   "note": "启用 NCCL profiler 插件（插件库名，按 v1..v8 协商加载）。NCCL 性能归因的第一入口。"
+  },
+  {
+   "name": "NCCL_ALGO",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/tuning/cost_model.cc:366",
+   "cats": [
+    "big",
+    "common"
+   ],
+   "note": "强制/允许的集合算法列表；支持按函数前缀映射语法（见 cost_model.cc:15-28）。不设则走 tuning 代价模型自动选。"
+  },
+  {
+   "name": "NCCL_PROTO",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/tuning/cost_model.cc:365",
+   "cats": [
+    "big",
+    "common",
+    "trap"
+   ],
+   "note": "协议：LL（低延迟小包）/LL128/Simple；语法同 NCCL_ALGO。"
+  },
+  {
+   "name": "NCCL_NTHREADS",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/tuning/tuning_general.cc:97",
+   "cats": [
+    "common"
+   ],
+   "note": "每个 block 的线程数（通道内核）。"
+  },
+  {
+   "name": "NCCL_LL128_NTHREADS",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/tuning/tuning_general.cc:111",
+   "cats": [
+    "common"
+   ],
+   "note": "LL128 协议的线程数（默认更高）。"
+  },
+  {
+   "name": "NCCL_NVLS_CHUNKSIZE",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/transport/nvls.cc:218",
+   "cats": [
+    "trap"
+   ],
+   "note": "NVLS 共享内存分块大小；NVLS 走 NVSwitch SHARP 聚合。"
+  },
+  {
+   "name": "NCCL_P2P_DISABLE",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/graph/paths.cc:310",
+   "cats": [
+    "trap"
+   ],
+   "note": "关 P2P（NVLink/PCIe 直连），用于隔离定位 P2P 问题（会显著变慢，勿长期开）。"
+  },
+  {
+   "name": "NCCL_P2P_LEVEL",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/graph/paths.cc:310",
+   "cats": [
+    "common"
+   ],
+   "note": "P2P 启用层级阈值（NVL/LOC/SYS 等）。"
+  },
+  {
+   "name": "NCCL_NET_GDR_LEVEL",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/graph/paths.cc:542",
+   "cats": [
+    "trap"
+   ],
+   "note": "GPUDirect RDMA 启用层级。"
+  },
+  {
+   "name": "NCCL_TOPO_DUMP_FILE",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/init.cc:1445",
+   "cats": [
+    "common"
+   ],
+   "note": "导出拓扑 XML，验证 GPU/NIC 亲和性与拓扑识别。"
+  },
+  {
+   "name": "NCCL_GRAPH_FILE",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/graph/search.cc:1293",
+   "cats": [
+    "common"
+   ],
+   "note": "dump 通信图（search 结果）。"
+  },
+  {
+   "name": "NCCL_GRAPH_DUMP_FILE",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/graph/search.cc:1531",
+   "cats": [
+    "common"
+   ],
+   "note": "通信图 dump 输出文件。"
+  },
+  {
+   "name": "NCCL_SYM_KERNEL",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/tuning/cost_model.cc:367",
+   "cats": [
+    "trap"
+   ],
+   "note": "对称内核（sym kernel）选择：新一代 NCCL 的低开销内核路径。"
+  },
+  {
+   "name": "NCCL_SYM_CE_THRESHOLD",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/enqueue/enqueue.cc:48",
+   "cats": [
+    "trap"
+   ],
+   "note": "对称内核/Copy Engine 的阈值。"
+  },
+  {
+   "name": "NCCL_CTA_POLICY",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/init.cc:97",
+   "cats": [
+    "common"
+   ],
+   "note": "CTA（线程块）策略，默认值见 DEFINE_NCCL_PARAM。"
+  },
+  {
+   "name": "NCCL_PROXY_CPUSET",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/proxy.cc:933",
+   "cats": [
+    "trap"
+   ],
+   "note": "绑定 proxy 线程 CPU 亲和性，避免与计算线程抢核。"
+  },
+  {
+   "name": "NCCL_LAUNCH_MODE",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/init.cc:1973",
+   "cats": [
+    "common"
+   ],
+   "note": "内核 launch 模式（并行/串行）。"
+  },
+  {
+   "name": "NCCL_NET",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/init.cc:2550",
+   "cats": [
+    "common"
+   ],
+   "note": "指定网络插件（如 IB/Socket）。"
+  },
+  {
+   "name": "NCCL_SOCKET_IFNAME",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/misc/socket.cc:217",
+   "cats": [
+    "common"
+   ],
+   "note": "Socket 传输绑定网卡（排查走错网卡）。"
+  },
+  {
+   "name": "NCCL_COLLNET_ENABLE",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/init.cc:2581",
+   "cats": [
+    "trap"
+   ],
+   "note": "CollNet 开关（网络交换机内聚合）。"
+  },
+  {
+   "name": "NCCL_TUNER_PLUGIN",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/plugin/tuner.cc:60",
+   "cats": [
+    "common"
+   ],
+   "note": "调优插件：外部插件可覆盖算法/协议选择。"
+  },
+  {
+   "name": "NCCL_CONF_FILE",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/misc/param.cc:54",
+   "cats": [
+    "trap"
+   ],
+   "note": "NCCL 配置文件路径（param 系统从文件加载参数）。"
+  },
+  {
+   "name": "NCCL_ENV_PLUGIN",
+   "group": "NCCL 环境变量",
+   "default": "未在源码中确认默认值",
+   "src": "src/plugin/env.cc:43",
+   "cats": [
+    "trap"
+   ],
+   "note": "环境变量插件（自定义参数解析）。"
+  }
+ ]
+}</script>
+<script>
+const D = JSON.parse(document.getElementById('page-data').textContent);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+document.getElementById('y').textContent = new Date().getFullYear();
+document.getElementById('b-vllm').textContent = D.baseline.vllm;
+document.getElementById('b-nccl').textContent = D.baseline.nccl;
+document.getElementById('b-kineto').textContent = D.baseline.kineto;
+document.getElementById('f-vllm').textContent = D.baseline.vllm;
+document.getElementById('f-nccl').textContent = D.baseline.nccl;
+document.getElementById('f-kineto').textContent = D.baseline.kineto;
+document.getElementById('b-count').textContent = D.metrics.length + ' 指标 · ' + D.manual.length + ' 参数 · ' + D.nccl_events.length + ' 事件 · ' + D.cupti_kinds.length + ' CUPTI 活动';
+
+/* ---------- nav ---------- */
+const NAV = [['p-overview','全景'],['p-arch','① 架构'],['p-main','② 主流程'],['p-config','③ 配置'],['p-proto','④ 指标/协议'],['p-engine','⑤ 执行引擎'],['p-fast','⑥ 加速路径'],['p-qos','⑦ 资源控制'],['p-ops','⑧ 运维'],['p-build','⑨ 构建调试'],['p-params','参数手册'],['p-data','数据结构'],['p-glossary','术语表'],['p-check','自检']];
+$('#navlist').innerHTML = NAV.map(([id,t],i)=>`<a href="#${id}" data-nav="${id}" class="${i==0?'active':''}">${t}</a>`).join('');
+function go(id){$$('.page').forEach(p=>p.classList.remove('active'));const el=$('#'+id);if(!el)return;el.classList.add('active');$$('#navlist a').forEach(a=>a.classList.toggle('active',a.dataset.nav===id));window.scrollTo({top:0});}
+$$('#navlist a').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.nav);});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);}});
+$$('#archsvg .node').forEach(n=>{if(n.dataset.go)n.addEventListener('click',()=>go(n.dataset.go));});
+
+/* ---------- theme ---------- */
+const tt=$('#tt');
+function setTheme(d){document.documentElement.classList.toggle('dark',d);tt.textContent=d?'☀️':'🌙';try{localStorage.setItem('hp-theme',d?'d':'l')}catch(e){}}
+tt.onclick=()=>setTheme(!document.documentElement.classList.contains('dark'));
+try{if(localStorage.getItem('hp-theme')==='d')setTheme(true);else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme(true);}catch(e){}
+
+/* ---------- toc cards ---------- */
+const TOC = [
+ ['p-arch','① 架构与进程/线程','三层观测对象：vLLM / NCCL / GPU'],
+ ['p-main','② 主流程（双路径动画）','指标→归因→采集→验证'],
+ ['p-config','③ 配置与持久化','配置默认值决定你看到什么'],
+ ['p-proto','④ 指标与输出协议','44 指标 + Chrome Trace + 插件 ABI'],
+ ['p-engine','⑤ 执行引擎','kernel / 集合通信 / 调度'],
+ ['p-fast','⑥ 加速路径','CUDA Graph / 前缀缓存 / NVLS / 低开销采集'],
+ ['p-qos','⑦ 资源控制','预算 / 抢占 / 通道 / 采样窗口'],
+ ['p-ops','⑧ 运维入口','bench / metrics / trace / NCCL env'],
+ ['p-build','⑨ 构建调试','诊断工具 / 参数导出 / 样例'],
+ ['p-params','参数手册','54 条 · 搜索/筛选/排序'],
+ ['p-data','数据结构浏览器','事件/状态/CUPTI/环境变量全表'],
+ ['p-check','自检清单','逐条标注可信度'],
+];
+$('#toc-cards').innerHTML = TOC.map(([id,t,d],i)=>`<a href="#" data-go="${id}" class="card" style="display:block"><div style="font-size:11px;color:var(--accent);font-weight:700">${String(i+1).padStart(2,'0')}</div><div style="font-weight:700">${t}</div><div class="dim" style="font-size:12.5px">${d}</div></a>`).join('');
+
+/* ---------- stepper ---------- */
+const STEPS = {
+ fast: [
+  {t:'建基线：vllm bench serve', b:'固定 prompt/output 长度与并发，产出可复现的 TTFT / ITL / TPOT / 吞吐基线。子命令名由脚本解析自 <code>vllm/entrypoints/cli/benchmark/serve.py</code>（同类：latency、throughput、sweep、startup、forward、mm-processor）。<div class="cite">vllm/entrypoints/cli/benchmark/main.py:42-47</div>'},
+  {t:'拉服务级指标：GET /metrics', b:'Prometheus 文本格式通过 FastAPI Mount 暴露：<code>make_asgi_app(registry)</code> 挂到 <code>/metrics</code>。<div class="cite">vllm/entrypoints/serve/instrumentator/metrics.py:56-80</div>'},
+  {t:'读核心指标，形成假设', b:'TTFT 直方图 <span class="cite">loggers.py:972</span>；ITL <span class="cite">loggers.py:982</span>；TPOT <span class="cite">loggers.py:992</span>；e2e <span class="cite">loggers.py:1002</span>；KV 使用率 gauge <span class="cite">loggers.py:632</span>；抢占计数 <span class="cite">loggers.py:751</span>。TTFT 高+prompt 长 → 先看 prefill；ITL 高而 KV 使用率低 → 先看单步 decode（通常 bandwidth-bound）。<span class="tag inf">推断</span>'},
+  {t:'判断是否 KV 容量问题', b:'若 <code>vllm:num_preemptions</code> 增长且 <code>kv_cache_usage_perc</code> 逼近 1：scheduler 的 <code>_preempt_request</code> 在驱逐请求，<code>request.num_preemptions += 1</code>。<div class="cite">vllm/v1/core/sched/scheduler.py:2104,2143-2145</div> 先容量调参再谈 kernel 优化。'},
+  {t:'打开 GPU 细粒度采集', b:'启动时必须配置 profiler 与输出目录：<code>--profiler-config.profiler=torch --profiler-config.torch_profiler_dir=/tmp/traces</code>。未配置时 /start_profile 直接 RuntimeError。<div class="cite">vllm/v1/worker/gpu_worker.py:1707-1712；vllm/config/profiler.py:69,76</div>'},
+  {t:'触发采集：POST /start_profile', b:'api_router → engine → 各 GPUWorker.profile() → 首次调用时 <code>create_worker_profiler</code> 创建 TorchProfilerWrapper → <code>torch.profiler.profile().start()</code> → kineto → CUPTI 订阅 8 类 activity。<div class="cite">api_router.py:38；gpu_worker.py:1702-1738；vllm/profiler/wrapper.py:405-412；CuptiActivityApi.cpp:369-406</div>'},
+  {t:'采集窗口受控：delay/warmup/active', b:'用 <code>delay_iterations</code>/<code>max_iterations</code>（API 可覆盖）与 <code>warmup/active/wait</code>（schedule 模式）收敛采样窗口，避免把启动/JIT 噪声收进来。<div class="cite">vllm/config/profiler.py:154-193；vllm/profiler/wrapper.py:130-174</div>'},
+  {t:'停止并落盘：POST /stop_profile', b:'stop → flush（<code>cuptiActivityFlushAll</code>）→ ChromeTraceLogger 写 traceEvents JSON → <code>{prefix}_{rank}.pt.trace.json.gz</code>；如开 <code>torch_profiler_dump_cuda_time_total</code> 另外导出按设备时间排序的 Top 表。<div class="cite">api_router.py:51；CuptiActivityApi.cpp:481；output_json.cpp:461,490,853；wrapper.py:419-425</div>'},
+  {t:'读 trace：找热点 kernel', b:'按 <code>self_device_time_total</code> 排序看 Top 表（vLLM 就是这么排的，<span class="cite">wrapper.py:420-421</span>）；trace 里 CUPTI 的 CONCURRENT_KERNEL 区间是 GPU 执行时间，RUNTIME 区间是 CPU launch；对不上的空档往往是 CPU 侧调度/同步在等。'},
+  {t:'打开 roofline 注解再验证', b:'开 <code>detailed_trace_annotation</code> 后每 step 注解里带 context/generation 分相的 roofline 指标（sk/sqsq/sqsk）；再开 <code>--enable-mfu-metrics</code> 看 MFU（PerfStats 由 <code>perf.py:90-94</code> 的 FLOPs/bytes 估算）。<div class="cite">gpu_worker.py:1539；vllm/config/profiler.py:141-145；arg_utils.py:1815</div>'},
+  {t:'改动 → 重跑同一基线 → 对比', b:'回到第 1 步用相同并发重压，比较 TTFT/ITL 直方图分位与吞吐日志行（<code>loggers.py:283-330</code>）；确认改动没有让 <code>cudagraph_padding_tokens</code> 或 preemptions 变差。<div class="cite">loggers.py:911-921</div>'},
+ ],
+ slow: [
+  {t:'怀疑通信：多卡并行下的指标特征', b:'TP/PP/DP 任一 >1 时每层都会触发集合通信（<span class="cite">vllm/config/parallel.py:305-323</span> 默认均为 1）。典型特征：TP 增大但 ITL/TPOT 没变好甚至变差、KV 用量不高、每步耗时固定地板。具体归因需 NCCL 事件佐证。<span class="tag inf">推断</span>'},
+  {t:'先看 NCCL 自己的日志', b:'<code>NCCL_DEBUG=INFO</code>（<span class="cite">nccl/src/debug.cc:43</span>），<code>NCCL_DEBUG_SUBSYS</code> 过滤子系统（默认 <code>NCCL_INIT|NCCL_BOOTSTRAP|NCCL_ENV</code>，<span class="cite">debug.cc:68</span>），<code>NCCL_DEBUG_FILE</code> 落盘（<span class="cite">debug.cc:118</span>）。可先确认拓扑识别、算法/协议选择、通道数。'},
+  {t:'启用 NCCL profiler 插件', b:'环境变量 <code>NCCL_PROFILER_PLUGIN</code> 指定插件库（<span class="cite">nccl/src/plugin/profiler.cc:477</span>）。NCCL 按 v1..v8 版本协商加载（<span class="cite">profiler.cc:30-37</span>；如 <code>getNcclProfiler_v8</code> <span class="cite">profiler_v8.cc:12</span>，SYM 符号在 <span class="cite">profiler_v8.cc:14-16</span>）。'},
+  {t:'初始化顺序：插件先于 proxy 线程', b:'computeComm 里 profiler 插件上下文先初始化（<span class="cite">nccl/src/init.cc:1842-1843</span>），随后才创建「专用 profiler 线程」<code>ncclProfilerThreadCreate</code>（<span class="cite">init.cc:2079</span>）。插件数组与 inflight 上限定义于 <span class="cite">profiler.cc:48,143</span>。'},
+  {t:'事件从哪来：group API / enqueue / 网络', b:'group API 层发 <code>ncclProfilerStartGroupApiEvent</code>/<code>Stop</code>（<span class="cite">group.cc:1067-1071,1165-1166</span>）；IB 传输层在 QP 收发时回调 <code>ncclProfilerFunction(&hellip;, ncclProfilerNetEventStart, …)</code>（<span class="cite">transport/net_ib/p2p.cc:229,535,699</span>）。'},
+  {t:'设备端打点：kernel 内写时间戳', b:'NCCL kernel 里 <code>threadIdx.x == 0 &amp;&amp; args-&gt;profilerMode</code> 时用 <code>%globaltimer</code>（<code>ncclSymkGlobaltimer</code>）写 host-pinned 计数器数组（<span class="cite">nccl/src/device/kernel_profiler.cuh:19-40,45-66</span>），CPU proxy 线程随后发 <code>KernelCh</code> 事件——避免设备端同步回传的开销。<span class="tag inf">注释</span>'},
+  {t:'GPU→CPU 时钟校准（读事件前必知）', b:'profiler 线程周期性发起 1 线程 probe kernel，夹在两次 CPU 时钟读取之间，取最低延迟 (gpu,cpu) 锚点，拟合近线性映射 <code>cpu = cpuRef + slope*(gpu - gpuRef)</code>；slope 被 clamp 在 1.0 附近拒绝坏样本。<span class="cite">nccl/src/plugin/profiler.cc:50-73</span> <span class="tag inf">注释</span>'},
+  {t:'读事件：先看 16 类事件是哪类慢', b:'脚本解析自 <code>nccl_profiler.h</code>：<code>ncclProfileColl</code>（集合操作整体）、<code>ncclProfileProxyOp</code>（代理操作）、<code>ncclProfileProxyStep</code>（发送/接收等待）、<code>ncclProfileKernelCh</code>（内核通道执行）、<code>ncclProfileKernelLaunch</code>、<code>ncclProfileCeColl</code>（CE 集合）等，见「数据结构浏览器」完整表。'},
+  {t:'判读 proxy 等待状态', b:'状态枚举里 <code>ncclProfilerProxyStepSendGPUWait=8</code>、<code>SendWait=9</code>、<code>RecvWait=10</code>、<code>RecvFlushWait=11</code>、<code>RecvGPUWait=12</code>（<span class="cite">nccl_profiler.h:45-50</span> 附近，脚本解析行号见状态表）——「谁等谁」决定了是网络慢还是 GPU 未就绪。<span class="tag inf">推断</span>'},
+  {t:'核对算法/协议选择是否合理', b:'不设 <code>NCCL_ALGO</code>/<code>NCCL_PROTO</code> 时走代价模型：<code>ncclTuningComputeTuning → ncclTuningCostModelSimModel</code>（<span class="cite">nccl/src/tuning/tuning.cc:353-357</span>）；语法支持按函数前缀映射（<span class="cite">cost_model.cc:15-28</span>），环境变量设置会在初始化时记录（<span class="cite">tuning.cc:325,330-340</span>）。可强制对比 ring/tree/NVLS 与 LL/LL128/Simple。'},
+  {t:'对照 GPU trace 看重叠度', b:'把 torch profiler trace 里 CUPTI kernel 时间与 NCCL 事件（含 gpuClockSync 的 CPU 时钟）放到同一时间轴，看计算 kernel 与 NCCL kernel 是否重叠还是串行；再决定是换算法/协议/拓扑，还是从模型侧减少同步。<span class="tag inf">推断</span>'},
+  {t:'验证并固化', b:'改动 NCCL_ALGO/PROTO 或拓扑参数后重跑同一 bench 基线；把 NCCL_DEBUG_FILE 与事件读数留档，确认 TPOT/ITL 直方图分位改善。<span class="tag src">流程</span>'},
+ ]
+};
+let path='fast', si=0, autoTimer=null, delay=1800;
+function renderStep(){
+  const steps=STEPS[path], s=steps[si];
+  $('#stepbox').innerHTML=`<div class="step-num">STEP ${si+1} / ${steps.length} · ${path==='fast'?'快速路径 · 单卡计算/显存':'慢速路径 · 多卡通信'}</div><div class="step-title">${s.t}</div><div>${s.b}</div>`;
+  $('#pbar').style.width=((si+1)/steps.length*100)+'%';
+  $('#stepcnt').textContent=`共 ${steps.length} 步`;
+}
+function resetAuto(){if(autoTimer){clearInterval(autoTimer);autoTimer=null;$('#btn-auto').textContent='▶ 自动播放';}}
+$('#btn-prev').onclick=()=>{si=Math.max(0,si-1);renderStep();};
+$('#btn-next').onclick=()=>{si=(si+1)%STEPS[path].length;renderStep();};
+$('#btn-auto').onclick=()=>{if(autoTimer){resetAuto();return;}$('#btn-auto').textContent='⏸ 暂停';autoTimer=setInterval(()=>{si=(si+1)%STEPS[path].length;renderStep();},delay);};
+$('#btn-speed').onclick=()=>{delay=delay===1800?900:(delay===900?3000:1800);$('#btn-speed').textContent='速度：'+(delay/1000)+'s';if(autoTimer){resetAuto();$('#btn-auto').onclick();}};
+$$('#pathchips .chip').forEach(c=>c.onclick=()=>{$$('#pathchips .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');path=c.dataset.path;si=0;renderStep();});
+renderStep();
+
+/* ---------- data tables ---------- */
+function fill(id, rows, fn){const tb=$(id+' tbody');if(tb)tb.innerHTML=rows.map(fn).join('');}
+fill('#metric-table', D.metrics, m=>`<tr><td>${m.kind}</td><td><code>${m.name}</code></td><td>${m.doc||'—'}</td><td><span class="cite">loggers.py:${m.line}</span></td></tr>`);
+fill('#ev-table', D.nccl_events, e=>`<tr><td><code>${e.name}</code></td><td>${e.bit}</td><td>${e.comment||'—'}</td><td><span class="cite">nccl_profiler.h:${e.line}</span></td></tr>`);
+fill('#st-table', D.nccl_states, e=>`<tr><td><code>${e.name}</code></td><td>${e.value}</td><td>${e.comment||'—'}</td><td><span class="cite">nccl_profiler.h:${e.line}</span></td></tr>`);
+fill('#cu-table', D.cupti_kinds, k=>`<tr><td><code>${k.kind}</code></td><td><span class="cite">CuptiActivityApi.cpp:${k.line}</span></td></tr>`);
+fill('#np-table', D.nccl_params, p=>`<tr><td><code>${p.env}</code></td><td>${p.type}</td><td>${p.default}</td><td><span class="cite">${p.file}:${p.line}</span></td></tr>`);
+fill('#ne-table', D.nccl_envs, e=>`<tr><td><code>${e.env}</code></td><td><span class="cite">${e.file}:${e.line}</span></td></tr>`);
+const CFT = [['SchedulerConfig','scheduler'],['CacheConfig','cache'],['ParallelConfig','parallel'],['ObservabilityConfig','observability']];
+fill('#vc-table', CFT.flatMap(([label,k])=>D.vllm_cfg[k].map(f=>({label,...f}))), f=>`<tr><td>${f.label}</td><td><code>${f.field}</code></td><td>${f.default}</td><td><span class="cite">${f.line}</span></td></tr>`);
+const cfgRows = CFT.flatMap(([label,k])=>D.vllm_cfg[k].map(f=>({label, ...f})));
+fill('#cfg-table', cfgRows, f=>`<tr><td>${f.label}</td><td><code>${f.field}</code></td><td>${resolveConst(f.default)}</td><td><span class="cite">${f.line}</span></td></tr>`);
+function resolveConst(d){ if(!d) return d; if(d.indexOf('DEFAULT_MAX_NUM_BATCHED_TOKENS')>=0) return '2048（常量，scheduler.py:41）'; if(d.indexOf('DEFAULT_MAX_NUM_SEQS')>=0) return '128（常量，scheduler.py:43）'; return d; }
+
+/* ---------- metric search ---------- */
+$('#metric-search').oninput = e => {
+  const q=e.target.value.trim().toLowerCase();
+  fill('#metric-table', D.metrics.filter(m=>!q||(m.name+m.doc+m.kind).toLowerCase().includes(q)), m=>`<tr><td>${m.kind}</td><td><code>${m.name}</code></td><td>${m.doc||'—'}</td><td><span class="cite">loggers.py:${m.line}</span></td></tr>`);
+};
+
+/* ---------- params manual ---------- */
+const CATL = {big:'影响大', common:'常调', trap:'易误解'};
+const groups=[...new Set(D.manual.map(m=>m.group))];
+$('#pgroup').innerHTML += groups.map(g=>`<option value="${g}">${g}</option>`).join('');
+let sortKey='name', sortAsc=true;
+function renderParams(){
+  const q=$('#psearch').value.trim().toLowerCase();
+  const f=$('#pfilter .chip.on').dataset.f;
+  const g=$('#pgroup').value;
+  let rows=D.manual.filter(m=>(f==='all'||m.cats.includes(f))&&(g==='all'||m.group===g)&&(!q||(m.name+m.note+m.src+m.default).toLowerCase().includes(q)));
+  rows=[...rows].sort((a,b)=>{let va=a[sortKey]||'',vb=b[sortKey]||'';return (sortAsc?1:-1)*(va<vb?-1:va>vb?1:0);});
+  $('#pbody').innerHTML=rows.map(m=>`<tr><td><code>${m.name}</code><br><span class="cite">${m.src}</span></td><td>${m.default}</td><td>${m.group}</td><td>${m.cats.map(c=>`<span class="chip" style="cursor:default;font-size:11px">${CATL[c]}</span>`).join(' ')}</td><td>${m.note}</td></tr>`).join('')||'<tr><td colspan="5">无匹配</td></tr>';
+}
+$('#psearch').oninput=renderParams;
+$('#pgroup').onchange=renderParams;
+$$('#pfilter .chip').forEach(c=>c.onclick=()=>{$$('#pfilter .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');renderParams();});
+$$('#ptable th[data-s]').forEach(th=>th.onclick=()=>{const k=th.dataset.s;if(sortKey===k)sortAsc=!sortAsc;else{sortKey=k;sortAsc=true;}renderParams();});
+renderParams();
+
+/* ---------- checklist ---------- */
+const CHECKS = [
+ ['vLLM 共 44 个 vllm: 前缀 Prometheus 指标，含类型/docstring/行号（脚本解析）','src','profile_facts.json'],
+ ['/metrics 由 FastAPI Mount + make_asgi_app(registry) 暴露','src','vllm/entrypoints/serve/instrumentator/metrics.py:56-80'],
+ ['控制台指标行含 Avg prompt/gen throughput、Running、Waiting、KV cache usage、Preemptions','src','loggers.py:283-330'],
+ ['TTFT/ITL/TPOT/e2e 直方图分别在 loggers.py:972/982/992/1002','src','vllm/v1/metrics/loggers.py'],
+ ['preemption 时 num_preemptions 自增并暴露为 num_preemptions/request_num_preemptions 指标','src','scheduler.py:2104,2143-2145; loggers.py:751,1052'],
+ ['max_num_batched_tokens 默认 2048、max_num_seqs 默认 128（ClassVar 常量）','src','config/scheduler.py:41-43,48,62'],
+ ['gpu_memory_utilization 未设时 1.0（扩展 KV）/0.92（否则）','inf','config/cache.py:238-249 注释'],
+ ['enable_mfu_metrics 默认 False，CLI flag --enable-mfu-metrics','src','config/observability.py:96; engine/arg_utils.py:1815'],
+ ['PerfStats 记录 per-GPU FLOPs/读/写字节；ExecutionContext 聚合 token*context','src','vllm/v1/metrics/perf.py:90-94,98-121'],
+ ['ProfilerConfig 字段默认值（25 字段）由脚本 AST 解析','src','params.json / vllm/config/profiler.py'],
+ ['delay/max/warmup/active/wait 语义与默认 0/0/0/5/0（脚本解析）','src','vllm/config/profiler.py:154-193'],
+ ['未配置 profiler 时 /start_profile 报 RuntimeError 并提示参数','src','gpu_worker.py:1707-1712'],
+ ['torch_profiler_dir 未设时 ProfilerConfig 校验报错','src','vllm/config/profiler.py:229-230'],
+ ['NCCL_PROFILER_PLUGIN 环境变量启用 profiler 插件','src','nccl/src/plugin/profiler.cc:477'],
+ ['NCCL profiler 插件版本 v1..v8 协商加载，v8 符号 ncclProfiler_v8','src','profiler.cc:30-37; profiler_v8.cc:12-16'],
+ ['插件初始化先于 proxy 线程；专用 profiler 线程随后创建','src','nccl/src/init.cc:1842-1843,2079'],
+ ['profiler inflight 上限 = MAXCHANNELS*MAX_PROFILER_EVENTS_PER_CHANNEL*4，超限 droppedOps','src','profiler.cc:48,1842'],
+ ['设备端用 %globaltimer 打点写 host-pinned 计数数组，仅 profilerMode 且 threadIdx.x==0','src','device/kernel_profiler.cuh:19-40,45-66'],
+ ['GPU→CPU 时钟校准：probe kernel + 线性拟合 cpu=cpuRef+slope*(gpu-gpuRef)','inf','profiler.cc:50-73 注释原话'],
+ ['NCCL profiler 事件类型 16 种、状态 32 种（脚本解析 nccl_profiler.h）','src','nccl_profiler.h + 数据结构表'],
+ ['NCCL 环境变量 50 个、DEFINE_NCCL_PARAM 21 条（脚本解析 src）','src','profile_facts.json'],
+ ['NCCL_ALGO/NCCL_PROTO 支持函数前缀映射语法（注释示例）','inf','src/tuning/cost_model.cc:15-28'],
+ ['未设 NCCL_ALGO/PROTO 时走 tuning 代价模型 ncclTuningCostModelSimModel','src','src/tuning/tuning.cc:353-357'],
+ ['NCCL 日志 NCCL_DEBUG/NCCL_DEBUG_SUBSYS/NCCL_DEBUG_FILE 定义与默认值','src','src/debug.cc:43,54,68,118'],
+ ['NCCL 参数导出工具 ncclparam.cc（-l 长格式 / -a 含私有）','src','src/param/ncclparam.cc'],
+ ['NCCL 诊断工具 p2p / ib_write_bw 位于 src/diagnostics','src','src/diagnostics/'],
+ ['CUPTI 8 类 activity 由 CuptiActivityApi.cpp 启用（脚本解析行号）','src','CuptiActivityApi.cpp:369-406'],
+ ['CUPTI 缓冲回调 cuptiActivityRegisterCallbacks + flushAll 刷尾','src','CuptiActivityApi.cpp:362,481,200,248,264'],
+ ['ChromeTraceLogger 写 traceEvents JSON，先 .tmp 再 rename','src','output_json.cpp:490,502,1130'],
+ ['Kineto 代码受 USE_KINETO 条件编译控制，未开启时导出报错','src','torch/csrc/profiler/kineto_shim.cpp:25,302'],
+ ['vllm bench 子命令 serve/latency/throughput/sweep/startup/forward/mm-processor（脚本解析）','src','entrypoints/cli/benchmark/*.py'],
+ ['cuda-samples 6_Performance 样例清单','src','cuda-samples/Samples/6_Performance/'],
+ ['decode bandwidth-bound、TP 通信可能成为瓶颈的归因判断','inf','基于机制推断，需用 NCCL/GPU 事件佐证'],
+ ['nsys/ncu/dcgmi/nvidia-smi 的实际输出与参数','unc','外部工具，未在本次源码扫描中核对'],
+ ['NCCL_PROFILER_PLUGIN 之外其他 NCCL 环境变量的默认数值（未注册为 DEFINE_NCCL_PARAM 的）','unc','仅提取到源码引用位置，默认值未在源码中确认'],
+];
+$('#checklist').innerHTML = CHECKS.map(([t,c,cite])=>`<div class="card" style="padding:9px 14px"><span class="tag ${c}">${c==='src'?'源码支撑':c==='inf'?'注释/推断':'未确认'}</span> ${t} <span class="cite">${cite}</span></div>`).join('');
+
+go('p-overview');
+</script>
+</body>
+</html>
