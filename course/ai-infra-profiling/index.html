@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Infra 性能 Profiling 实战课 · vLLM × PyTorch Kineto 采集链路</title>
+<style>
+:root{
+  --bg:#f7f8fa; --bg2:#ffffff; --bg3:#eef1f5; --fg:#1a2230; --fg2:#4a5568; --muted:#8a94a6;
+  --accent:#2563eb; --accent2:#7c3aed; --ok:#059669; --warn:#b45309; --bad:#dc2626;
+  --border:#dde3ec; --code-bg:#f1f3f7; --card-shadow:0 1px 4px rgba(20,30,50,.08);
+  --tag-src:#e7f6ef; --tag-src-fg:#067a52; --tag-inf:#fff4e0; --tag-inf-fg:#9a6200; --tag-unc:#fdeaea; --tag-unc-fg:#b91c1c;
+  --step-hl:#dbeafe; --gpu:#0e7490; --py:#3776ab; --cpp:#6b46c1;
+}
+html.dark{
+  --bg:#0f1420; --bg2:#171e2e; --bg3:#1f2739; --fg:#e6ebf4; --fg2:#b0bac9; --muted:#7c8798;
+  --accent:#60a5fa; --accent2:#a78bfa; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --border:#2a3450; --code-bg:#1c2438; --card-shadow:0 1px 6px rgba(0,0,0,.4);
+  --tag-src:#0e2e22; --tag-src-fg:#4ade80; --tag-inf:#2e2410; --tag-inf-fg:#fbbf24; --tag-unc:#301414; --tag-unc-fg:#f87171;
+  --step-hl:#1e3a5f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg);line-height:1.75;font-size:15px}
+a{color:var(--accent);text-decoration:none}
+.container{max-width:1080px;margin:0 auto;padding:0 16px}
+header.hero{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);color:#fff;padding:48px 0 36px}
+header.hero h1{font-size:26px;margin-bottom:10px}
+header.hero p{opacity:.92;max-width:820px}
+.badge-row{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.badge-row span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:99px;font-size:12px}
+nav.topnav{position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch}
+nav.topnav .container{display:flex;gap:4px;white-space:nowrap;padding:0 8px}
+nav.topnav a{padding:11px 13px;font-size:13.5px;color:var(--fg2);border-bottom:2px solid transparent;display:inline-block}
+nav.topnav a:hover,nav.topnav a.active{color:var(--accent);border-bottom-color:var(--accent)}
+main{padding:28px 0 80px}
+section.page{display:none;animation:fade .25s}
+section.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:21px;margin:26px 0 12px;padding-left:12px;border-left:4px solid var(--accent)}
+h3{font-size:17px;margin:20px 0 8px}
+h4{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0;color:var(--fg)}
+p.dim{color:var(--fg2)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:12px 0;box-shadow:var(--card-shadow)}
+.card.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.card.grid2{grid-template-columns:1fr}}
+.analogy{background:var(--bg3);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14px}
+.analogy b{color:var(--accent2)}
+code{background:var(--code-bg);border-radius:4px;padding:1px 6px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.88em}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.6}
+pre code{background:none;padding:0}
+.cite{font-family:Menlo,monospace;font-size:11.5px;color:var(--muted);background:var(--code-bg);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.tag.src{background:var(--tag-src);color:var(--tag-src-fg)}
+.tag.inf{background:var(--tag-inf);color:var(--tag-inf-fg)}
+.tag.unc{background:var(--tag-unc);color:var(--tag-unc-fg)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;background:var(--bg2);border-radius:8px;overflow:hidden}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg3);font-weight:600;position:sticky;top:0}
+tbody tr:hover{background:var(--bg3)}
+.small td,.small th{font-size:12.5px;padding:5px 8px}
+/* svg arch */
+.svgwrap{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px;margin:14px 0;overflow-x:auto}
+svg text{font-family:inherit}
+.node{cursor:pointer}
+.node:hover rect{stroke-width:2.5}
+/* stepper */
+.stepper-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+button{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:8px 16px;font-size:13.5px;cursor:pointer;font-family:inherit}
+button:hover{opacity:.9}
+button.ghost{background:var(--bg3);color:var(--fg);border:1px solid var(--border)}
+button.on{background:var(--accent2);color:#fff}
+.step-box{border-left:4px solid var(--accent);background:var(--bg2);border-radius:0 10px 10px 0;padding:14px 18px;margin:10px 0;min-height:120px}
+.step-num{font-size:12px;color:var(--muted);letter-spacing:1px}
+.step-title{font-size:16px;font-weight:700;margin:4px 0}
+.progressbar{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;margin:8px 0}
+.progressbar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{font-size:12px;padding:3px 11px;border-radius:99px;border:1px solid var(--border);background:var(--bg2);color:var(--fg2);cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=search]{width:100%;max-width:420px;padding:9px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--fg);font-size:14px;font-family:inherit;margin:8px 0}
+.theme-toggle{position:fixed;right:16px;bottom:16px;z-index:99;width:44px;height:44px;border-radius:50%;font-size:19px;box-shadow:var(--card-shadow)}
+footer{border-top:1px solid var(--border);padding:20px 0;color:var(--muted);font-size:12.5px;text-align:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--fg2);margin:10px 0}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:16px 0}
+.toc-grid a{display:block;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:13px 15px;color:var(--fg)}
+.toc-grid a:hover{border-color:var(--accent);transform:translateY(-2px);transition:.15s}
+.toc-grid .no{font-size:11px;color:var(--accent);font-weight:700}
+.toc-grid .ti{font-weight:600;font-size:14px}
+.toc-grid .ds{font-size:12px;color:var(--muted);margin-top:3px}
+.flow-arrow{color:var(--accent);font-weight:700}
+.timing{display:flex;flex-direction:column;gap:2px}
+.timing .lane{display:flex;align-items:center;gap:6px;height:26px}
+.lane .lab{width:150px;font-size:11.5px;color:var(--fg2);text-align:right;flex-shrink:0}
+.lane .bar{height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;white-space:nowrap;overflow:hidden}
+details{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+.warning{border-left:4px solid var(--warn);background:var(--bg3);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="container">
+    <h1>AI Infra 性能 Profiling 实战课 · 一条 trace 是怎么被采集出来的</h1>
+    <p>面向「会 C 和 Linux 命令行，但没接触过 profiler」的读者。拆解 vLLM 内置 profiler → torch.profiler → Kineto → CUPTI 的完整采集链路：一条 <code>curl /start_profile</code> 之后，GPU 上的 kernel 时间是怎么被记录、汇总、写成 Chrome Trace JSON 的。</p>
+    <div class="badge-row">
+      <span>基线：vLLM <code style="background:none">f282d186</code>（2026-12-29）</span>
+      <span>kineto <code style="background:none">ae1f4eb</code>（2026-09-24）</span>
+      <span>pytorch 稀疏克隆（torch/csrc/profiler + torch/profiler）</span>
+      <span>行号由脚本解析生成</span>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" id="topnav"><div class="container" id="navlist"></div></nav>
+
+<main class="container">
+
+<!-- ============ 0 全景 ============ -->
+<section class="page" id="p-overview">
+  <h2>全景架构图（节点可点击）</h2>
+  <p class="dim">先看整张地图再进细节。颜色区分层：<b style="color:var(--py)">Python 应用层</b> / <b style="color:var(--cpp)">PyTorch C++ 桥接层</b> / <b style="color:var(--gpu)">libkineto 采集层</b> / <b style="color:#9333ea">驱动层</b>。点击任意节点跳到对应章节。</p>
+  <div class="svgwrap"><svg id="archsvg" viewBox="0 0 1000 640" width="1000">
+    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="var(--muted)"/></marker></defs>
+    <style>
+      .lbox{fill:var(--bg3);stroke:var(--border);stroke-width:1.5;rx:8}
+      .ltext{fill:var(--fg);font-size:13px;font-weight:600}
+      .lsub{fill:var(--fg2);font-size:11px}
+      .edge{stroke:var(--muted);stroke-width:1.4;fill:none;marker-end:url(#arr)}
+    </style>
+    <!-- layer backgrounds -->
+    <rect x="20" y="20" width="960" height="70" fill="var(--bg3)" stroke="var(--border)" rx="10" opacity=".55"/>
+    <text x="30" y="40" class="lsub">① 用户 / HTTP 层（对外协议栈）</text>
+    <rect id="n-user" class="node" data-go="p-protocol"><rect x="60" y="48" width="220" height="34" class="lbox" rx="8"/><text x="170" y="70" text-anchor="middle" class="ltext">curl POST /start_profile</text></rect>
+    <rect id="n-api" class="node" data-go="p-protocol"><rect x="360" y="48" width="240" height="34" class="lbox" rx="8"/><text x="480" y="70" text-anchor="middle" class="ltext">FastAPI api_router.py</text></rect>
+
+    <rect x="20" y="110" width="960" height="130" fill="var(--bg3)" stroke="var(--border)" rx="10" opacity=".55"/>
+    <text x="30" y="130" class="lsub">② vLLM 引擎层（Python）</text>
+    <rect id="n-async" class="node" data-go="p-arch"><rect x="60" y="140" width="250" height="40" class="lbox" rx="8"/><text x="185" y="164" text-anchor="middle" class="ltext">AsyncLLM（前端进程）</text></rect>
+    <rect id="n-engine" class="node" data-go="p-arch"><rect x="380" y="140" width="240" height="40" class="lbox" rx="8"/><text x="500" y="164" text-anchor="middle" class="ltext">EngineCore（子进程）</text></rect>
+    <rect id="n-worker" class="node" data-go="p-arch"><rect x="690" y="140" width="250" height="40" class="lbox" rx="8"/><text x="815" y="164" text-anchor="middle" class="ltext">GPUWorker（每卡一个）</text></rect>
+    <rect id="n-wp" class="node" data-go="p-arch"><rect x="690" y="196" width="250" height="34" class="lbox" rx="8"/><text x="815" y="218" text-anchor="middle" class="ltext">WorkerProfiler（torch/proton/cuda）</text></rect>
+
+    <rect x="20" y="260" width="960" height="110" fill="var(--bg3)" stroke="var(--border)" rx="10" opacity=".55"/>
+    <text x="30" y="280" class="lsub">③ PyTorch profiler 层</text>
+    <rect id="n-tprof" class="node" data-go="p-main"><rect x="60" y="292" width="290" height="60" class="lbox" rx="8"/><text x="205" y="318" text-anchor="middle" class="ltext">torch.profiler.profile（Python）</text><text x="205" y="338" text-anchor="middle" class="lsub">schedule 状态机 / on_trace_ready</text></rect>
+    <rect id="n-shim" class="node" data-go="p-main"><rect x="420" y="292" width="270" height="60" class="lbox" rx="8"/><text x="555" y="318" text-anchor="middle" class="ltext">kineto_shim.cpp（C++ 桥）</text><text x="555" y="338" text-anchor="middle" class="lsub">prepareTrace / pushMarker / export</text></rect>
+    <rect id="n-coll" class="node" data-go="p-engine"><rect x="760" y="292" width="180" height="60" class="lbox" rx="8"/><text x="850" y="318" text-anchor="middle" class="ltext">collection.cpp</text><text x="850" y="338" text-anchor="middle" class="lsub">事件汇总为 KernelTime</text></rect>
+
+    <rect x="20" y="390" width="960" height="110" fill="var(--bg3)" stroke="var(--border)" rx="10" opacity=".55"/>
+    <text x="30" y="410" class="lsub">④ libkineto 层（采集引擎，C++）</text>
+    <rect id="n-ctrl" class="node" data-go="p-engine"><rect x="60" y="422" width="280" height="60" class="lbox" rx="8"/><text x="200" y="448" text-anchor="middle" class="ltext">ActivityProfilerController</text><text x="200" y="468" text-anchor="middle" class="lsub">ConfigLoader 配置驱动</text></rect>
+    <rect id="n-gap" class="node" data-go="p-engine"><rect x="420" y="422" width="280" height="60" class="lbox" rx="8"/><text x="560" y="448" text-anchor="middle" class="ltext">GenericActivityProfiler</text><text x="560" y="468" text-anchor="middle" class="lsub">startTrace / stopTrace / 事件缓冲</text></rect>
+    <rect id="n-out" class="node" data-go="p-protocol"><rect x="760" y="422" width="180" height="60" class="lbox" rx="8"/><text x="850" y="448" text-anchor="middle" class="ltext">output_json.cpp</text><text x="850" y="468" text-anchor="middle" class="lsub">ChromeTraceLogger</text></rect>
+
+    <rect x="20" y="520" width="960" height="100" fill="var(--bg3)" stroke="var(--border)" rx="10" opacity=".55"/>
+    <text x="30" y="540" class="lsub">⑤ 驱动 / 硬件层</text>
+    <rect id="n-cupti" class="node" data-go="p-cupti"><rect x="60" y="550" width="260" height="52" class="lbox" rx="8"/><text x="190" y="574" text-anchor="middle" class="ltext">CUPTI（NVIDIA 采集库）</text><text x="190" y="592" text-anchor="middle" class="lsub">cuptiActivityEnable 8 类事件</text></rect>
+    <rect class="node"><rect x="400" y="550" width="220" height="52" class="lbox" rx="8"/><text x="510" y="574" text-anchor="middle" class="ltext">GPU Kernel / Memcpy</text></rect>
+    <rect id="n-view" class="node" data-go="p-protocol"><rect x="700" y="550" width="240" height="52" class="lbox" rx="8"/><text x="820" y="574" text-anchor="middle" class="ltext">chrome://tracing / Perfetto</text><text x="820" y="592" text-anchor="middle" class="lsub">.pt.trace.json.gz</text></rect>
+    <!-- edges -->
+    <path class="edge" d="M280 65 L360 65"/><path class="edge" d="M600 65 C660 65 640 120 690 160"/>
+    <path class="edge" d="M500 180 L500 200 L640 213 L690 213" />
+    <path class="edge" d="M815 180 L815 196"/>
+    <path class="edge" d="M690 213 C500 240 300 260 205 292"/>
+    <path class="edge" d="M350 322 L420 322"/><path class="edge" d="M690 322 L760 322"/>
+    <path class="edge" d="M555 352 L555 422"/>
+    <path class="edge" d="M340 452 L420 452"/><path class="edge" d="M700 452 L760 452"/>
+    <path class="edge" d="M560 482 C400 510 250 520 190 550"/>
+    <path class="edge" d="M620 602 L700 602"/>
+  </svg></div>
+  <div class="legend"><span><span class="tag src">源码</span>= 源码明确实现</span><span><span class="tag inf">注释</span>= 源码注释说明</span><span><span class="tag unc">推断</span>= 推断（未逐行核对）</span></div>
+
+  <h3>一句话心智模型</h3>
+  <div class="analogy"><b>类比</b>：profiler 就像给一家 24 小时餐厅装「行车记录仪」。vLLM 是餐厅经理（决定什么时候开拍），torch.profiler 是摄影棚（管日程表：候场→暖场→正式录制），Kineto 是摄像机本身（真正按帧记录），CUPTI 是镜头（唯一能"看到" GPU 芯片内部的通道），Chrome Trace JSON 是冲洗出来的胶片（任何浏览器都能回放）。</div>
+  <div class="card"><b>技术定义</b>：profiling 是在<b>尽量低的侵入开销</b>下，把一段执行期内「谁在哪个设备上、跑了什么、花了多久」逐事件记录下来。vLLM 的方案 = 应用层注解（record_function）+ 设备层事件采集（CUPTI activity）+ 统一时间轴（ timestamp 对齐）+ 标准化导出（Chrome Trace JSON / TensorBoard）。完整术语见<a href="#" data-go="p-glossary">术语表</a>。</div>
+</section>
+
+<!-- ============ 1 整体架构 ============ -->
+<section class="page" id="p-arch">
+  <h2>① 整体架构与进程/线程模型</h2>
+  <h3>作用是什么</h3>
+  <p>vLLM 的 profiling 职责被切成三段：<b>前端进程</b>（AsyncLLM）只做 CPU trace 采样（tokenization、调度循环开销）；<b>EngineCore 子进程</b>做编排转发；<b>每张卡一个 GPUWorker</b> 持有真正的采集器（torch/proton/cuda 三选一）。这样 GPU 侧的重型采集不阻塞 HTTP 服务的 asyncio 事件循环。</p>
+  <h3>关键文件 · 结构体 · 函数</h3>
+  <table class="small"><thead><tr><th>符号</th><th>职责</th><th>引用</th></tr></thead><tbody>
+    <tr><td><code>WorkerProfiler</code>（ABC）</td><td>所有采集器的基类：start/step/stop 生命周期状态机 + <code>_lifecycle_lock</code></td><td><span class="cite">vllm/profiler/wrapper.py:36</span> <span class="tag src">源码</span></td></tr>
+    <tr><td><code>TorchProfilerWrapper</code></td><td>包装 <code>torch.profiler.profile</code>，输出 Chrome Trace</td><td><span class="cite">vllm/profiler/wrapper.py:228</span> <span class="tag src">源码</span></td></tr>
+    <tr><td><code>ProtonProfilerWrapper</code></td><td>包装 <code>triton.profiler</code>（Proton），输出 Hatchet 树 / Chrome Trace</td><td><span class="cite">vllm/profiler/wrapper.py:468</span> <span class="tag src">源码</span></td></tr>
+    <tr><td><code>CudaProfilerWrapper</code></td><td>只做 <code>cudaProfilerStart/Stop</code> + NVTX range，配合外部 Nsight</td><td><span class="cite">vllm/profiler/wrapper.py:682</span> <span class="tag src">源码</span></td></tr>
+    <tr><td><code>create_worker_profiler()</code></td><td>按 <code>ProfilerConfig.profiler</code> 分派工厂</td><td><span class="cite">vllm/profiler/wrapper.py:758</span> <span class="tag src">源码</span></td></tr>
+    <tr><td><code>create_frontend_profiler()</code></td><td>CPU-only 前端采集器，全 session 常开</td><td><span class="cite">vllm/profiler/wrapper.py:789</span> <span class="tag src">源码</span></td></tr>
+    <tr><td><code>AsyncLLM.profiler</code></td><td>前端采集器注入点</td><td><span class="cite">vllm/v1/engine/async_llm.py:251</span> <span class="tag src">源码</span></td></tr>
+    <tr><td><code>GPUWorker.profile()</code></td><td>worker 侧 start/stop 入口，首调时才创建 wrapper</td><td><span class="cite">vllm/v1/worker/gpu_worker.py:1702</span> <span class="tag src">源码</span></td></tr>
+    <tr><td><code>GPUWorker.annotate_profile()</code></td><td>每步调度注解（execute_model 内调用）</td><td><span class="cite">vllm/v1/worker/gpu_worker.py:1525,1664</span> <span class="tag src">源码</span></td></tr>
+  </tbody></table>
+  <h3>线程/进程模型</h3>
+  <p>采集器的 <code>start()/stop()</code> 用 <code>threading.Lock</code> 串行化——注释原话："Serializes start()/stop(), which AsyncLLM may call from different threads."（<span class="cite">vllm/profiler/wrapper.py:55-56</span> <span class="tag inf">注释</span>）。前端 profiler 的 start/stop 通过 <code>asyncio.to_thread</code> 扔到线程池，避免阻塞事件循环（<span class="cite">async_llm.py:1319,1325</span> <span class="tag src">源码</span>）。</p>
+  <h3>调用链</h3>
+  <p><code>AsyncLLM.start_profile</code> → (engine core 转发) → <code>GPUWorker.profile(is_start=True)</code> → <code>create_worker_profiler</code>（仅首次）→ <code>WorkerProfiler.start()</code>。同时 AsyncLLM 自己启动 <code>frontend profiler</code>。</p>
+  <h3>为什么这样设计</h3>
+  <p>① GPU worker 与前端进程分离是 vLLM V1 引擎既有架构，profiler 顺着它走最省事；② 三种 profiler 抽象成统一 <code>WorkerProfiler</code> 接口，使 NVIDIA（torch/cuda/proton）与昇腾/XPU 等平台可插拔（<code>_SUPPORTED_PROFILER_KINDS</code> 按平台 device_type 白名单，<span class="cite">wrapper.py:712-716</span> <span class="tag src">源码</span>）；③ 延迟启动/最大步数（delay/max_iterations）放在基类而不是 torch wrapper，因为三种采集器都需要。</p>
+  <h3>常见误区</h3>
+  <div class="warning">❶ 以为 profile 在 <code>AsyncLLM</code> 主进程里采 GPU 数据——GPU 采集在 worker 子进程/线程，trace 是每个 rank 各一份文件。❷ 以为装好 vLLM 就能 profile——必须显式传 <code>--profiler-config.profiler=torch --profiler-config.torch_profiler_dir=…</code>，否则 <code>/start_profile</code> 直接抛 RuntimeError（<span class="cite">gpu_worker.py:1707-1712</span> <span class="tag src">源码</span>）。❸ 把 <code>torch.profiler</code> 与 CUDA Graph replay 混为一谈——graph replay 时 kernel 是回放的，无 schedule 的 torch profiler 只能看到合并后的 replay 段（Proton 需要专门 capture-time session 做归属，<span class="cite">wrapper.py:580-599</span> <span class="tag src">源码</span>）。</div>
+</section>
+
+<!-- ============ 2 主流程 ============ -->
+<section class="page" id="p-main">
+  <h2>② 主流程 · 一条 trace 的采集生命周期（重点，篇幅×2）</h2>
+  <p class="dim">用下面的分步动画走一遍。先选「路径」：<b>快速路径</b>=无 schedule 全量采集（从 start 到 stop 全录）；<b>慢速路径</b>=schedule 分段采集（wait→warmup→active，数据更干净但要多走几步）。</p>
+  <div class="chip-row" id="pathchips">
+    <span class="chip on" data-path="fast">快速路径（无 schedule）</span>
+    <span class="chip" data-path="slow">慢速路径（wait/warmup/active）</span>
+  </div>
+  <div class="progressbar"><div id="pbar" style="width:0%"></div></div>
+  <div class="stepper-controls">
+    <button id="btn-prev">⬅ 上一步</button>
+    <button id="btn-next">下一步 ➡</button>
+    <button id="btn-auto">▶ 自动播放</button>
+    <button id="btn-speed" class="ghost">速度：1.6s</button>
+    <span style="font-size:12.5px;color:var(--muted)" id="stepcnt"></span>
+  </div>
+  <div class="step-box" id="stepbox"></div>
+  <div class="svgwrap"><svg id="timesvg" viewBox="0 0 960 250" width="960">
+    <text x="10" y="18" class="lsub" style="fill:var(--muted);font-size:12px">时间轴总览（每步会高亮对应区段）</text>
+    <style>.tl{stroke:var(--border)} .seg{opacity:.35;transition:opacity .2s} .seg.hot{opacity:1}</style>
+    <g id="tllanes"></g>
+  </svg></div>
+  <p class="dim">对应时序图的文字版（输入 → 处理 → 输出）：</p>
+  <pre><code>输入:  HTTP POST /start_profile {profile_prefix?, delay_iterations?, max_iterations?, profiler_kwargs?}
+处理:  AsyncLLM ──► EngineCore ──► 每卡 GPUWorker.profile(is_start=True)
+       └► TorchProfilerWrapper._start ─► torch.profiler.profile().start()
+            └► (C++) kineto_shim ─► libkineto prepareTrace/startTrace
+                 └► CuptiActivityApi.enableCuptiActivities  ← cuptiActivityEnable×N
+       每个引擎 step: annotate_profile → profiler.step() → CUPTI 缓冲持续入队
+输出:  HTTP POST /stop_profile → profiler.stop()
+       └► collection.cpp 汇总 ─► ChromeTraceLogger 写 traceEvents JSON
+            └► {torch_profiler_dir}/{prefix}_{rank}.pt.trace.json.gz
+                 └► chrome://tracing / Perfetto / TensorBoard 回放</code></pre>
+  <h3>主流程的六件事速查</h3>
+  <div class="card"><b>作用</b>：把「开采集→跑负载→关采集→落盘」做成对推理服务几乎无感的两段式开关。<br>
+  <b>关键函数</b>：<code>api_router.start_profile</code> <span class="cite">vllm/entrypoints/serve/profile/api_router.py:38</span>；<code>AsyncLLM.start_profile</code> <span class="cite">async_llm.py:1290</span>；<code>GPUWorker.profile</code> <span class="cite">gpu_worker.py:1702</span>；<code>TorchProfilerWrapper._start/_stop</code> <span class="cite">wrapper.py:405,415</span>；<code>profile.start_trace/stop_trace</code> <span class="cite">torch/profiler/profiler.py:586,637</span>。<br>
+  <b>关键参数</b>：<code>profile_prefix</code>（1-128 ASCII，<span class="cite">vllm/config/profiler.py:23</span>）、<code>delay_iterations</code>/<code>max_iterations</code>（运行期覆盖，<span class="cite">wrapper.py:103-125</span>）、schedule 三元组 wait/warmup/active（<span class="cite">config/profiler.py:174-193</span>）。<br>
+  <b>设计动机</b>：trace 文件动辄几百 MB，必须靠 delay/max/warmup 控制窗口；落盘放 stop 时一次性做，避免采集期 IO 抖动。<br>
+  <b>常见误区</b>：以为 warmup 期间零开销——warmup 是「采了但丢弃」，真正零开销的是 wait 阶段（<span class="cite">config/profiler.py:189-193</span> docstring 原话 "During wait, the profiler is completely off with zero overhead." <span class="tag inf">注释</span>）。</div>
+</section>
+
+<!-- ============ 3 配置层 ============ -->
+<section class="page" id="p-config">
+  <h2>③ 配置层 · ProfilerConfig</h2>
+  <h3>作用是什么</h3>
+  <p>一切 profiler 行为的单一事实来源：pydantic dataclass <code>ProfilerConfig</code>，启动时校验、随 <code>vllm_config</code> 广播到每个 worker，运行期只允许少量覆盖（prefix/delay/max/kwargs）。脚本解析出 <b>25 个字段</b>，完整表在<a href="#" data-go="p-params">参数手册</a>。</p>
+  <h3>关键文件</h3>
+  <p><span class="cite">vllm/config/profiler.py:66</span> <code>class ProfilerConfig</code>；校验器 <code>_validate_profiler_config</code> <span class="cite">config/profiler.py:204</span>。三类硬校验：① <code>torch_profiler_dir</code> 必须在 profiler=torch 时非空并转为绝对路径（URI 除外，如 <code>gs://</code>，<span class="cite">config/profiler.py:232-237</span> <span class="tag src">源码</span>）；② proton 专属字段只在 profiler=proton 时可设（<span class="cite">config/profiler.py:254-262</span>）；③ <code>proton_graph_attribution</code> 需要 <code>proton_data='tree'</code> 且 Triton ≥ 3.7（<span class="cite">config/profiler.py:272</span>、<span class="cite">wrapper.py:33,520</span>）。</p>
+  <h3>调用链</h3>
+  <p>CLI <code>--profiler-config.*</code> → ProfilerConfig 校验 → <code>vllm_config</code> 随引擎初始化分发 → GPUWorker 构造时 <code>validate_worker_profiler_config</code>（按平台二次校验，<span class="cite">wrapper.py:727</span>）→ 运行期 start_profile 覆盖经 <code>validate_profile_iteration_bounds</code>（<span class="cite">config/profiler.py:40</span>）。</p>
+  <h3>为什么这样设计 / 常见误区</h3>
+  <p>启动期把非法组合全部挡掉，是为了让运行期 API 只做轻量校验——trace 写到一半才报错是最糟的体验。误区：<code>capture_torch_profiler</code> 还能设但<b>已无效果</b>（docstring："Deprecated and has no effect"，<span class="cite">config/profiler.py:137-139</span> <span class="tag inf">注释</span>）。</p>
+  <details><summary>数据结构浏览器：WorkerProfiler 状态机字段</summary>
+    <table class="small"><thead><tr><th>字段</th><th>含义</th><th>引用</th></tr></thead><tbody>
+      <tr><td><code>_active</code></td><td>收到 start_profile 后置位（"被触发"），stop 后复位</td><td><span class="cite">wrapper.py:59</span> <span class="tag src">源码</span></td></tr>
+      <tr><td><code>_running</code></td><td>底层采集器真正在录（"运行中"），_start 成功才置位</td><td><span class="cite">wrapper.py:64,90</span> <span class="tag src">源码</span></td></tr>
+      <tr><td><code>_delay_iters</code> / <code>_active_iteration_count</code></td><td>延迟启动计数：第 N 个 step 才真正 start</td><td><span class="cite">wrapper.py:130-144</span> <span class="tag src">源码</span></td></tr>
+      <tr><td><code>_max_iters</code> / <code>_profiling_for_iters</code></td><td>达到上限自动 stop（走公开 stop() 而非 _call_stop，避免 _active 永远卡 True）</td><td><span class="cite">wrapper.py:151-163</span> <span class="tag src">源码</span></td></tr>
+      <tr><td><code>_lifecycle_lock</code></td><td>threading.Lock，串行化跨线程 start/stop</td><td><span class="cite">wrapper.py:56</span> <span class="tag src">源码</span></td></tr>
+      <tr><td><code>torch schedule</code> 状态</td><td>NONE → WARMUP → RECORD → RECORD_AND_SAVE（→ 循环），另有 DEVICE_STOPPED/PENDING_FINALIZE</td><td><span class="cite">torch/profiler/profiler.py:ProfilerAction</span> <span class="tag src">源码</span></td></tr>
+    </tbody></table>
+  </details>
+</section>
+
+<!-- ============ 4 协议与输出 ============ -->
+<section class="page" id="p-protocol">
+  <h2>④ 对外协议栈 · HTTP API 与 trace 输出格式</h2>
+  <h3>作用是什么</h3>
+  <p>两个入口一个出口。入口：OpenAI 兼容 server 上挂的 <code>POST /start_profile</code> 与 <code>POST /stop_profile</code>；出口：Chrome Trace JSON（gzip），Chrome/Perfetto/TensorBoard 通吃。</p>
+  <h3>入口细节</h3>
+  <pre><code>POST /start_profile   请求体(全部可选): {profile_prefix, delay_iterations, max_iterations, profiler_kwargs}
+POST /stop_profile    无请求体</code></pre>
+  <p>引用：<span class="cite">vllm/entrypoints/serve/profile/api_router.py:38-54</span> <span class="tag src">源码</span>。请求模型字段 <code>profile_prefix/profiler_kwargs</code> 定义于 <span class="cite">api_router.py:28-31</span>；prefix 校验规则 = 1-128 ASCII、字母数字开头、仅 <code>._-</code>（<span class="cite">config/profiler.py:23-37</span>）。trace 文件名 = <code>{prefix}_{rank后缀}.pt.trace.json[.gz]</code>，由 <code>GPUWorker.profile</code> 拼接（<span class="cite">gpu_worker.py:1722-1727</span> <span class="tag src">源码</span>），交给 <code>tensorboard_trace_handler(dir, worker_name, use_gzip)</code>（<span class="cite">wrapper.py:266-270</span>）。</p>
+  <h3>出口细节 · Chrome Trace JSON</h3>
+  <p>Kineto 侧由 <code>ChromeTraceLogger</code> 生成：先写 <code>{name}.tmp</code> 再原子 rename（<span class="cite">kineto/libkineto/src/output_json.cpp:502,1130</span> <span class="tag src">源码</span>），事件写入 <code>"traceEvents": [...]</code>（<span class="cite">output_json.cpp:490</span>），每条 activity 经 <code>handleActivity()</code>（<span class="cite">output_json.cpp:853</span>）。默认文件名兜底为 <code>/tmp/libkineto_activities_*.json</code>（<span class="cite">output_json.cpp:67</span>）。torch 侧再包一层：py 文件 + gz 压缩由 <code>tensorboard_trace_handler</code> 完成。</p>
+  <h3>为什么这样设计 / 误区</h3>
+  <p>Chrome Trace JSON 是事实标准（Chrome 自带查看器、Perfetto 可导入、TensorBoard profiler 插件兼容），一次采集多处回放。误区：① 以为 API 能换 profiler 类型——不能，类型与输出目录都是启动期定死的，运行期只能换名字/窗口/kwargs（<code>set_profiler_kwargs</code> 在 active 时直接忽略，<span class="cite">wrapper.py:340-342</span>）。② trace 打不开先看是不是忘了 gzip 解压（<code>use_gzip</code> 默认 True，<span class="cite">config/profiler.py:124</span>）。</p>
+</section>
+
+<!-- ============ 5 底层引擎 ============ -->
+<section class="page" id="p-engine">
+  <h2>⑤ 底层执行引擎 · libkineto 与 CUPTI</h2>
+  <h3>作用是什么</h3>
+  <p>真正「看到 GPU」的层。torch C++ 通过 <code>kineto_shim.cpp</code> 调 libkineto（编译宏 <code>USE_KINETO</code> 包住全部调用，<span class="cite">torch/csrc/profiler/kineto_shim.cpp:25</span> <span class="tag src">源码</span>），libkineto 通过 CUPTI 订阅 GPU 事件。CUPTI 是 NVIDIA 官方采集库——没有它，任何工具都拿不到 kernel 级时间。</p>
+  <h3>关键文件 · 调用链</h3>
+  <table class="small"><thead><tr><th>层</th><th>符号</th><th>引用</th></tr></thead><tbody>
+    <tr><td>torch C++</td><td><code>kineto_shim</code> 系列（prepareTrace/startTrace/stopTrace/export）</td><td><span class="cite">torch/csrc/profiler/kineto_shim.cpp</span> <span class="tag src">源码</span></td></tr>
+    <tr><td>libkineto 入口</td><td><code>libkineto_init(bool cpuOnly, bool logOnError)</code></td><td><span class="cite">kineto/libkineto/include/libkineto.h:39</span> <span class="tag src">源码</span></td></tr>
+    <tr><td>控制器</td><td><code>ActivityProfilerController</code> + <code>ActivityProfilerProxy::startTrace/stopTrace</code></td><td><span class="cite">libkineto/src/ActivityProfilerController.cpp:65</span>、<span class="cite">ActivityProfilerProxy.cpp:95,99</span> <span class="tag src">源码</span></td></tr>
+    <tr><td>执行体</td><td><code>GenericActivityProfiler::startTraceInternal/stopTraceInternal</code></td><td><span class="cite">libkineto/src/GenericActivityProfiler.cpp:617,627</span> <span class="tag src">源码</span></td></tr>
+    <tr><td>CUPTI 订阅</td><td><code>cuptiActivityRegisterCallbacks</code> + <code>enableCuptiActivities</code></td><td><span class="cite">libkineto/src/CuptiActivityApi.cpp:362,369-406</span> <span class="tag src">源码</span></td></tr>
+    <tr><td>输出</td><td><code>ChromeTraceLogger::handleTraceStart/handleActivity/handleTraceStop</code></td><td><span class="cite">libkineto/src/output_json.cpp:461,853</span> <span class="tag src">源码</span></td></tr>
+  </tbody></table>
+  <h3>订阅了哪 8 类事件（脚本从源码解析）</h3>
+  <div id="cupti-kinds"></div>
+  <h3>数据流（采集期）</h3>
+  <p>CUPTI 以<b>缓冲区回调</b>方式推送事件：libkineto 注册回调后，CUPTI 在缓冲满/flush 时交还记录 → <code>CuptiActivityApi</code> 解包成 <code>CuptiActivity</code> 结构 → <code>GenericActivityProfiler</code> 归入时间轴 → stop 时 <code>cuptiActivityFlushAll</code> 强制刷尾（<span class="cite">CuptiActivityApi.cpp:200,248,264,481</span> <span class="tag src">源码</span>）。CPU 侧 op 事件不经过 CUPTI：由 torch C++ <code>collection.cpp</code> 把 op/kernel/memcpy 关联后整体导出（<span class="cite">torch/csrc/profiler/collection.cpp</span> <span class="tag src">源码</span>；两者如何对齐 external correlation id 属<span class="tag inf">注释级</span>说明，<span class="cite">CuptiActivityApi.cpp:378 EXTERNAL_CORRELATION</span>）。</p>
+  <h3>为什么这样设计 / 误区</h3>
+  <p>CUPTI activity API 是异步缓冲制而非逐事件同步回调，为的是把采集开销压到驱动层旁路；libkineto 独立成库是为了同时服务 torch/ONNX runtime 等多方。误区：① <code>KINETO_CONFIG</code> 环境变量在 ConfigLoader 里是<b>配置文件路径</b>（<span class="cite">ConfigLoader.cpp:26</span>），不是 JSON 内容；② CPU-only 场景（无 CUDA）kineto 也能跑，只是不启用 CUPTI activities——<code>libkineto_init(cpuOnly,…)</code> 的存在（<span class="cite">libkineto.h:39</span>）即为此设计。</p>
+</section>
+
+<!-- ============ 6 高性能路径 ============ -->
+<section class="page" id="p-perf">
+  <h2>⑥ 高性能路径 / 低开销机制</h2>
+  <p class="dim">profiler 本身就要快——开销大会让测出来的东西失真。源码里靠四个机制压开销：</p>
+  <div class="card"><b>① 缓冲制采集，非同步拦截</b>：CUPTI activity 是驱动层异步缓冲（缓冲满回调），不阻塞 kernel 执行；CPU op 用轻量 timeline 时间戳而非全量栈。<span class="tag src">源码</span>（回调注册 <span class="cite">CuptiActivityApi.cpp:362</span>）</div>
+  <div class="card"><b>② 三态窗口控制</b>：wait 阶段 profiler 完全关闭零开销，warmup 采但丢，active 才真正记——把「预热噪声」（JIT 编译、CUDA graph 捕获、缓存冷启动）隔离在正式样本外。<span class="tag inf">注释</span>（<span class="cite">config/profiler.py:174-193</span>、<span class="cite">torch/profiler/profiler.py:1136-1141</span> docstring）</div>
+  <div class="card"><b>③ 注解按需生成</b>：worker 每步注解（上下文/生成请求数、roofline 指标）只在 <code>should_annotate</code> 且开了 CPU activity 时生成，否则 <code>nullcontext()</code> 直接跳过；细粒度 roofline 注解还要另开 <code>detailed_trace_annotation</code>。<span class="tag src">源码</span>（<span class="cite">wrapper.py:458-465</span>、<span class="cite">gpu_worker.py:1529-1539</span>）</div>
+  <div class="card"><b>④ Proton 影子上下文</b>：Proton 的 <code>shadow</code> context 只记显式 scope，比 <code>python</code> 模式（记 Python 调用栈）便宜得多；默认值就是 shadow。<span class="tag inf">注释</span>（<span class="cite">config/profiler.py:91-93</span>）</div>
+  <h3>CUDA Graph 与 profiling 的纠缠（易误解高发区）</h3>
+  <p>vLLM 为降低 launch 开销大量用 CUDA Graph：捕获一次、每步 replay。replay 时 kernel 参数固定，CPU 侧只有一次 graph launch——torch profiler 的 trace 里会看到一大段合并的 replay。Proton 的解法是在<b>捕获期</b>保持 session（<code>capture_cuda_graphs()</code>，<span class="cite">wrapper.py:580-599</span> <span class="tag src">源码</span>），靠 phase 推进把 capture 时记录的 kernel 归属到 replay（<code>proton_graph_attribution</code>，需 Triton ≥ 3.7 <span class="cite">wrapper.py:529-531</span>）。<span class="tag unc">推断</span>：torch profiler 无此机制，graph 归属依赖 CUPTI 的 graph-level activity 记录（未在本次核对范围逐行确认）。</p>
+</section>
+
+<!-- ============ 7 QoS ============ -->
+<section class="page" id="p-qos">
+  <h2>⑦ 资源控制 · 开销预算与采集窗口</h2>
+  <p>profiling 的 QoS 不是限流，而是「开销预算 + 窗口收敛」：</p>
+  <table class="small"><thead><tr><th>机制</th><th>做的事</th><th>引用</th></tr></thead><tbody>
+    <tr><td><code>delay_iterations</code></td><td>start_profile 后跳过 N 个引擎 step 再开录（躲开切换瞬间的尖峰）</td><td><span class="cite">wrapper.py:40-44,130-144</span> <span class="tag src">源码</span></td></tr>
+    <tr><td><code>max_iterations</code></td><td>最多录 N 个有效 step 自动停；到达时必须走公开 <code>stop()</code> 重置 <code>_active</code>，否则下次 start 被静默忽略——注释明确写了这个坑</td><td><span class="cite">wrapper.py:151-163</span> <span class="tag inf">注释</span></td></tr>
+    <tr><td><code>warmup/active/wait_iterations</code></td><td>schedule 周期：wait(关) → warmup(采而弃) → active(采并计费)，repeat=1 只跑一轮</td><td><span class="cite">wrapper.py:281-288</span> <span class="tag src">源码</span></td></tr>
+    <tr><td><code>ignore_frontend</code></td><td>关掉前端 CPU 采集；开了 delay/max 却不关前端会有整段高开销 trace，校验器会打 warning</td><td><span class="cite">config/profiler.py:147-152,218-222</span> <span class="tag inf">注释</span></td></tr>
+    <tr><td>前端豁免</td><td>前端 profiler 无 schedule、全 session 常开，因此用 replace 强制把 delay/max/warmup/wait 清零</td><td><span class="cite">wrapper.py:789-809</span> <span class="tag src">源码</span></td></tr>
+    <tr><td>warmup 不计入 max</td><td><code>_profiler_step()</code> 返回 False 表示 warmup 步，不计入 <code>_profiling_for_iters</code></td><td><span class="cite">wrapper.py:165-174,446-454</span> <span class="tag src">源码</span></td></tr>
+  </tbody></table>
+  <h3>常见误区</h3>
+  <div class="warning">❶ max_iterations=0 表示不限，不是「采 0 步」（<span class="cite">config/profiler.py:159-162</span>）。❷ delay/max 的默认值只作用于 API 覆盖前；每次 <code>start_profile</code> 不带参数就会回落到启动配置默认值（<span class="cite">wrapper.py:118-125</span>）。❸ schedule 的 active_iterations 默认 5 且 <code>ge=1</code>——它和 max_iterations 是两套计数，别混。</div>
+</section>
+
+<!-- ============ 8 运维 ============ -->
+<section class="page" id="p-ops">
+  <h2>⑧ 命令行与运维入口</h2>
+  <h3>启动期（决定能不能 profile）</h3>
+  <pre><code>vllm serve <model> \
+  --profiler-config.profiler=torch \
+  --profiler-config.torch_profiler_dir=/tmp/traces \
+  --profiler-config.warmup_iterations=2 \
+  --profiler-config.active_iterations=5        # 其他字段见参数手册</code></pre>
+  <p>未设置时 <code>/start_profile</code> 报错，报错文案直接给出上面的命令示例（<span class="cite">gpu_worker.py:1707-1712</span> <span class="tag src">源码</span>）。server 启动时会打印启用的 profiler 类型（<span class="cite">api_router.py:60-66</span> <span class="tag src">源码</span>）。</p>
+  <h3>运行期</h3>
+  <pre><code>curl -X POST http://host:port/start_profile \
+  -H 'Content-Type: application/json' \
+  -d '{"profile_prefix":"exp1", "delay_iterations":3, "max_iterations":8}'
+# ... 跑负载 ...
+curl -X POST http://host:port/stop_profile
+ls /tmp/traces   # exp1_rank*.pt.trace.json.gz</code></pre>
+  <h3>运维提示</h3>
+  <ul style="margin:8px 0 0 20px;color:var(--fg)">
+    <li>多卡 trace 每卡一份，文件名带 rank 后缀（<span class="cite">gpu_worker.py:1722</span> <span class="tag src">源码</span>）。</li>
+    <li>输出目录支持 <code>gs://</code>/<code>s3://</code> 等 URI（不转绝对路径），但 Proton 目录必须本地（<span class="cite">config/profiler.py:263-268</span> <span class="tag src">源码</span>）。</li>
+    <li>trace 里带 vLLM 版本元数据（start 后注入 <code>vllm_version</code>，且要等 Kineto 初始化完成后才注入——WAIT 期间是 no-op，<span class="cite">wrapper.py:380-402</span> <span class="tag inf">注释</span>）。</li>
+    <li>忘了 stop 也不怕：max_iterations 会兜底自动停；shutdown 时也会强制 stop（<span class="cite">wrapper.py:192-196</span>）。</li>
+  </ul>
+</section>
+
+<!-- ============ 9 构建/调试 ============ -->
+<section class="page" id="p-build">
+  <h2>⑨ 构建、测试与调试手段</h2>
+  <div class="card"><b>编译开关</b>：Kineto 相关代码全被 <code>#ifdef USE_KINETO</code> 包住（<span class="cite">torch/csrc/profiler/kineto_shim.cpp:25</span>）；没编译进去时导出 trace 会报 "Saving a trace requires using torch.profiler with Kineto support (USE_KINETO=1)"（<span class="cite">kineto_shim.cpp:302</span> <span class="tag src">源码</span>）。Perfetto 后端另有 <code>KINETO_HAS_PERFETTO</code>（<span class="cite">kineto_shim.cpp:325</span>）。CUPTI/ROCm 按平台条件编译（libkineto 内 Cupti vs Rocm 两套 profiler 并存）。</div>
+  <div class="card"><b>调试入口</b>：① <code>KINETO_LOG_LEVEL</code> 控制日志级别（<span class="cite">libkineto/src/Logger.cpp:61</span> <span class="tag src">源码</span>）；② <code>KINETO_CONFIG</code> 指定配置文件（<span class="cite">ConfigLoader.cpp:26</span>）；③ vLLM 侧日志有大量 info_once 提示（如 "Profiler stopped successfully."，<span class="cite">wrapper.py:98</span>）。④ 层级化分析可用 <code>vllm/profiler/layerwise_profile.py</code>（按模块树逐层统计，<span class="cite">vllm/profiler/layerwise_profile.py:31</span>）。</div>
+  <div class="card"><b>测试</b>：vLLM 仓库 tests 目录含 profiler 相关单测（<span class="tag unc">推断</span>：tests/profiler/，未在本次扫描中逐一核对文件名）；kineto 仓库自带 benchmarks/ 目录。验证 trace 正确性最直接的办法是拿 <code>chrome://tracing</code> 打开看 traceEvents 结构。</div>
+</section>
+
+<!-- ============ 参数手册 ============ -->
+<section class="page" id="p-params">
+  <h2>参数手册（25 字段 + schedule + 运行期覆盖）</h2>
+  <p class="dim">数据由脚本从 <span class="cite">vllm/config/profiler.py</span> AST 解析生成（含字段名/类型/默认值/docstring），非手抄。<b>筛选标准</b>：影响大=改变采集内容或正确性；常调=日常 profile 必碰；易误解=语义反直觉或有坑。</p>
+  <input type="search" id="psearch" placeholder="搜索参数名 / 说明…">
+  <div class="chip-row" id="pfilter">
+    <span class="chip on" data-f="all">全部</span>
+    <span class="chip" data-f="big">影响大</span>
+    <span class="chip" data-f="common">常调</span>
+    <span class="chip" data-f="trap">易误解</span>
+  </div>
+  <table class="small" id="ptable"><thead><tr>
+    <th data-s="name">参数 ▲▼</th><th>默认值</th><th data-s="cat">分类 ▲▼</th><th>说明（脚本提取 docstring + 补充）</th></tr></thead><tbody id="pbody"></tbody></table>
+</section>
+
+<!-- ============ 数据结构 ============ -->
+<section class="page" id="p-structs">
+  <h2>数据结构浏览器</h2>
+  <h3>ProfilerAction 状态机（torch.profiler，脚本解析自 <span class="cite">torch/profiler/profiler.py</span>）</h3>
+  <div class="svgwrap"><svg viewBox="0 0 900 150" width="900">
+    <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="var(--muted)"/></marker></defs>
+    <g font-size="13">
+      <rect x="20" y="55" width="100" height="36" class="lbox" rx="8"/><text x="70" y="78" text-anchor="middle">NONE</text>
+      <rect x="180" y="55" width="120" height="36" class="lbox" rx="8"/><text x="240" y="78" text-anchor="middle">WARMUP</text>
+      <rect x="360" y="55" width="110" height="36" class="lbox" rx="8"/><text x="415" y="78" text-anchor="middle">RECORD</text>
+      <rect x="530" y="55" width="180" height="36" class="lbox" rx="8"/><text x="620" y="78" text-anchor="middle">RECORD_AND_SAVE</text>
+      <path class="edge" d="M120 73 L180 73" style="marker-end:url(#a2)"/>
+      <path class="edge" d="M300 73 L360 73" style="marker-end:url(#a2)"/>
+      <path class="edge" d="M470 73 L530 73" style="marker-end:url(#a2)"/>
+      <path class="edge" d="M620 91 C620 130 240 135 240 91" style="marker-end:url(#a2)"/>
+      <text x="430" y="132" text-anchor="middle" class="lsub" style="fill:var(--muted);font-size:11px">repeat 循环回到 WARMUP（vLLM 固定 repeat=1，一轮即停）</text>
+      <text x="70" y="50" text-anchor="middle" class="lsub" style="fill:var(--muted);font-size:11px">零开销</text>
+      <text x="240" y="50" text-anchor="middle" class="lsub" style="fill:var(--muted);font-size:11px">采而弃</text>
+      <text x="415" y="50" text-anchor="middle" class="lsub" style="fill:var(--muted);font-size:11px">正式记录</text>
+      <text x="620" y="50" text-anchor="middle" class="lsub" style="fill:var(--muted);font-size:11px">记录+触发 on_trace_ready</text>
+    </g>
+  </svg></div>
+  <p class="dim">另有 <code>DEVICE_STOPPED</code> / <code>PENDING_FINALIZE</code> 两个终态附近的状态（脚本解析自 ProfilerAction 枚举）。schedule 函数签名：kw-only 参数 <code>wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0</code>（<span class="cite">torch/profiler/profiler.py:1134-1140</span> <span class="tag src">源码</span>）。</p>
+  <h3>CUPTI activity 类别 → trace 中长什么样</h3>
+  <div id="cupti-kinds2"></div>
+  <h3>WorkerProfiler 状态机字段</h3>
+  <p>见<a href="#" data-go="p-config">模块③</a>的数据结构浏览器。核心对偶：<code>_active</code>（API 已触发）vs <code>_running</code>（底层真在录）——两者解耦才允许 delay 启动与自动停止。</p>
+</section>
+
+<!-- ============ 术语表 ============ -->
+<section class="page" id="p-glossary">
+  <h2>术语表（中英对照）</h2>
+  <table class="small" id="gtable"><thead><tr><th>术语</th><th>英文</th><th>一句话解释</th></tr></thead><tbody>
+    <tr><td>性能剖析</td><td>Profiling</td><td>按事件记录一段执行期内谁在哪跑了多久；区别于只看总量的 benchmark。</td></tr>
+    <tr><td>追踪</td><td>Tracing</td><td>带时间轴的事件流（有先后、有嵌套），profile 的主要产出形态。</td></tr>
+    <tr><td>插桩</td><td>Instrumentation</td><td>往代码里埋采集点；vLLM 用 <code>record_function</code>/NVTX range 做应用级插桩。</td></tr>
+    <tr><td>活动记录</td><td>Activity</td><td>CUPTI 术语：一个 GPU 侧事件实例（kernel 启动、memcpy…）。</td></tr>
+    <tr><td>关联 ID</td><td>Correlation ID</td><td>把 CPU 侧 launch 与 GPU 侧 execution 配对的外部关联 id。</td></tr>
+    <tr><td>核函数</td><td>Kernel</td><td>GPU 上并行执行的最小计算单元。</td></tr>
+    <tr><td>内存拷贝</td><td>Memcpy</td><td>主机↔设备或设备内显式数据搬运。</td></tr>
+    <tr><td>计算图回放</td><td>CUDA Graph replay</td><td>预先捕获一串 kernel 后整体重放，降低 launch 开销。</td></tr>
+    <tr><td>预热步</td><td>Warmup</td><td>profiler 已开但数据丢弃的步，隔离一次性成本。</td></tr>
+    <tr><td>等待步</td><td>Wait</td><td>profiler 完全关闭的步，零开销。</td></tr>
+    <tr><td>有效步</td><td>Active</td><td>真正计入样本的步。</td></tr>
+    <tr><td>屋顶线模型</td><td>Roofline</td><td>算术强度 vs 性能上限的模型；vLLM 细粒度注解会算 sk/sqsq/sqsk 指标。</td></tr>
+    <tr><td>算术强度</td><td>Arithmetic Intensity</td><td>FLOPs / Bytes，决定算子是 compute-bound 还是 memory-bound。</td></tr>
+    <tr><td>计算受限/带宽受限</td><td>Compute-/Memory-bound</td><td>瓶颈在算力还是在访存带宽。</td></tr>
+    <tr><td>时间线</td><td>Timeline</td><td>Chrome Trace 的水平时间轴，lane = 线程/流。</td></tr>
+    <tr><td>轨道</td><td>Track / Lane</td><td>trace 里每行一条轨道（进程/线程/流）。</td></tr>
+    <tr><td>跨度</td><td>Span</td><td>带起止时间的事件区间；Kineto 内部用 TraceSpan 组织。</td></tr>
+    <tr><td>异步缓冲</td><td>Activity Buffer</td><td>CUPTI 攒一批事件再回调，摊薄采集开销。</td></tr>
+    <tr><td>设备时间</td><td>Device time</td><td>GPU 上实际执行时间（self_device_time_total）。</td></tr>
+    <tr><td>主机时间</td><td>CPU time</td><td>CPU 侧含 launch 的时间。</td></tr>
+    <tr><td>自时间</td><td>Self time</td><td>不含子调用的时间，定位热点用。</td></tr>
+    <tr><td>累计时间</td><td>Total time</td><td>含子调用的墙钟时间。</td></tr>
+    <tr><td>张量形状记录</td><td>Record shapes</td><td>profiler 记录算子输入 shape，便于 group_by_input_shape。</td></tr>
+    <tr><td>内存剖析</td><td>Memory profiling</td><td>记录分配/释放事件（profile_memory）。</td></tr>
+    <tr><td>调用栈</td><td>With stack</td><td>事件带 Python/C++ 栈，trace 可折叠。</td></tr>
+    <tr><td>每秒浮点数</td><td>FLOPS</td><td>每秒浮点运算数；with_flops 让 profiler 估算算子 FLOPs。</td></tr>
+    <tr><td>前缀</td><td>Profile prefix</td><td>trace 文件名前缀，本次采集的实验名。</td></tr>
+    <tr><td>前端剖析</td><td>Frontend profiling</td><td>AsyncLLM 进程的 CPU trace（tokenize/调度开销）。</td></tr>
+    <tr><td>哈切特树</td><td>Hatchet tree</td><td>Proton 的层级化性能树输出格式。</td></tr>
+    <tr><td>检查点采样</td><td>PC Sampling</td><td>Proton mode：指令级采样（需硬件支持）。</td></tr>
+    <tr><td>矩阵乘</td><td>GEMM</td><td>通用矩阵乘，LLM 里占比最大的算子家族。</td></tr>
+    <tr><td>引擎步</td><td>Engine step/iteration</td><td>vLLM 调度器的一次 schedule+execute 循环，delay/max 的计数单位。</td></tr>
+  </tbody></table>
+</section>
+
+<!-- ============ 自检 ============ -->
+<section class="page" id="p-check">
+  <h2>自检清单（逐条标注可信度）</h2>
+  <div id="checklist"></div>
+</section>
+
+</main>
+<footer>AI Infra 性能 Profiling 实战课 · 基线 vLLM f282d186 / kineto ae1f4eb · 结构化事实由脚本从源码解析生成 · <span id="y"></span></footer>
+<button class="theme-toggle ghost" id="tt" title="深浅色切换">🌙</button>
+
+<script>
+/* ================= data ================= */
+const PARAMS = [
+ {n:"profiler",d:"None",cat:["big","common"],x:"用哪种 profiler：torch / cuda / proton。None=禁用，/start_profile 将报错。",c:"vllm/config/profiler.py:69"},
+ {n:"torch_profiler_dir",d:'""',cat:["big","common"],x:"trace 输出目录，profiler=torch 时必填；转绝对路径，支持 gs:// s3:// 等 URI。",c:"vllm/config/profiler.py:76-79,224-237"},
+ {n:"torch_profiler_activities",d:"None",cat:["common"],x:"记录的 activity 列表（CPU/CUDA/PrivateUse1/XPU）。None=平台默认（cuda 平台为 CPU+CUDA）。",c:"vllm/config/profiler.py:81-85 + wrapper.py:703-707"},
+ {n:"warmup_iterations",d:"0",cat:["big","common","trap"],x:"warmup 步数：采而弃，滤掉 JIT 编译等一次性噪声。>0 才启用 schedule 模式。",c:"vllm/config/profiler.py:174-180"},
+ {n:"active_iterations",d:"5 (ge=1)",cat:["common","trap"],x:"schedule 模式下正式记录的步数。与 max_iterations 是两套计数。",c:"vllm/config/profiler.py:182-186"},
+ {n:"wait_iterations",d:"0",cat:["common"],x:"schedule 模式前导等待步：profiler 完全关闭零开销。",c:"vllm/config/profiler.py:188-193"},
+ {n:"delay_iterations",d:"0 (ge=0)",cat:["big","common","trap"],x:"start_profile 后跳过的引擎步数（API 可覆盖）。默认 0=立即开始。",c:"vllm/config/profiler.py:154-157 + wrapper.py:130-144"},
+ {n:"max_iterations",d:"0 (ge=0)",cat:["big","common","trap"],x:"最多录多少个有效 step 后自动停。0=不限。达到后必须走公开 stop() 复位 _active，否则下次 start 被静默忽略。",c:"vllm/config/profiler.py:159-162 + wrapper.py:151-163"},
+ {n:"torch_profiler_with_stack",d:"True",cat:["big","trap"],x:"记录调用栈。默认开（利于调试），开销敏感场景可关。",c:"vllm/config/profiler.py:116-119"},
+ {n:"torch_profiler_use_gzip",d:"True",cat:["common","trap"],x:"trace 存成 .gz。忘解压会以为文件损坏。",c:"vllm/config/profiler.py:124-125"},
+ {n:"torch_profiler_dump_cuda_time_total",d:"True",cat:["common"],x:"stop 时按 self_device_time_total 排序导出 Top 表（.profiler_out.txt，rank0 同时打印）。",c:"vllm/config/profiler.py:127-128 + wrapper.py:419-425"},
+ {n:"torch_profiler_with_flops",d:"False",cat:["common"],x:"估算算子 FLOPs。默认关（估算有开销且对部分算子不准）。",c:"vllm/config/profiler.py:121-122"},
+ {n:"torch_profiler_record_shapes",d:"False",cat:["common"],x:"记录张量 shape。CPU 平台 + 开启时按输入 shape 分组聚合。",c:"vllm/config/profiler.py:130-131 + wrapper.py:356-359"},
+ {n:"torch_profiler_with_memory",d:"False",cat:["common"],x:"记录分配/释放事件（显存/内存剖析）。",c:"vllm/config/profiler.py:133-135"},
+ {n:"detailed_trace_annotation",d:"False",cat:["big","trap"],x:"细粒度注解：按 context/generation 阶段算 roofline 指标（sk/sqsq/sqsk）。默认只注解请求数与 token 数。",c:"vllm/config/profiler.py:141-145 + gpu_worker.py:1539"},
+ {n:"ignore_frontend",d:"False",cat:["big","trap"],x:"关掉前端 CPU 采集。开 delay/max 而不关它会有整段高开销 trace（校验器会警告）。",c:"vllm/config/profiler.py:147-152,218-222"},
+ {n:"capture_torch_profiler",d:"False",cat:["trap"],x:"已废弃，无任何效果，未来移除。",c:"vllm/config/profiler.py:137-139,291-300"},
+ {n:"proton_profiler_dir",d:'""',cat:["common"],x:"Proton 输出目录；proton 模式必填且必须本地路径（不支持 URI）。",c:"vllm/config/profiler.py:87-89,259-268"},
+ {n:"proton_context",d:'"shadow"',cat:["common","trap"],x:"shadow=只记显式 scope（开销低）；python=记 Python 调用栈。",c:"vllm/config/profiler.py:91-93"},
+ {n:"proton_data",d:'"tree"',cat:["common"],x:"tree=Hatchet 层级树；trace=Chrome Trace。",c:"vllm/config/profiler.py:95-97"},
+ {n:"proton_graph_attribution",d:"False",cat:["big","trap"],x:"捕获期保持 session，把 CUDA graph replay 归属到 kernel。要求 Triton≥3.7 且 proton_data=tree。",c:"vllm/config/profiler.py:112-114 + wrapper.py:529-531"},
+ {n:"proton_output_format",d:"None",cat:["common"],x:"finalize 时格式：hatchet / hatchet_msgpack(≥3.7) / chrome_trace(需 trace)。None=随 proton_data 默认。",c:"vllm/config/profiler.py:108-110,283-289"},
+ {n:"proton_mode",d:"None",cat:["common"],x:"后端模式串，如 pcsampling；periodic_flushing(≥3.7)。",c:"vllm/config/profiler.py:102-103,548-551"},
+ {n:"proton_backend",d:"None",cat:["common"],x:"GPU 后端，None=自动选 CUPTI。",c:"vllm/config/profiler.py:99-100"},
+ {n:"proton_hook",d:"None",cat:["common"],x:"'triton' hook 增加 Triton launch 元数据。",c:"vllm/config/profiler.py:105-106"},
+ {n:"profile_prefix（运行期）",d:"None",cat:["common","trap"],x:"API 覆盖：trace 文件名前缀。1-128 ASCII，字母/数字开头，仅 . _ -。",c:"vllm/config/profiler.py:23-37 + api_router.py:28"},
+];
+const CATLABEL={big:"影响大",common:"常调",trap:"易误解"};
+const CUPTI=[
+ ["CUPTI_ACTIVITY_KIND_CONCURRENT_KERNEL","并发 kernel 执行记录",369+"(另 133)","主战场：vLLM 的 attention/GEMM kernel 都在这"],
+ ["CUPTI_ACTIVITY_KIND_RUNTIME","CUDA runtime API 调用",388,"对应 CPU 侧 cudaLaunchKernel 等，配 correlation"],
+ ["CUPTI_ACTIVITY_KIND_DRIVER","driver API 调用",395,"更底层的 cuXxx API"],
+ ["CUPTI_ACTIVITY_KIND_MEMCPY","显式内存拷贝",369,"H2D/D2H/设备内搬运"],
+ ["CUPTI_ACTIVITY_KIND_MEMSET","显存置零",372,"填充/清零"],
+ ["CUPTI_ACTIVITY_KIND_SYNCHRONIZATION","同步事件",385,"stream/event 等待与同步"],
+ ["CUPTI_ACTIVITY_KIND_EXTERNAL_CORRELATION","外部关联",378,"把 CPU 逻辑 span 与 GPU 记录配对"],
+ ["CUPTI_ACTIVITY_KIND_OVERHEAD","CUPTI 自身开销",406,"采集器自己的耗时，可检查失真"],
+];
+const STEPS = {
+ fast:[
+  {t:"用户发起 start_profile",b:"<code>curl -X POST /start_profile -d '{\"profile_prefix\":\"exp1\"}'</code>。请求体四字段全可选。路由直接调 engine_client.start_profile。<div class='cite'>vllm/entrypoints/serve/profile/api_router.py:38-46</div>",lane:[0,1]},
+  {t:"前端进程：AsyncLLM 启动前端 profiler",b:"AsyncLLM 收到 start_profile 后：① 若配置了前端采集，给前端 profiler set_output_name 后用 asyncio.to_thread 启动（不阻塞事件循环）；② 把请求经 EngineCore 扇出给所有 GPU worker。<div class='cite'>vllm/v1/engine/async_llm.py:1308-1325</div>",lane:[1,2]},
+  {t:"GPUWorker.profile(is_start=True)",b:"校验 profiler 已配置（否则 RuntimeError 并提示 --profiler-config 用法）；拼接 trace 名 <code>{prefix}_{rank后缀}</code>；首次调用时经工厂 create_worker_profiler 创建 wrapper（torch/proton/cuda 三选一）。<div class='cite'>vllm/v1/worker/gpu_worker.py:1702-1738</div>",lane:[2]},
+  {t:"WorkerProfiler.start() 拿锁、记录窗口参数",b:"_lifecycle_lock 串行化；若已 _active 则忽略重复请求；校验 delay/max 非负；delay=0 时立即 _call_start()。<div class='cite'>vllm/profiler/wrapper.py:103-128</div>",lane:[3]},
+  {t:"TorchProfilerWrapper._start：构造 torch.profiler.profile",b:"按配置生成 activities/schedule/record_shapes 等完整 kwargs，new 一个 torch.profiler.profile 并 .start()。无 schedule 时 Kineto 立即上线。<div class='cite'>vllm/profiler/wrapper.py:405-412</div>",lane:[4]},
+  {t:"（Python→C++）start_trace → _prepare_trace",b:"torch Python 层做最后准备：with_stack 转换、CPU op 采样器启动，然后调 C++ prepareTrace/startTrace。<div class='cite'>torch/profiler/profiler.py:586-636,1579</div>",lane:[4,5]},
+  {t:"kineto_shim → libkineto prepareTrace/startTrace",b:"全部被 #ifdef USE_KINETO 包住；经 ActivityProfilerProxy 到 GenericActivityProfiler.startTraceInternal。<div class='cite'>torch/csrc/profiler/kineto_shim.cpp:25；libkineto/src/ActivityProfilerProxy.cpp:95；GenericActivityProfiler.cpp:617</div>",lane:[5,6]},
+  {t:"enableCuptiActivities：向 CUPTI 订阅 8 类事件",b:"cuptiActivityRegisterCallbacks 注册缓冲回调后，逐类 cuptiActivityEnable：CONCURRENT_KERNEL/RUNTIME/DRIVER/MEMCPY/MEMSET/SYNCHRONIZATION/EXTERNAL_CORRELATION/OVERHEAD。<div class='cite'>libkineto/src/CuptiActivityApi.cpp:362-406</div>",lane:[6,7]},
+  {t:"注入版本元数据",b:"Kineto 已上线，vLLM 把 vllm_version 写进 trace metadata（带 schedule 时推迟到 WAIT 结束才注入）。<div class='cite'>vllm/profiler/wrapper.py:380-402</div>",lane:[3,4]},
+  {t:"采集期：每个引擎 step 一次注解",b:"execute_model 里 annotate_profile：先 profiler.step()（推进 delay/max 计数），再按 should_annotate 生成 context/generation 请求数注解；细粒度 roofline 需 detailed_trace_annotation。<div class='cite'>vllm/v1/worker/gpu_worker.py:1525-1664</div>",lane:[3,7]},
+  {t:"CUPTI 缓冲回调持续入队",b:"kernel 结束时驱动把 activity 记录写入缓冲，缓冲满回调 libkineto 解析入时间轴；全部是异步旁路，不阻塞推理。<div class='cite'>libkineto/src/CuptiActivityApi.cpp:362,248</div>",lane:[6,7]},
+  {t:"用户发起 stop_profile",b:"curl POST /stop_profile → 逐层扇出 → TorchProfilerWrapper._stop → torch profiler.stop()。<div class='cite'>api_router.py:51-54；wrapper.py:415-416</div>",lane:[0,4]},
+  {t:"stop_trace → 收集汇总",b:"torch C++ 把 CPU op 事件与 GPU activity 关联汇总为最终事件集。<div class='cite'>torch/profiler/profiler.py:637；torch/csrc/profiler/collection.cpp</div>",lane:[5,6]},
+  {t:"libkineto 刷尾 + 生成 Chrome Trace",b:"stopTraceInternal 后 cuptiActivityFlushAll 强制刷尾；ChromeTraceLogger 写 traceEvents JSON：先写 .tmp 再原子 rename。<div class='cite'>GenericActivityProfiler.cpp:627；CuptiActivityApi.cpp:481；output_json.cpp:461,490,502,1130</div>",lane:[6,8]},
+  {t:"落盘 + Top 表 + 打开查看",b:"文件 {prefix}_{rank}.pt.trace.json.gz 落到 torch_profiler_dir；若开 dump_cuda_time_total 另写按设备时间排序的 Top 表；chrome://tracing 或 Perfetto 打开回放。<div class='cite'>gpu_worker.py:1722-1727；wrapper.py:419-435</div>",lane:[8]},
+ ],
+ slow:[
+  {t:"前 4 步同快速路径（start_profile → wrapper.start）",b:"区别从第 5 步开始：配置了 warmup_iterations>0 或 wait_iterations>0 时，wrapper 会构造 torch.profiler.schedule。<div class='cite'>vllm/profiler/wrapper.py:281-288</div>",lane:[0,1,2,3]},
+  {t:"构造 schedule：wait→warmup→active，repeat=1",b:"vLLM 固定 skip_first=0、repeat=1 只跑一轮；schedule 签名 kw-only：wait/warmup/active/repeat=0/skip_first=0/skip_first_wait=0。<div class='cite'>wrapper.py:282-288；torch/profiler/profiler.py:1134-1140</div>",lane:[4]},
+  {t:"start() 后处于 WAIT：零开销",b:"schedule 首态 NONE（WAIT），profiler.profiler 为 None——Kineto 还没上线，此刻 add_metadata_json 是 no-op，所以版本注入推迟。<div class='cite'>wrapper.py:380-402</div>",lane:[4]},
+  {t:"每个引擎 step：profiler.step() 推进状态机",b:"annotate_profile 里每步调 wrapper.step() → _profiler_step() → torch profiler.step()；ProfilerAction 从 NONE→WARMUP→RECORD→RECORD_AND_SAVE。<div class='cite'>gpu_worker.py:1532；wrapper.py:446-454；torch/profiler/profiler.py:1647</div>",lane:[3,4]},
+  {t:"WARMUP：采而弃",b:"Kineto 已上线但数据丢弃；_profiler_step 返回 False，不计入 max_iterations 计数。warmup 剩余计数 = wait+warmup-1（start 已消费 step 0）。<div class='cite'>wrapper.py:314-321,446-454</div>",lane:[4,6]},
+  {t:"RECORD：正式记录",b:"数据入缓冲；_profiling_for_iters 递增，受 max_iterations 约束。<div class='cite'>wrapper.py:148-149</div>",lane:[6,7]},
+  {t:"RECORD_AND_SAVE：on_trace_ready 触发",b:"torch 调 on_trace_ready（默认 tensorboard_trace_handler）落盘；vLLM 固定 repeat=1，一轮完成即停，不会循环。<div class='cite'>torch/profiler/profiler.py:1759-1760；wrapper.py:287</div>",lane:[8]},
+  {t:"stop/超限自动停",b:"用户 stop 或 max_iterations 到限自动停（必须走公开 stop() 复位 _active）。后续 flush/写盘/Top 表同快速路径。<div class='cite'>wrapper.py:151-163,415-435</div>",lane:[4,8]},
+ ]
+};
+const CHECKS = [
+ ["ProfilerConfig 有 25 个配置字段，由脚本 AST 解析确认","src","params.json · vllm/config/profiler.py:66-302"],
+ ["ProfilerKind 三选一：torch/cuda/proton","src","vllm/config/profiler.py:14"],
+ ["CPU 平台仅支持 torch profiler；CUDA 平台支持 torch/cuda/proton","src","vllm/profiler/wrapper.py:712-716"],
+ ["未配置 profiler 时 /start_profile 抛 RuntimeError","src","vllm/v1/worker/gpu_worker.py:1707-1712"],
+ ["WorkerProfiler 用 threading.Lock 串行化跨线程 start/stop","src","vllm/profiler/wrapper.py:55-56"],
+ ["delay/max 窗口参数在每次 start 可被 API 覆盖","src","vllm/profiler/wrapper.py:103-125"],
+ ["max_iterations 到限走公开 stop() 以复位 _active（防静默忽略）","src","vllm/profiler/wrapper.py:156-162"],
+ ["前端 profiler 全 session 常开且强制清零窗口参数","src","vllm/profiler/wrapper.py:789-809"],
+ ["前端 profiler start/stop 走 asyncio.to_thread","src","vllm/v1/engine/async_llm.py:1319,1325"],
+ ["trace 文件名 = {prefix}_{rank后缀}，由 GPUWorker 拼接","src","vllm/v1/worker/gpu_worker.py:1722-1727"],
+ ["schedule 仅在 warmup>0 或 wait>0 时构造，repeat=1","src","vllm/profiler/wrapper.py:280-288"],
+ ["vLLM 版本注入要等 Kineto 初始化（WAIT 期 no-op）","inf","vllm/profiler/wrapper.py:380-402 注释"],
+ ["wait 阶段零开销 / warmup 采而弃","inf","vllm/config/profiler.py:174-193 docstring"],
+ ["ignore_frontend + delay/max 会警告高开销","inf","vllm/config/profiler.py:218-222"],
+ ["CUPTI 订阅 8 类 activity（CONCURRENT_KERNEL 等）","src","libkineto/src/CuptiActivityApi.cpp:369-406（脚本解析）"],
+ ["cuptiActivityRegisterCallbacks 注册缓冲回调","src","libkineto/src/CuptiActivityApi.cpp:362"],
+ ["stop 时 cuptiActivityFlushAll 强制刷尾","src","libkineto/src/CuptiActivityApi.cpp:200,248,264,481"],
+ ["ChromeTraceLogger 先写 .tmp 再原子 rename","src","libkineto/src/output_json.cpp:502,1130-1133"],
+ ["traceEvents JSON 是 Chrome Trace 格式","src","libkineto/src/output_json.cpp:490"],
+ ["默认 trace 文件名兜底 /tmp/libkineto_activities_*.json","src","libkineto/src/output_json.cpp:67"],
+ ["kineto_shim 全部被 USE_KINETO 条件编译包住","src","torch/csrc/profiler/kineto_shim.cpp:25"],
+ ["无 USE_KINETO 时导出报错文案","src","torch/csrc/profiler/kineto_shim.cpp:302"],
+ ["libkineto_init(cpuOnly, logOnError) 支持无 GPU 场景","src","libkineto/include/libkineto.h:39"],
+ ["KINETO_CONFIG 是配置文件路径环境变量","src","libkineto/src/ConfigLoader.cpp:26"],
+ ["KINETO_LOG_LEVEL 控制日志级别","src","libkineto/src/Logger.cpp:61"],
+ ["ProfilerAction 状态机含 NONE/WARMUP/RECORD/RECORD_AND_SAVE/DEVICE_STOPPED/PENDING_FINALIZE","src","torch/profiler/profiler.py（脚本解析）"],
+ ["schedule 为 kw-only：wait/warmup/active/repeat/skip_first/skip_first_wait","src","torch/profiler/profiler.py:1134-1140（脚本解析）"],
+ ["Proton graph 归属要求 Triton≥3.7","src","vllm/profiler/wrapper.py:33,529-531"],
+ ["Proton capture 期保持 session，用 phase 推进归属 replay","src","vllm/profiler/wrapper.py:580-599"],
+ ["torch profiler 的 CUDA graph replay 归属机制","unc","未在本次扫描中逐行确认（CUPTI graph activity 相关代码未核对）"],
+ ["CUPTI 缓冲回调的具体线程模型（回调线程 vs 采集线程）","unc","未在源码中确认"],
+ ["gpu_model_runner 与 gpu_worker 的职责分工细节","unc","本次扫描以 gpu_worker.py 为主，model_runner 侧未展开"],
+ ["layerwise_profile 的层级统计算法细节","unc","仅确认存在与用途，未逐行分析"],
+];
+/* ================= render ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$("#y").textContent=new Date().getFullYear();
+// nav
+const NAV=[["p-overview","全景"],["p-arch","① 架构"],["p-main","② 主流程"],["p-config","③ 配置"],["p-protocol","④ 协议/输出"],["p-engine","⑤ 引擎(CUPTI)"],["p-perf","⑥ 低开销"],["p-qos","⑦ QoS"],["p-ops","⑧ 运维"],["p-build","⑨ 构建/调试"],["p-params","参数手册"],["p-structs","数据结构"],["p-glossary","术语表"],["p-check","自检"]];
+$("#navlist").innerHTML=NAV.map(([id,t],i)=>`<a href="#${id}" data-nav="${id}" class="${i==0?'active':''}">${t}</a>`).join("");
+function go(id){$$(".page").forEach(p=>p.classList.remove("active"));$("#"+id).classList.add("active");$$("#navlist a").forEach(a=>a.classList.toggle("active",a.dataset.nav==id));window.scrollTo({top:0});}
+$$("#navlist a").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.nav)});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.preventDefault();go(g.dataset.go);}});
+// theme
+const tt=$("#tt");
+function setTheme(d){document.documentElement.classList.toggle("dark",d);tt.textContent=d?"☀️":"🌙";try{localStorage.setItem("prof-theme",d?"d":"l")}catch(e){}}
+tt.onclick=()=>setTheme(!document.documentElement.classList.contains("dark"));
+try{if(localStorage.getItem("prof-theme")=="d")setTheme(true);else if(matchMedia("(prefers-color-scheme:dark)").matches)setTheme(true);}catch(e){}
+// cupti tables
+const cuptiHTML=CUPTI.map(([k,d,l,note])=>`<tr><td><code>${k}</code></td><td>${d}</td><td><span class="cite">CuptiActivityApi.cpp:${l}</span></td><td>${note}</td></tr>`).join("");
+$("#cupti-kinds").innerHTML=`<table class="small"><thead><tr><th>Activity 类型</th><th>含义</th><th>启用行号</th><th>在 trace 里的角色</th></tr></thead><tbody>${cuptiHTML}</tbody></table><p class="dim" style="font-size:12px">行号由脚本从 CuptiActivityApi.cpp 正则解析（首次启用位置）。</p>`;
+$("#cupti-kinds2").innerHTML=`<table class="small"><thead><tr><th>Activity 类型</th><th>含义</th><th>启用行号</th><th>在 trace 里的角色</th></tr></thead><tbody>${cuptiHTML}</tbody></table>`;
+// params
+function renderParams(){
+  const q=$("#psearch").value.trim().toLowerCase();
+  const f=$("#pfilter .chip.on").dataset.f;
+  const rows=PARAMS.filter(p=>(f=="all"||p.cat.includes(f))&&(!q||(p.n+p.x).toLowerCase().includes(q)));
+  $("#pbody").innerHTML=rows.map(p=>`<tr><td><b>${p.n}</b><br><span class="cite">${p.c}</span></td><td><code>${p.d}</code></td><td>${p.cat.map(c=>`<span class="chip" style="cursor:default;font-size:11px">${CATLABEL[c]}</span>`).join("")}</td><td>${p.x}</td></tr>`).join("")||"<tr><td colspan=4>无匹配</td></tr>";
+}
+$("#psearch").oninput=renderParams;
+$$("#pfilter .chip").forEach(c=>c.onclick=()=>{$$("#pfilter .chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");renderParams();});
+renderParams();
+// sort params by name / cat
+const headers=$$("#ptable th[data-s]");
+headers.forEach(h=>h.style.cursor="pointer");
+headers.forEach(h=>h.onclick=()=>{
+  const key=h.dataset.s, asc=h.dataset.asc!=="1"; h.dataset.asc=asc?"1":"0";
+  const rows=[...$("#pbody").children].map(r=>({r,k:r.cells[key=="name"?0:2].textContent.trim()}));
+  rows.sort((a,b)=>asc?a.k.localeCompare(b.k,"zh"):b.k.localeCompare(a.k,"zh"));
+  rows.forEach(x=>$("#pbody").appendChild(x.r));
+  headers.forEach(x=>x.textContent=x.textContent.replace(/[▲▼]\s*$/,"")+(x==h?(asc?" ▲":" ▼"):""));
+});
+// checklist
+$("#checklist").innerHTML=CHECKS.map(([t,c,cite])=>`<div class="card" style="padding:10px 14px"><span class="tag ${c}">${c=="src"?"源码支撑":c=="inf"?"注释/推断":"未确认"}</span> ${t} <span class="cite">${cite}</span></div>`).join("");
+// stepper
+let path="fast", si=0, auto=null, spd=1600;
+const LANE_NAMES=["HTTP API","AsyncLLM 前端","EngineCore→Worker","WorkerProfiler 状态机","torch.profiler","kineto_shim C++","libkineto/CUPTI","GPU 采集缓冲","trace 落盘"];
+function renderLanes(){
+  const steps=STEPS[path], used=[...new Set(steps.flatMap(s=>s.lane))];
+  const H=26, top=30;
+  let html=`<line x1="150" y1="${top-8}" x2="940" y2="${top-8}" class="tl"/>`;
+  LANE_NAMES.forEach((n,i)=>{
+    if(!used.includes(i))return;
+    const y=top+i*H;
+    html+=`<text x="140" y="${y+12}" text-anchor="end" style="fill:var(--fg2);font-size:11px">${n}</text><line x1="150" y1="${y+6}" x2="940" y2="${y+6}" class="tl"/>`;
+    steps.forEach((s,si2)=>{
+      if(!s.lane.includes(i))return;
+      const x=160+si2*(760/Math.max(steps.length-1,1));
+      html+=`<rect class="seg" data-seg="${si2}" x="${x-14}" y="${y-2}" width="28" height="16" rx="4" fill="${i==7?'var(--gpu)':i>=5?'var(--cpp)':i>=4?'var(--py)':'var(--accent)'}"/><text x="${x}" y="${y+10}" text-anchor="middle" style="fill:#fff;font-size:9px">${si2+1}</text>`;
+    });
+  });
+  $("#tllanes").innerHTML=html;
+}
+function renderStep(){
+  const steps=STEPS[path], s=steps[si];
+  $("#stepbox").innerHTML=`<div class="step-num">STEP ${si+1} / ${steps.length} · ${path=="fast"?"快速路径":"慢速路径(schedule)"}</div><div class="step-title">${s.t}</div><div>${s.b}</div>`;
+  $("#pbar").style.width=((si+1)/steps.length*100)+"%";
+  $("#stepcnt").textContent=`共 ${steps.length} 步`;
+  $$("#timesvg .seg").forEach(e=>e.classList.toggle("hot",e.dataset.seg==si));
+}
+$("#btn-prev").onclick=()=>{si=Math.max(0,si-1);renderStep();};
+$("#btn-next").onclick=()=>{const n=STEPS[path].length;si=si+1>=n?(resetAuto(),0):si+1;renderStep();};
+function resetAuto(){if(auto){clearInterval(auto);auto=null;$("#btn-auto").textContent="▶ 自动播放";}}
+$("#btn-auto").onclick=()=>{
+  if(auto){resetAuto();return;}
+  $("#btn-auto").textContent="⏸ 暂停";
+  auto=setInterval(()=>{si=(si+1)%STEPS[path].length;renderStep();},spd);
+};
+$("#btn-speed").onclick=()=>{spd=spd==1600?800:spd==800?2600:1600;$("#btn-speed").textContent="速度："+spd/1000+"s";if(auto){resetAuto();$("#btn-auto").textContent="▶ 自动播放";}};
+$$("#pathchips .chip").forEach(c=>c.onclick=()=>{$$("#pathchips .chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");path=c.dataset.path;si=0;renderLanes();renderStep();});
+renderLanes();renderStep();
+// arch nodes click
+$$("#archsvg .node").forEach(n=>{if(n.dataset.go)n.addEventListener("click",()=>go(n.dataset.go));});
+go("p-overview");
+</script>
+</body>
+</html>
