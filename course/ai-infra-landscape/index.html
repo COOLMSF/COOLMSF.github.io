@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Infra 技术全景 · 交互版</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#0b1020;--bg2:#10192c;--card:#131d33;--line:#233250;--fg:#e9eef8;--muted:#8f9bb3;
+  --accent:#5b9cff;--accent2:#35c9a8;--warn:#ffb454;--track:#1b2740;
+}
+html[data-theme="light"]{
+  --bg:#f4f6fb;--bg2:#ffffff;--card:#ffffff;--line:#dfe6f2;--fg:#0f172a;--muted:#5a6577;
+  --accent:#2563eb;--accent2:#0f766e;--warn:#b45309;--track:#e8eef8;
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.68}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--accent);text-decoration:none}
+.hero{padding:46px 0 26px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.hero .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.back{font-size:13px;color:var(--muted)}
+.btn{background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+h1{font-size:30px;line-height:1.3;margin:0 0 10px;font-weight:600;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:760px;margin:0 0 20px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:150px}
+.chip b{display:block;font-size:20px;font-weight:600}
+.chip span{font-size:12px;color:var(--muted)}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.12em;color:var(--accent);margin:0 0 6px;text-transform:uppercase}
+h2{font-size:22px;margin:0 0 6px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 20px;max-width:820px}
+.stack{display:grid;grid-template-columns:300px 1fr;gap:16px}
+.layers{display:flex;flex-direction:column;gap:8px}
+.layer{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;font-size:14px}
+.layer:hover{border-color:var(--accent)}
+.layer.on{border-color:var(--accent);box-shadow:inset 2px 0 0 var(--accent)}
+.layer .tag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:1px 6px;flex:none}
+.layer .brief{color:var(--muted);font-size:12px;display:block;margin-top:2px}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.detail h3{margin:0 0 4px;font-size:20px}
+.detail .role{color:var(--muted);margin:0 0 14px}
+.block{margin:14px 0 0}
+.block .k{font-size:12px;color:var(--accent2);letter-spacing:.06em;margin-bottom:4px}
+.block p,.block ul{margin:0;color:var(--fg)}
+.block ul{padding-left:18px}
+.block li{margin:3px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h4{margin:0 0 12px;font-size:15px;font-weight:600}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:12px;color:var(--muted)}
+.field input,.field select{background:var(--bg2);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:7px 9px;font-size:14px;width:100%}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent)}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.preset{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.preset:hover{border-color:var(--accent);color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .l{font-size:12px;color:var(--muted)}
+.stat .v{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.stat .n{font-size:11px;color:var(--muted)}
+.verdict{margin-top:12px;background:var(--bg2);border-left:3px solid var(--warn);border-radius:8px;padding:12px 14px;font-size:13px}
+.verdict div+div{margin-top:6px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--track);margin:14px 0 6px}
+.bar span{display:block;height:100%}
+#barW{background:var(--accent)}
+#barK{background:var(--accent2)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.ladder{display:flex;flex-direction:column;gap:10px}
+.rung{display:grid;grid-template-columns:210px 1fr 92px;gap:10px;align-items:center;font-size:13px}
+.rung .name{color:var(--muted)}
+.rung .track{background:var(--track);border-radius:6px;height:22px;overflow:hidden}
+.rung .fill{height:100%;border-radius:6px;background:var(--accent);min-width:3px}
+.rung .fill.alt{background:var(--accent2)}
+.rung .val{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.funnel{display:flex;flex-direction:column;gap:8px}
+.fr{display:grid;grid-template-columns:230px 1fr 84px;gap:10px;align-items:center;font-size:13px}
+.fr .track{background:var(--track);border-radius:6px;height:24px;overflow:hidden}
+.fr .fill{height:100%;background:var(--accent);opacity:.85;border-radius:6px}
+.fr .val{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tcard .yr{font-size:12px;color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tcard h5{margin:4px 0 8px;font-size:15px}
+.tcard ul{margin:0;padding-left:16px;color:var(--muted);font-size:13px}
+.tcard li{margin:3px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.fcard h5{margin:0 0 6px;font-size:14px}
+.fcard p{margin:0;color:var(--muted);font-size:13px}
+.issues{margin:16px 0 0;padding-left:20px;color:var(--muted);font-size:13px}
+.issues li{margin:5px 0}
+.issues b{color:var(--fg);font-weight:600}
+footer{padding:28px 0 46px;color:var(--muted);font-size:13px}
+footer ul{padding-left:18px}
+@media(max-width:860px){
+  .stack,.grid,.cards{grid-template-columns:1fr}
+  .tl{grid-template-columns:1fr 1fr}
+  .fields{grid-template-columns:1fr 1fr}
+  h1{font-size:24px}
+  .rung{grid-template-columns:130px 1fr 78px}
+  .fr{grid-template-columns:140px 1fr 70px}
+}
+@media(max-width:520px){
+  .tl,.fields{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <a class="back" href="/post/ai-infra-landscape.html">← 返回文章：AI Infra 技术全景</a>
+      <button class="btn" id="themeBtn" type="button">切换浅色 / 深色</button>
+    </div>
+    <h1>AI Infra 技术全景 · 交互版</h1>
+    <p class="lead">六层栈 × 三堵墙 × 一个盖子。点开任意一层看它的核心矛盾；用计算器把权重墙、KV 墙、互连墙算成具体数字；再看清性能主战场为什么会逐层上移。</p>
+    <div class="chips">
+      <div class="chip"><b>320 KB</b><span>70B GQA 每 token 的 KV（FP16）</span></div>
+      <div class="chip"><b>≈ 48 tok/s</b><span>70B FP8 单流 decode 上限（H100）</span></div>
+      <div class="chip"><b>160×</b><span>HBM 带宽 ÷ 跨机单口带宽</span></div>
+      <div class="chip"><b>≈ 590</b><span>H100 FP8 的平衡点（FLOP/Byte）</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="stack">
+  <div class="wrap">
+    <p class="kicker">01 · 全局图</p>
+    <h2>六层栈：点一层，看它到底在解决什么</h2>
+    <p class="sub">下面三层（L1–L3）决定「最快能跑到多少、成本下限在哪」，上面三层（L4–L6）决定「能跑多满、稳不稳」。每层固定看五项：职责、核心矛盾、机制、度量、误判。</p>
+    <div class="stack">
+      <div class="layers" id="layerList"></div>
+      <div class="detail" id="layerDetail"></div>
+    </div>
+  </div>
+</section>
+
+<section id="calc">
+  <div class="wrap">
+    <p class="kicker">02 · 三堵墙</p>
+    <h2>计算器：输入模型与硬件，直接算出上限</h2>
+    <p class="sub">全部按单卡 HBM 内权重、忽略激活与通信、按 TDP 粗算能耗。数字是量级，不是实测；换硬件时把 HBM 带宽与峰值算力换成 datasheet 的值即可。</p>
+    <div class="grid">
+      <div class="panel">
+        <h4>参数</h4>
+        <div class="presets" id="presets"></div>
+        <div class="fields">
+          <div class="field"><label for="N">参数量 N（十亿）</label><input id="N" type="number" value="70" step="1" min="0.1"></div>
+          <div class="field"><label for="wbytes">权重精度</label><select id="wbytes"><option value="2">FP16（2 B）</option><option value="1" selected>FP8（1 B）</option><option value="0.5">FP4（0.5 B）</option></select></div>
+          <div class="field"><label for="L">层数 L</label><input id="L" type="number" value="80" step="1" min="1"></div>
+          <div class="field"><label for="kvh">KV 头数</label><input id="kvh" type="number" value="8" step="1" min="1"></div>
+          <div class="field"><label for="hd">头维度</label><input id="hd" type="number" value="128" step="8" min="8"></div>
+          <div class="field"><label for="kvb">KV 精度</label><select id="kvb"><option value="2" selected>FP16（2 B）</option><option value="1">FP8（1 B）</option></select></div>
+          <div class="field"><label for="kvOverride">每 token KV 覆盖（KB，0=按公式）</label><input id="kvOverride" type="number" value="0" step="1" min="0"></div>
+          <div class="field"><label for="ctx">上下文长度</label><input id="ctx" type="number" value="8192" step="1024" min="128"></div>
+          <div class="field"><label for="batch">并发（batch）</label><input id="batch" type="number" value="32" step="1" min="1"></div>
+          <div class="field"><label for="hbm">HBM 带宽（GB/s）</label><input id="hbm" type="number" value="3350" step="50" min="10"></div>
+          <div class="field"><label for="peak">峰值算力（TFLOPS 稠密）</label><input id="peak" type="number" value="1979" step="10" min="10"></div>
+          <div class="field"><label for="cap">单卡显存（GB）</label><input id="cap" type="number" value="80" step="1" min="8"></div>
+          <div class="field"><label for="tdp">单卡功耗（W，按 TDP）</label><input id="tdp" type="number" value="700" step="50" min="10"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>结果</h4>
+        <div class="stats">
+          <div class="stat"><div class="l">权重占用</div><div class="v"><span id="o-weight">–</span> <span class="n">GB</span></div></div>
+          <div class="stat"><div class="l">KV / token</div><div class="v"><span id="o-kv">–</span> <span class="n">KB</span></div><div class="n" id="o-kvnote"></div></div>
+          <div class="stat"><div class="l">一条序列的 KV</div><div class="v"><span id="o-kvseq">–</span> <span class="n">GB</span></div></div>
+          <div class="stat"><div class="l">单流 decode 上限</div><div class="v"><span id="o-single">–</span> <span class="n">tok/s</span></div><div class="n">忽略 KV，只读权重</div></div>
+          <div class="stat"><div class="l">每步搬运字节</div><div class="v"><span id="o-step">–</span> <span class="n">GB</span></div><div class="n">权重 + 并发 × KV</div></div>
+          <div class="stat"><div class="l">每步时延（带宽）</div><div class="v"><span id="o-steptime">–</span> <span class="n">ms</span></div><div class="n">计算约 <span id="o-compute">–</span> ms</div></div>
+          <div class="stat"><div class="l">聚合吞吐</div><div class="v"><span id="o-agg">–</span> <span class="n">tok/s</span></div></div>
+          <div class="stat"><div class="l">KV 带宽天花板</div><div class="v"><span id="o-ceil">–</span> <span class="n">tok/s</span></div><div class="n">与并发无关，只由上下文 × KV 决定</div></div>
+          <div class="stat"><div class="l">容量可容纳并发</div><div class="v"><span id="o-cap">–</span> <span class="n">条</span></div><div class="n">扣除权重与 4 GB 余量</div></div>
+          <div class="stat"><div class="l">每 token GPU 能耗</div><div class="v"><span id="o-j">–</span> <span class="n">J</span></div></div>
+          <div class="stat"><div class="l">平衡点（ridge）</div><div class="v"><span id="o-ridge">–</span> <span class="n">FLOP/B</span></div></div>
+          <div class="stat"><div class="l">单流延迟下限</div><div class="v"><span id="o-lat">–</span> <span class="n">ms/token</span></div><div class="n">每生成 1 个 token 至少读完权重一次</div></div>
+        </div>
+        <div class="bar"><span id="barW" style="width:90%"></span><span id="barK" style="width:10%"></span></div>
+        <div class="legend">
+          <span><i style="background:var(--accent)"></i>权重搬运</span>
+          <span><i style="background:var(--accent2)"></i>KV 搬运</span>
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ladder">
+  <div class="wrap">
+    <p class="kicker">03 · 互连</p>
+    <h2>带宽阶梯：并行切分的可行域由比值决定</h2>
+    <p class="sub">HBM 对 NVLink 是约 9 倍、对跨机单口是约 160 倍。因此张量并行必须待在 NVLink 域内；跨机只适合粗粒度并行与高频小消息。</p>
+    <div class="ladder">
+      <div class="rung"><span class="name">HBM（B200）</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="val">8 TB/s</span></div>
+      <div class="rung"><span class="name">NVLink 5（单卡单向）</span><div class="track"><div class="fill" style="width:11.3%"></div></div><span class="val">900 GB/s</span></div>
+      <div class="rung"><span class="name">800G 以太网（单口）</span><div class="track"><div class="fill alt" style="width:1.3%"></div></div><span class="val">100 GB/s</span></div>
+      <div class="rung"><span class="name">PCIe 5.0 x16</span><div class="track"><div class="fill alt" style="width:0.9%"></div></div><span class="val">64 GB/s</span></div>
+      <div class="rung"><span class="name">400G InfiniBand（单口）</span><div class="track"><div class="fill alt" style="width:0.7%"></div></div><span class="val">50 GB/s</span></div>
+      <div class="rung"><span class="name">本地 NVMe（PCIe 4.0 x4）</span><div class="track"><div class="fill alt" style="width:0.2%"></div></div><span class="val">7 GB/s</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="funnel">
+  <div class="wrap">
+    <p class="kicker">04 · 损耗</p>
+    <h2>算力是怎么一路被吃掉的</h2>
+    <p class="sub">从名义峰值到有效产出，每一层都拿走一截。区间是经验值，用来做检查清单，不是基准数据。</p>
+    <div class="funnel">
+      <div class="fr"><span>名义峰值</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="val">100%</span></div>
+      <div class="fr"><span>算子形状 / 访存 / 对齐</span><div class="track"><div class="fill" style="width:72%"></div></div><span class="val">60–85%</span></div>
+      <div class="fr"><span>并行通信与重计算</span><div class="track"><div class="fill" style="width:82%"></div></div><span class="val">70–95%</span></div>
+      <div class="fr"><span>调度与 batch 填充</span><div class="track"><div class="fill" style="width:75%"></div></div><span class="val">60–90%</span></div>
+      <div class="fr"><span>启动 / 失败 / 恢复 / 空闲</span><div class="track"><div class="fill" style="width:38%"></div></div><span class="val">25–50%</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="timeline">
+  <div class="wrap">
+    <p class="kicker">05 · 迁移</p>
+    <h2>主战场每 12–18 个月上移一层</h2>
+    <p class="sub">每一层都是「下一层被榨干」的结果；每次上移，瓶颈都从微架构变成系统行为，观测手段也必须换代：NCU → Kineto → 引擎指标 → 集群 tracing。</p>
+    <div class="tl">
+      <div class="tcard"><div class="yr">2023–24</div><h5>算子级</h5><ul><li>FlashAttention</li><li>融合算子</li><li>CUDA Graph</li></ul></div>
+      <div class="tcard"><div class="yr">2024–25</div><h5>引擎级</h5><ul><li>连续批处理</li><li>Chunked Prefill</li><li>前缀缓存 / 投机解码</li></ul></div>
+      <div class="tcard"><div class="yr">2025–26</div><h5>集群级</h5><ul><li>PD 分离</li><li>MoE EP / 通信重叠</li><li>KV 池化</li></ul></div>
+      <div class="tcard"><div class="yr">2026 →</div><h5>跨域与异构</h5><ul><li>超节点域 / 多 DC</li><li>异构编译栈</li><li>RL rollout 引擎</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="focus">
+  <div class="wrap">
+    <p class="kicker">06 · 焦点</p>
+    <h2>2026 的六个技术焦点与五道未解题</h2>
+    <div class="cards">
+      <div class="fcard"><h5>PD 分离 + KV 池化</h5><p>prefill 计算受限、decode 带宽受限，拆开后 KV 变成可搬运资产：带宽、一致性、驱逐策略都是新问题。</p></div>
+      <div class="fcard"><h5>MoE 的大规模 EP</h5><p>稀疏化把计算压低、把通信抬高；瓶颈不是每张卡算多少，而是最忙的那张卡等多久。</p></div>
+      <div class="fcard"><h5>FP4 与 KV 量化</h5><p>矛盾从「算得准不准」变成「误差怎么评估、怎么在长链条里补偿」。</p></div>
+      <div class="fcard"><h5>RL 后训练引擎</h5><p>长时、变长、抖动的 rollout 采样，与固定形状的训练更新争资源；调度目标换成吞吐与弹性。</p></div>
+      <div class="fcard"><h5>Scale-up 域扩张</h5><p>一个 NVLink 域从 72 卡走向数百卡，域内当一台机器、域外当网络的两套假设都会失效。</p></div>
+      <div class="fcard"><h5>可观测成为一等公民</h5><p>CUPTI/Kineto、DCGM、NCCL profiler 从调试工具变成生产线组件：没有统一时间轴就没有归因。</p></div>
+    </div>
+    <ul class="issues">
+      <li><b>显存容量墙</b>：长上下文、大权重、高并发三者不可兼得；offload 又被 PCIe 5.0 的 64 GB/s 卡死。</li>
+      <li><b>万卡可靠性</b>：故障率随规模线性增长，有效算力常年只有名义的七到九成。</li>
+      <li><b>尾延迟</b>：P99 ITL 由抢占、KV 驱逐、路由排队决定，不是 kernel 决定。</li>
+      <li><b>异构编程碎片化</b>：CUDA 生态 vs Triton/TileLang/TVM，叠加各家 ASIC 编译器成熟度。</li>
+      <li><b>网络长尾</b>：incast、PFC 风暴、多租户共享带宽，在万卡规模放大成全局抖动。</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>口径：硬件规格取自公开 datasheet；KV 与带宽推导为量级估算（忽略激活、通信、L2 缓存命中与实际 kernel 效率）。</p>
+    <ul>
+      <li><a href="/post/ai-infra-landscape.html">配套文章：AI Infra 技术全景 · 三堵墙、六层栈，与上移中的主战场</a></li>
+      <li><a href="/post/ai-infra-highperf-profile-course.html">AI Infra 高性能 Profile · NVIDIA GPU × NCCL × vLLM</a></li>
+      <li><a href="/post/vllm-tuning-guide.html">vLLM 调优思路 · 不同场景下的参数组合与依据</a></li>
+    </ul>
+  </div>
+</footer>
+</main>
+
+<script>
+(function(){
+  var layers = [
+    {k:'L6', name:'平台与可观测', brief:'多租户、调度、SLO、trace',
+     role:'把成百上千张卡池化、隔离、调度，并让问题可定位。',
+     conflict:'利用率 vs 稳定性：调度越激进（超卖、抢占、binpack），利用率越高，抖动越难控。',
+     mech:['拓扑感知 + gang scheduling：需要 NVLink 的任务放进同一超节点域，整组一起起停','多租户隔离：MIG / 时分复用 / 显存配额（带宽不总能被完美隔离）','三层可观测：DCGM → CUPTI/Kineto → 引擎指标 → 集群 tracing','可靠性：健康检查、慢节点识别、静默错误检测'],
+     measure:'排队时延、抢占率、SLO 达成率、慢节点率；看 P99 而不是均值。',
+     trap:'把「平均 GPU 利用率高」当成功——空转、等数据、等通信都会把数字填满。'},
+    {k:'L5', name:'训练与后训练', brief:'3D 并行、ZeRO/FSDP、重计算、RL rollout',
+     role:'让成百上千张卡协同完成一次参数更新，或一次 RL 的采样 + 更新循环。',
+     conflict:'显存墙 vs 扩展效率：装不下就要切，切了就要通信，通信多了扩展效率就掉。',
+     mech:['显存账本：混合精度 Adam 约 16 B/参——70B 模型约 1.1 TB，单卡装不下','3D 并行 + ZeRO/FSDP：切分顺序由带宽决定，最费通信的并行放最内层','重计算 / 激活检查点：用算力换显存','RL rollout：长时、变长、抖动的 decode 负载，和固定形状的训练更新争资源','容错：checkpoint 频率、异步 checkpoint、恢复时间占比'],
+     measure:'step time 分解（计算/通信/数据/空闲）、MFU、各 rank 的 straggler、恢复时间占比。',
+     trap:'MFU 低不等于 kernel 不行：可能来自通信占比、PP bubble、重计算或数据加载阻塞。'},
+    {k:'L4', name:'推理引擎', brief:'连续批处理、PagedAttention、PD 分离、投机解码',
+     role:'把请求流变成 GPU 上尽量填满的 batch，同时不违反 SLO。',
+     conflict:'prefill 是计算受限，decode 是带宽受限，两者的最优调度方向相反。',
+     mech:['连续批处理：以迭代为调度单位，每个 step 动态加入/移除请求','分块 prefill：把长 prompt 切块与 decode 混跑，牺牲一点 TTFT 换 ITL 稳定','分页显存与 KV 管理：PagedAttention 消除预分配碎片，前缀复用跳过重复计算','PD 分离：prefill 与 decode 分池，分别扩缩；代价是 KV 要跨实例搬运','并行策略：dense 走机内 TP，MoE 走 EP（依赖 all-to-all），DP 复制吃显存','投机解码：草稿 + 验证，用接受率换延迟，受草稿开销与验证 batch 制约'],
+     measure:'TTFT、ITL/TPOT、排队时间、prefill 时间、抢占次数、KV 占用率、前缀命中数；看 P99。',
+     trap:'把 max_num_seqs 拉满就能提吞吐——KV 不够会触发抢占与重算，延迟飙升、吞吐反降。'},
+    {k:'L3', name:'内核与通信库', brief:'FlashAttention、融合算子、Triton、NCCL/DeepEP',
+     role:'让 Tensor Core 吃饱，让通信藏进计算。',
+     conflict:'算还是搬：多数优化不是让计算变快，而是让该读的字节更少。',
+     mech:['融合与访存：FlashAttention 分块进片上 SRAM，避免把 N×N 矩阵写回 HBM','量化内核：按张量 / 按行 / 按块缩放的取舍，块级缩放换更细粒度','集合通信：ring/tree、LL/LL128/Simple 协议、NVLS、拓扑检测','通信重叠：TP 的 all-reduce 与反向融合、EP 的分层 all-to-all'],
+     measure:'Kineto kernel 时间线、NCCL profiler 事件（16 类）、通信/计算时间比。',
+     trap:'GPU 上 kernel 很满不是好事——如果都在等通信或做数据重排，越满越说明设计有问题。'},
+    {k:'L2', name:'运行时与驱动', brief:'Stream、CUDA Graph、显存分配器、CUPTI',
+     role:'把框架的意图变成 GPU 上的命令流，并尽量不留下空隙。',
+     conflict:'launch 开销 vs 灵活性：每次 launch 几微秒，而小 kernel 本身也只跑几微秒。',
+     mech:['Stream 与事件：多流并发的前提是流之间没有意外依赖','CUDA Graph：把上百个 kernel 固化成图回放，把 CPU 端 launch 开销摊到近零','缓存分配器：按块复用显存，碎片化会表现为「总量够但分配失败」','同步点：item()/cpu() 等隐式同步会把异步流水打断，变成时间线上的大 gap'],
+     measure:'CUPTI 活动追踪、timeline 上的 gap、开/关 CUDA Graph 的 kernel 间隔对比。',
+     trap:'kernel 时间之和约等于 step 时间——别忘了 gap、同步、拷贝和通信等待。'},
+    {k:'L1', name:'芯片与互连', brief:'HBM、NVLink、PCIe、RDMA、功耗',
+     role:'提供算力、带宽与拓扑。',
+     conflict:'标称峰值 vs 可兑现算力，折扣取决于形状与访存。',
+     mech:['Tensor Core 对 M/N/K 尺寸与对齐敏感，小矩阵与乱序 batching 会打折','HBM 容量卡并发、带宽卡延迟，两个指标不要混谈','拓扑：NVLink 域、NVSwitch、PCIe 归属、NUMA 决定数据走哪条路','功耗降频：满载机柜里拿不到标称算力，常见低 10%–20%'],
+     measure:'DCGM / nvidia-smi dmon 看利用率与降频；NCU 看 SM、Tensor Core、DRAM 字节；P2P 带宽实测。',
+     trap:'GPU-Util 没到 100% 不等于计算不受限——它只表示窗口内有没有 kernel 在执行。'}
+  ];
+
+  var listEl = document.getElementById('layerList');
+  var detEl = document.getElementById('layerDetail');
+  function renderDetail(i){
+    var d = layers[i];
+    var mech = d.mech.map(function(x){ return '<li>' + x + '</li>'; }).join('');
+    detEl.innerHTML =
+      '<h3>' + d.k + ' ' + d.name + '</h3>' +
+      '<p class="role">' + d.role + '</p>' +
+      '<div class="block"><div class="k">核心矛盾</div><p>' + d.conflict + '</p></div>' +
+      '<div class="block"><div class="k">关键机制</div><ul>' + mech + '</ul></div>' +
+      '<div class="block"><div class="k">怎么度量</div><p>' + d.measure + '</p></div>' +
+      '<div class="block"><div class="k">常见误判</div><p>' + d.trap + '</p></div>';
+  }
+  layers.forEach(function(d, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'layer' + (i === 2 ? ' on' : '');
+    b.innerHTML = '<span class="tag">' + d.k + '</span><span><span>' + d.name + '</span><span class="brief">' + d.brief + '</span></span>';
+    b.addEventListener('click', function(){
+      var all = listEl.querySelectorAll('.layer');
+      for (var j = 0; j < all.length; j++) all[j].classList.remove('on');
+      b.classList.add('on');
+      renderDetail(i);
+    });
+    listEl.appendChild(b);
+  });
+  renderDetail(2);
+
+  var $ = function(id){ return document.getElementById(id); };
+  var num = function(id){ var v = parseFloat($(id).value); return isNaN(v) ? 0 : v; };
+  function fmt(x, d){
+    if (!isFinite(x)) return '∞';
+    if (x >= 1000) return Math.round(x).toLocaleString('en-US');
+    if (d === undefined) d = 1;
+    return x.toFixed(d);
+  }
+
+  var presets = [
+    {name:'70B · GQA · FP8', v:{N:70,wbytes:1,L:80,kvh:8,hd:128,kvb:2,kvOverride:0,ctx:8192,batch:32,hbm:3350,peak:1979,cap:80,tdp:700}},
+    {name:'7B · MHA · FP16', v:{N:7,wbytes:2,L:32,kvh:32,hd:128,kvb:2,kvOverride:0,ctx:8192,batch:128,hbm:3350,peak:989,cap:80,tdp:700}},
+    {name:'70B · 32K 上下文', v:{N:70,wbytes:1,L:80,kvh:8,hd:128,kvb:2,kvOverride:0,ctx:32768,batch:8,hbm:3350,peak:1979,cap:80,tdp:700}},
+    {name:'70B · MLA 等效 KV', v:{N:70,wbytes:1,L:61,kvh:1,hd:128,kvb:2,kvOverride:68.6,ctx:8192,batch:32,hbm:3350,peak:1979,cap:80,tdp:700}},
+    {name:'70B · KV 量化 FP8', v:{N:70,wbytes:1,L:80,kvh:8,hd:128,kvb:1,kvOverride:0,ctx:8192,batch:32,hbm:3350,peak:1979,cap:80,tdp:700}}
+  ];
+  var pEl = document.getElementById('presets');
+  presets.forEach(function(p){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'preset'; b.textContent = p.name;
+    b.addEventListener('click', function(){
+      Object.keys(p.v).forEach(function(k){ $(k).value = p.v[k]; });
+      update();
+    });
+    pEl.appendChild(b);
+  });
+
+  function update(){
+    var N = num('N'), wbytes = num('wbytes'), L = num('L'), kvh = num('kvh'), hd = num('hd'), kvb = num('kvb');
+    var ov = num('kvOverride'), ctx = num('ctx'), batch = Math.max(1, Math.round(num('batch')));
+    var hbm = num('hbm'), peak = num('peak'), cap = num('cap'), tdp = num('tdp');
+
+    var W = N * wbytes;
+    var kvBytes, kvNote;
+    if (ov > 0) { kvBytes = ov * 1024; kvNote = '覆盖值（MLA 等效）'; }
+    else { kvBytes = 2 * L * kvh * hd * kvb; kvNote = '2 × L × kvh × hd × ' + kvb + ' B'; }
+    var kvKB = kvBytes / 1024;
+    var kvSeq = kvBytes * ctx / 1e9;
+    var stepGB = W + batch * kvSeq;
+    var stepMs = stepGB / hbm * 1000;
+    var single = W > 0 ? hbm / W : Infinity;
+    var agg = stepMs > 0 ? batch * 1000 / stepMs : Infinity;
+    var ceil = kvSeq > 0 ? hbm / kvSeq : Infinity;
+    var compMs = 2 * N * 1e9 * batch / (peak * 1e12) * 1000;
+    var capMax = kvSeq > 0 ? Math.floor((cap - W - 4) / kvSeq) : 0;
+    var jTok = agg > 0 ? tdp / agg : Infinity;
+    var ridge = peak * 1e12 / (hbm * 1e9);
+
+    $('o-weight').textContent = fmt(W, 1);
+    $('o-kv').textContent = kvKB >= 10 ? Math.round(kvKB) : kvKB.toFixed(1);
+    $('o-kvnote').textContent = kvNote;
+    $('o-kvseq').textContent = fmt(kvSeq, 2);
+    $('o-single').textContent = fmt(single, 1);
+    $('o-step').textContent = fmt(stepGB, 1);
+    $('o-steptime').textContent = fmt(stepMs, 1);
+    $('o-compute').textContent = fmt(compMs, 1);
+    $('o-agg').textContent = fmt(agg, 0);
+    $('o-ceil').textContent = fmt(ceil, 0);
+    $('o-cap').textContent = capMax > 0 ? capMax : 0;
+    $('o-j').textContent = jTok >= 100 ? fmt(jTok, 0) : jTok.toFixed(2);
+    $('o-ridge').textContent = fmt(ridge, 0);
+    $('o-lat').textContent = fmt(1000 / single, 1);
+
+    var shareK = stepGB > 0 ? batch * kvSeq / stepGB : 0;
+    var shareW = 1 - shareK;
+    $('barW').style.width = Math.max(0, shareW * 100).toFixed(1) + '%';
+    $('barK').style.width = Math.max(0, shareK * 100).toFixed(1) + '%';
+
+    var lines = [];
+    if (stepMs > compMs) {
+      lines.push('每步搬运 ' + fmt(stepGB, 1) + ' GB，带宽用时 ' + fmt(stepMs, 1) + ' ms，计算仅需 ' + fmt(compMs, 1) + ' ms → <b>显存带宽受限</b>。');
+    } else {
+      lines.push('计算用时 ' + fmt(compMs, 1) + ' ms ≥ 带宽用时 ' + fmt(stepMs, 1) + ' ms → 这一档 <b>算力受限</b>。');
+    }
+    if (shareK > 0.5) lines.push('这一档 KV 搬运已占每步字节的 ' + Math.round(shareK * 100) + '%，瓶颈是 KV 而不是权重。');
+    if (capMax < batch) lines.push('容量不足：按 ' + cap + ' GB 显存只放得下约 ' + (capMax > 0 ? capMax : 0) + ' 条并发，实际会先 OOM 或抢占 → 需要切分、量化或缩短上下文。');
+    if (agg > ceil * 0.95) lines.push('聚合吞吐已经贴住 KV 带宽天花板（' + fmt(ceil, 0) + ' tok/s），再拉并发也不会更快。');
+    if (agg < ceil * 0.6 && capMax >= batch) lines.push('离 KV 天花板还有余量：当前吞吐由权重搬运主导，加并发或在容量内摊薄权重仍有收益。');
+    $('verdict').innerHTML = lines.map(function(x){ return '<div>' + x + '</div>'; }).join('');
+  }
+
+  ['N','wbytes','L','kvh','hd','kvb','kvOverride','ctx','batch','hbm','peak','cap','tdp'].forEach(function(id){
+    $(id).addEventListener('input', update);
+    $(id).addEventListener('change', update);
+  });
+  update();
+
+  var btn = document.getElementById('themeBtn');
+  var saved = null;
+  try { saved = localStorage.getItem('ail-theme'); } catch(e) {}
+  if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('ail-theme', next); } catch(e) {}
+  });
+})();
+</script>
+</body>
+</html>
