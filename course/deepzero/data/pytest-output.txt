@@ -1,0 +1,69 @@
+/Users/cooldercoolder/WorkBuddy/2026-12-15-10-14-29/.venv-deepzero/lib/python3.13/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+.......................................................................F [ 37%]
+........................................................................ [ 50%]
+........................................................................ [ 62%]
+...........................................F............................ [ 75%]
+ss...........................sssssssss.................................. [ 87%]
+.....................................................................    [100%]
+=================================== FAILURES ===================================
+_______________ test_a_recycled_pid_is_not_the_original_process ________________
+
+    def test_a_recycled_pid_is_not_the_original_process():
+        pid = os.getpid()
+>       assert liveness.is_running(pid, "a-different-process") is False
+E       AssertionError: assert True is False
+E        +  where True = <function is_running at 0x11053fd80>(76868, 'a-different-process')
+E        +    where <function is_running at 0x11053fd80> = liveness.is_running
+
+tests/test_liveness.py:30: AssertionError
+___ TestRulesPathResolution.test_validate_and_process_resolve_the_same_path ____
+
+self = <test_semgrep_scanner.TestRulesPathResolution object at 0x1111eac10>
+tmp_path = PosixPath('/Users/cooldercoolder/git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11d5f86e0>
+
+    def test_validate_and_process_resolve_the_same_path(self, tmp_path, monkeypatch):
+        # the check that approves a run and the run itself must agree on where
+        # the rules live, otherwise a scan can start with no rules loaded.
+        # pin cwd so the cwd-relative "rules" resolves deterministically.
+        monkeypatch.chdir(tmp_path)
+        rules = tmp_path / "rules"
+        rules.mkdir()
+        (rules / "r.yaml").write_text("rules: []")
+        scanner = self._scanner("rules")
+        ctx = _ctx(tmp_path)
+    
+        validation = scanner.validate(ctx)
+        # [] when semgrep is installed, else only the "semgrep CLI not found" note
+        assert validation == [] or "semgrep CLI" in validation[0]
+>       assert scanner._resolve_rules_path(ctx) == rules.resolve()
+E       AssertionError: assert PosixPath('/Users/cooldercoolder/Git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0/rules') == PosixPath('/Users/cooldercoolder/git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0/rules')
+E        +  where PosixPath('/Users/cooldercoolder/Git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0/rules') = _resolve_rules_path(ProcessorContext(pipeline_dir=PosixPath('/Users/cooldercoolder/git/hexo/source/course/deepzero/.test-temp/1841df82dcf2...ressReporter object at 0x11d6ad770>, shutdown_event=None, conclude=<function _conclusion_not_available at 0x110553240>))
+E        +    where _resolve_rules_path = <processors.semgrep_scanner.semgrep_scanner.SemgrepScanner object at 0x11d2df610>._resolve_rules_path
+E        +  and   PosixPath('/Users/cooldercoolder/git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0/rules') = resolve()
+E        +    where resolve = PosixPath('/Users/cooldercoolder/git/hexo/source/course/deepzero/.test-temp/1841df82dcf24bceaab4b2f808d4fbaf/test_validate_and_process_reso0/rules').resolve
+
+/Users/cooldercoolder/Git/DeepZero/tests/test_semgrep_scanner.py:40: AssertionError
+=============================== warnings summary ===============================
+tests/test_cli.py::TestValidateCommand::test_a_pipeline_naming_a_processor_that_does_not_exist_fails
+  /Users/cooldercoolder/Git/DeepZero/tests/test_cli.py:35: DeprecationWarning: 'isolated_filesystem' is deprecated and will be removed in Click 9.0. Use 'tempfile.TemporaryDirectory' or pytest's 'tmp_path' fixture with absolute paths instead.
+    with runner.isolated_filesystem() as tmp:
+
+tests/test_cli.py::TestInitCommand::test_init_creates_pipeline
+  /Users/cooldercoolder/Git/DeepZero/tests/test_cli.py:71: DeprecationWarning: 'isolated_filesystem' is deprecated and will be removed in Click 9.0. Use 'tempfile.TemporaryDirectory' or pytest's 'tmp_path' fixture with absolute paths instead.
+    with runner.isolated_filesystem(temp_dir=tmp_path):
+
+tests/test_cli.py::TestInitCommand::test_init_existing_dir
+  /Users/cooldercoolder/Git/DeepZero/tests/test_cli.py:80: DeprecationWarning: 'isolated_filesystem' is deprecated and will be removed in Click 9.0. Use 'tempfile.TemporaryDirectory' or pytest's 'tmp_path' fixture with absolute paths instead.
+    with runner.isolated_filesystem(temp_dir=tmp_path):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_liveness.py::test_a_recycled_pid_is_not_the_original_process
+FAILED tests/test_semgrep_scanner.py::TestRulesPathResolution::test_validate_and_process_resolve_the_same_path
+2 failed, 560 passed, 11 skipped, 1 deselected, 3 warnings in 539.09s (0:08:59)

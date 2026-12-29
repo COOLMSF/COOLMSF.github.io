@@ -1,0 +1,2982 @@
+{
+  "schema": 1,
+  "repos": {
+    "knnlm": {
+      "folder": "/Users/cooldercoolder/git/knnlm",
+      "url": "https://github.com/urvashik/knnlm",
+      "commit": "8afab92bfcc8be28eccdf41fb82582a80977346e",
+      "date": "2021-06-07"
+    },
+    "ttt": {
+      "folder": "/Users/cooldercoolder/git/ttt-lm-pytorch",
+      "url": "https://github.com/test-time-training/ttt-lm-pytorch",
+      "commit": "cd831db10c8c9a0f6340f02da5613316a8a92b67",
+      "date": "2024-07-14"
+    },
+    "titans": {
+      "folder": "/Users/cooldercoolder/git/titans-pytorch",
+      "url": "https://github.com/lucidrains/titans-pytorch",
+      "commit": "35a549f137548d48aecc26e33c6f8a34a6efc97c",
+      "date": "2026-11-04"
+    },
+    "mamba": {
+      "folder": "/Users/cooldercoolder/git/mamba",
+      "url": "https://github.com/state-spaces/mamba",
+      "commit": "e9594ce1c732d97440f0332fdc43170a2294dbfa",
+      "date": "2026-07-23"
+    },
+    "rwkv": {
+      "folder": "/Users/cooldercoolder/git/RWKV-LM",
+      "url": "https://github.com/BlinkDL/RWKV-LM",
+      "commit": "2eebb381a6160837ac45896c60d6963ef3cda929",
+      "date": "2026-11-04"
+    },
+    "engram": {
+      "folder": "/Users/cooldercoolder/git/Engram",
+      "url": "https://github.com/deepseek-ai/Engram",
+      "commit": "fb7f84a21f91223715394a33a1dc24bbfb7f788e",
+      "date": "2026-01-14"
+    }
+  },
+  "anchors": {
+    "knnlm": {
+      "build_dstore.py": {
+        "ivf_pq": {
+          "line": 35,
+          "text": "index = faiss.IndexIVFPQ(quantizer, args.dimension,"
+        },
+        "nprobe": {
+          "line": 37,
+          "text": "index.nprobe = args.probe"
+        },
+        "batch_add": {
+          "line": 59,
+          "text": "index.add_with_ids(to_add.astype(np.float32), np.arange(start, end))"
+        }
+      },
+      "fairseq/knnlm.py": {
+        "memmap": {
+          "line": 33,
+          "text": "self.keys = np.memmap(args.dstore_filename+'_keys.npy', dtype=np.float16, mode='r', shape=(self.dstore_size, self.dimension))"
+        },
+        "index_search": {
+          "line": 66,
+          "text": "dists, knns = self.index.search(queries.detach().cpu().float().numpy(), self.k)"
+        },
+        "l2_recompute": {
+          "line": 82,
+          "text": "l2 = torch.sum((query_vecs - knns_vecs.detach())**2, dim=2)"
+        },
+        "target_aggregate": {
+          "line": 112,
+          "text": "yhat_knn_prob = torch.logsumexp(probs + index_mask, dim=-1).clone()"
+        }
+      },
+      "fairseq/sequence_scorer.py": {
+        "interpolate": {
+          "line": 110,
+          "text": "probs = combine_knn_and_vocab_probs("
+        },
+        "coeff": {
+          "line": 57,
+          "text": "coeffs[1] = np.log(coeff)"
+        },
+        "query": {
+          "line": 97,
+          "text": "queries = bd[1][self.args.knn_keytype]"
+        }
+      },
+      "fairseq/tasks/language_modeling.py": {}
+    },
+    "ttt": {
+      "ttt.py": {
+        "cache": {
+          "line": 515,
+          "text": "class TTTCache:"
+        },
+        "cache_fields": {
+          "line": 536,
+          "text": "self.ttt_params_dict = defaultdict(dict)"
+        },
+        "cache_update": {
+          "line": 575,
+          "text": "def update(self, py_tree, layer_idx, seq_len):"
+        },
+        "scan": {
+          "line": 431,
+          "text": "def scan(f, init, xs, out, checkpoint_group=0):"
+        },
+        "eta": {
+          "line": 776,
+          "text": "def get_eta(self, X, mini_batch_step_offset, mini_batch_size):"
+        },
+        "reshape": {
+          "line": 810,
+          "text": "def get_ttt_inputs(self, inputs, mini_batch_size, cache_params):"
+        },
+        "split_batch": {
+          "line": 858,
+          "text": "reminder_len = L % self.mini_batch_size"
+        },
+        "dual_condition": {
+          "line": 950,
+          "text": "use_dual_form = cache_params is None or mini_batch_size % self.mini_batch_size == 0"
+        },
+        "linear_update": {
+          "line": 987,
+          "text": "W1_last = W1_init - (last_eta_mini_batch * X1).transpose(-1, -2) @ grad_l_wrt_Z1"
+        },
+        "linear_scan": {
+          "line": 1053,
+          "text": "batch_params_dict, XQW_batch = scan("
+        },
+        "block": {
+          "line": 1276,
+          "text": "class Block(nn.Module):"
+        },
+        "generate_input": {
+          "line": 1551,
+          "text": "def prepare_inputs_for_generation("
+        },
+        "next_token": {
+          "line": 1561,
+          "text": "input_ids = input_ids[:, -1].unsqueeze(-1)"
+        }
+      },
+      "README.md": {
+        "official": {
+          "line": 9,
+          "text": "This is the official PyTorch model implementation of [Learning to (Learn at Test Time): RNNs with Expressive Hidden States](https://arxiv.org/abs/2407.04620)."
+        },
+        "tutorial": {
+          "line": 66,
+          "text": "**Note: This is a naive implementation of TTT layers for tutorial purposes.** This model can be trained using Huggingface Accelerate, or custom training loops. We have released our faster inference kernel and its speed benchmark [here](https://github.com/test-time-training/ttt-lm-kernels)."
+        },
+        "no_training": {
+          "line": 10,
+          "text": "We **do not recommend training** with this codebase, because it is written in pure PyTorch without any systems optimization, so training will be slow, especially when the per-device batch size is small."
+        }
+      }
+    },
+    "titans": {
+      "titans_pytorch/neural_memory.py": {
+        "state": {
+          "line": 48,
+          "text": "NeuralMemState = namedtuple('NeuralMemState', ["
+        },
+        "grad": {
+          "line": 412,
+          "text": "self.per_sample_grad_fn = vmap(grad_fn, in_dims = (0, 0, 0, 0))"
+        },
+        "surprise": {
+          "line": 739,
+          "text": "surprises = grads.mul(-1)"
+        },
+        "momentum": {
+          "line": 789,
+          "text": "momentum = self.assoc_scan(one_adaptive_momentum, momentum, prev = one_last_momentum) # momentum is S / surprise in the paper"
+        },
+        "decay": {
+          "line": 813,
+          "text": "update = self.assoc_scan(1. - decay_factor, update, prev = last_update, remove_prev = False)"
+        },
+        "retrieve": {
+          "line": 831,
+          "text": "def retrieve_memories("
+        },
+        "retrieve_call": {
+          "line": 901,
+          "text": "values = functional_call(self.memory_model, dict(weights), queries)"
+        },
+        "store": {
+          "line": 577,
+          "text": "def store_memories("
+        },
+        "boundary": {
+          "line": 1068,
+          "text": "weights = last_update"
+        }
+      },
+      "titans_pytorch/mac_transformer.py": {
+        "persistent": {
+          "line": 224,
+          "text": "self.persistent_memory = nn.Parameter(torch.zeros(2, heads, num_persist_mem_tokens, dim_head))"
+        },
+        "mac": {
+          "line": 472,
+          "text": "class MemoryAsContextTransformer(Module):"
+        },
+        "insert_memory": {
+          "line": 577,
+          "text": "mem = NeuralMemory("
+        },
+        "flex": {
+          "line": 747,
+          "text": "use_flex_attn = x.is_cuda and self.use_flex_attn and not disable_flex_attn"
+        },
+        "cache": {
+          "line": 815,
+          "text": "retrieved, next_neural_mem_cache = mem.forward("
+        }
+      },
+      "titans_pytorch/memory_models.py": {},
+      "README.md": {
+        "unofficial": {
+          "line": 7,
+          "text": "Unofficial implementation of [Titans](https://arxiv.org/abs/2501.00663) in Pytorch. Will also contain some explorations into architectures beyond their simple 1-4 layer MLP for the neural memory module, if it works well to any degree."
+        }
+      }
+    },
+    "mamba": {
+      "mamba_ssm/modules/mamba_simple.py": {
+        "forward": {
+          "line": 119,
+          "text": "def forward(self, hidden_states, inference_params=None):"
+        },
+        "step_entry": {
+          "line": 131,
+          "text": "out, _, _ = self.step(hidden_states, conv_state, ssm_state)"
+        },
+        "fast_condition": {
+          "line": 145,
+          "text": "if self.use_fast_path and causal_conv1d_fn is not None and inference_params is None:  # Doesn't support outputting the states"
+        },
+        "step": {
+          "line": 208,
+          "text": "def step(self, hidden_states, conv_state, ssm_state):"
+        },
+        "conv_fallback": {
+          "line": 216,
+          "text": "conv_state.copy_(torch.roll(conv_state, shifts=-1, dims=-1))  # Update state (B D W)"
+        },
+        "ssm_update": {
+          "line": 243,
+          "text": "ssm_state.copy_(ssm_state * dA + rearrange(x, \"b d -> b d 1\") * dB)"
+        },
+        "cache_alloc": {
+          "line": 255,
+          "text": "def allocate_inference_cache(self, batch_size, max_seqlen, dtype=None, **kwargs):"
+        },
+        "ssm_shape": {
+          "line": 264,
+          "text": "batch_size, self.d_model * self.expand, self.d_state, device=device, dtype=ssm_dtype"
+        },
+        "reset": {
+          "line": 291,
+          "text": "if initialize_states:"
+        }
+      },
+      "mamba_ssm/ops/selective_scan_interface.py": {
+        "cuda_check": {
+          "line": 26,
+          "text": "def _check_selective_scan_cuda():"
+        },
+        "scan_fn": {
+          "line": 118,
+          "text": "def selective_scan_fn(u, delta, A, B, C, D=None, z=None, delta_bias=None, delta_softplus=False,"
+        },
+        "reference": {
+          "line": 127,
+          "text": "def selective_scan_ref(u, delta, A, B, C, D=None, z=None, delta_bias=None, delta_softplus=False,"
+        },
+        "recurrence": {
+          "line": 175,
+          "text": "x = deltaA[:, :, i] * x + deltaB_u[:, :, i]"
+        },
+        "checkpoint": {
+          "line": 286,
+          "text": "if checkpoint_lvl >= 1:  # Will recompute conv1d_out and delta in the backward pass"
+        }
+      }
+    },
+    "rwkv": {
+      "RWKV-v7/rwkv_v7_demo.py": {
+        "gpt_mode": {
+          "line": 18,
+          "text": "This will load RWKV-7 \"Goose\" x070 and inference in GPT-mode (slower than RNN-mode for autoregressive generation)"
+        },
+        "cuda_switch": {
+          "line": 43,
+          "text": "USE_CUDA_KERNEL = True # False => UNOPTIMIZED, VERY SLOW"
+        },
+        "extension": {
+          "line": 139,
+          "text": "load(name=\"wkv7\", sources=[\"cuda/wkv7_op.cpp\", f\"cuda/wkv7.cu\"], is_python_module=False,"
+        },
+        "fallback_state": {
+          "line": 181,
+          "text": "state = torch.zeros((B, H, N, N), device=r.device, dtype=torch.float)"
+        },
+        "fallback_update": {
+          "line": 189,
+          "text": "state = state * w[: , t, :, None, :] + state @ aa @ bb + vv @ kk"
+        },
+        "learning_rate": {
+          "line": 277,
+          "text": "a = torch.sigmoid(self.a0 + (xa @ self.a1) @ self.a2) # a is \"in-context learning rate\""
+        },
+        "time_mix": {
+          "line": 209,
+          "text": "class RWKV_Tmix_x070(MyModule):"
+        },
+        "gpt_forward": {
+          "line": 361,
+          "text": "def forward(self, idx):"
+        }
+      },
+      "RWKV-v7/rwkv_v7_numpy.py": {
+        "state": {
+          "line": 102,
+          "text": "state = (np.zeros((N_LAYER, 2, N_EMBD), dtype=np.float32),"
+        },
+        "matrix_update": {
+          "line": 39,
+          "text": "S = S * w.mT - S @ kk * (kk*a).mT + v * k.mT"
+        },
+        "read": {
+          "line": 40,
+          "text": "y = S @ r"
+        },
+        "token_step": {
+          "line": 52,
+          "text": "def RWKV7(params, token, state):"
+        }
+      }
+    },
+    "engram": {
+      "engram_demo_v1.py": {
+        "config": {
+          "line": 39,
+          "text": "class EngramConfig:"
+        },
+        "hash": {
+          "line": 188,
+          "text": "class NgramHashMapping:"
+        },
+        "hash_mix": {
+          "line": 293,
+          "text": "head_hash = mix % mod"
+        },
+        "embedding": {
+          "line": 305,
+          "text": "class MultiHeadEmbedding(nn.Module):"
+        },
+        "gate": {
+          "line": 371,
+          "text": "gate = (normed_key * normed_query).sum(dim=-1) / math.sqrt(backbone_config.hidden_size)"
+        },
+        "attn_mock": {
+          "line": 383,
+          "text": "self.attn = lambda x:x"
+        },
+        "moe_mock": {
+          "line": 384,
+          "text": "self.moe  = lambda x:x"
+        },
+        "forward": {
+          "line": 326,
+          "text": "class Engram(nn.Module):"
+        }
+      },
+      "README.md": {
+        "official": {
+          "line": 32,
+          "text": "This repository contains the official implementation for the paper: **[Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models](Engram_paper.pdf)**."
+        },
+        "conditional_memory": {
+          "line": 34,
+          "text": "> **Abstract:** While Mixture-of-Experts (MoE) scales capacity via conditional computation, Transformers lack a native primitive for knowledge lookup. To address this, we explore **conditional memory** as a complementary sparsity axis, instantiated via **Engram**, a module that modernizes classic $N$-gram embeddings for $\\mathcal{O}(1)$ lookup."
+        },
+        "demo": {
+          "line": 89,
+          "text": "> ⚠️ **Note:** The provided code is a demonstration version intended to illustrate the data flow. It mocks standard components (like Attention/MoE/mHC) to focus on the Engram module."
+        }
+      }
+    }
+  },
+  "parameters": {
+    "knnlm": {
+      "build_dstore": [
+        {
+          "name": "--dstore_mmap",
+          "default": "(必填/None)",
+          "line": 9,
+          "type": "str"
+        },
+        {
+          "name": "--dstore_size",
+          "default": "(必填/None)",
+          "line": 10,
+          "type": "int"
+        },
+        {
+          "name": "--dimension",
+          "default": "1024",
+          "line": 11,
+          "type": "int"
+        },
+        {
+          "name": "--dstore_fp16",
+          "default": "False",
+          "line": 12,
+          "type": ""
+        },
+        {
+          "name": "--seed",
+          "default": "1",
+          "line": 13,
+          "type": "int"
+        },
+        {
+          "name": "--ncentroids",
+          "default": "4096",
+          "line": 14,
+          "type": "int"
+        },
+        {
+          "name": "--code_size",
+          "default": "64",
+          "line": 15,
+          "type": "int"
+        },
+        {
+          "name": "--probe",
+          "default": "8",
+          "line": 16,
+          "type": "int"
+        },
+        {
+          "name": "--faiss_index",
+          "default": "(必填/None)",
+          "line": 17,
+          "type": "str"
+        },
+        {
+          "name": "--num_keys_to_add_at_a_time",
+          "default": "1000000",
+          "line": 18,
+          "type": "int"
+        },
+        {
+          "name": "--starting_point",
+          "default": "(必填/None)",
+          "line": 20,
+          "type": "int"
+        }
+      ],
+      "LanguageModelingTask": [
+        {
+          "name": "--knn-keytype",
+          "default": "None",
+          "line": 93,
+          "type": "str"
+        },
+        {
+          "name": "--probe",
+          "default": "8",
+          "line": 95,
+          "type": "int"
+        },
+        {
+          "name": "--k",
+          "default": "1024",
+          "line": 97,
+          "type": "int"
+        },
+        {
+          "name": "--dstore-size",
+          "default": "103227021",
+          "line": 99,
+          "type": "int"
+        },
+        {
+          "name": "--dstore-filename",
+          "default": "None",
+          "line": 101,
+          "type": "str"
+        },
+        {
+          "name": "--indexfile",
+          "default": "None",
+          "line": 103,
+          "type": "str"
+        },
+        {
+          "name": "--lmbda",
+          "default": "0.0",
+          "line": 105,
+          "type": "float"
+        },
+        {
+          "name": "--knn-sim-func",
+          "default": "None",
+          "line": 107,
+          "type": "str"
+        },
+        {
+          "name": "--faiss-metric-type",
+          "default": "'l2'",
+          "line": 109,
+          "type": "str"
+        },
+        {
+          "name": "--dstore-fp16",
+          "default": "False",
+          "line": 113,
+          "type": ""
+        },
+        {
+          "name": "--move-dstore-to-mem",
+          "default": "False",
+          "line": 115,
+          "type": ""
+        }
+      ]
+    },
+    "ttt": {
+      "TTTConfig": [
+        {
+          "name": "vocab_size",
+          "default": "32000",
+          "line": 151,
+          "type": ""
+        },
+        {
+          "name": "hidden_size",
+          "default": "2048",
+          "line": 152,
+          "type": ""
+        },
+        {
+          "name": "intermediate_size",
+          "default": "5504",
+          "line": 153,
+          "type": ""
+        },
+        {
+          "name": "num_hidden_layers",
+          "default": "24",
+          "line": 154,
+          "type": ""
+        },
+        {
+          "name": "num_attention_heads",
+          "default": "32",
+          "line": 155,
+          "type": ""
+        },
+        {
+          "name": "hidden_act",
+          "default": "'silu'",
+          "line": 156,
+          "type": ""
+        },
+        {
+          "name": "max_position_embeddings",
+          "default": "2048",
+          "line": 157,
+          "type": ""
+        },
+        {
+          "name": "initializer_range",
+          "default": "0.02",
+          "line": 158,
+          "type": ""
+        },
+        {
+          "name": "rms_norm_eps",
+          "default": "1e-06",
+          "line": 159,
+          "type": ""
+        },
+        {
+          "name": "use_cache",
+          "default": "False",
+          "line": 160,
+          "type": ""
+        },
+        {
+          "name": "pad_token_id",
+          "default": "None",
+          "line": 161,
+          "type": ""
+        },
+        {
+          "name": "bos_token_id",
+          "default": "1",
+          "line": 162,
+          "type": ""
+        },
+        {
+          "name": "eos_token_id",
+          "default": "2",
+          "line": 163,
+          "type": ""
+        },
+        {
+          "name": "pretraining_tp",
+          "default": "1",
+          "line": 164,
+          "type": ""
+        },
+        {
+          "name": "tie_word_embeddings",
+          "default": "True",
+          "line": 165,
+          "type": ""
+        },
+        {
+          "name": "rope_theta",
+          "default": "10000.0",
+          "line": 166,
+          "type": ""
+        },
+        {
+          "name": "use_gate",
+          "default": "False",
+          "line": 167,
+          "type": ""
+        },
+        {
+          "name": "share_qk",
+          "default": "False",
+          "line": 168,
+          "type": ""
+        },
+        {
+          "name": "ttt_layer_type",
+          "default": "'linear'",
+          "line": 169,
+          "type": ""
+        },
+        {
+          "name": "ttt_base_lr",
+          "default": "1.0",
+          "line": 170,
+          "type": ""
+        },
+        {
+          "name": "mini_batch_size",
+          "default": "16",
+          "line": 171,
+          "type": ""
+        },
+        {
+          "name": "pre_conv",
+          "default": "False",
+          "line": 172,
+          "type": ""
+        },
+        {
+          "name": "conv_kernel",
+          "default": "4",
+          "line": 173,
+          "type": ""
+        },
+        {
+          "name": "scan_checkpoint_group_size",
+          "default": "0",
+          "line": 174,
+          "type": ""
+        }
+      ]
+    },
+    "titans": {
+      "NeuralMemory": [
+        {
+          "name": "dim",
+          "default": "(继承父类)",
+          "line": 266,
+          "type": ""
+        },
+        {
+          "name": "chunk_size",
+          "default": "1",
+          "line": 267,
+          "type": "int | tuple[int, int]"
+        },
+        {
+          "name": "batch_size",
+          "default": "None",
+          "line": 268,
+          "type": ""
+        },
+        {
+          "name": "dim_head",
+          "default": "None",
+          "line": 269,
+          "type": ""
+        },
+        {
+          "name": "heads",
+          "default": "1",
+          "line": 270,
+          "type": ""
+        },
+        {
+          "name": "model",
+          "default": "None",
+          "line": 271,
+          "type": "Module | None"
+        },
+        {
+          "name": "store_memory_loss_fn",
+          "default": "default_loss_fn",
+          "line": 272,
+          "type": "Callable"
+        },
+        {
+          "name": "adaptive_step_transform",
+          "default": "None",
+          "line": 273,
+          "type": "Callable | None"
+        },
+        {
+          "name": "default_step_transform_max_lr",
+          "default": "1.0",
+          "line": 274,
+          "type": ""
+        },
+        {
+          "name": "per_parameter_lr_modulation",
+          "default": "False",
+          "line": 275,
+          "type": ""
+        },
+        {
+          "name": "max_mem_layer_modulation",
+          "default": "1.0",
+          "line": 276,
+          "type": ""
+        },
+        {
+          "name": "per_head_learned_parameters",
+          "default": "True",
+          "line": 277,
+          "type": ""
+        },
+        {
+          "name": "attn_pool_chunks",
+          "default": "False",
+          "line": 278,
+          "type": ""
+        },
+        {
+          "name": "momentum",
+          "default": "True",
+          "line": 279,
+          "type": ""
+        },
+        {
+          "name": "momentum_order",
+          "default": "1",
+          "line": 280,
+          "type": ""
+        },
+        {
+          "name": "learned_momentum_combine",
+          "default": "False",
+          "line": 281,
+          "type": ""
+        },
+        {
+          "name": "learned_combine_include_zeroth",
+          "default": "False",
+          "line": 282,
+          "type": ""
+        },
+        {
+          "name": "num_kv_per_token",
+          "default": "1",
+          "line": 283,
+          "type": ""
+        },
+        {
+          "name": "qkv_receives_diff_views",
+          "default": "False",
+          "line": 284,
+          "type": ""
+        },
+        {
+          "name": "pre_rmsnorm",
+          "default": "True",
+          "line": 285,
+          "type": ""
+        },
+        {
+          "name": "post_rmsnorm",
+          "default": "False",
+          "line": 286,
+          "type": ""
+        },
+        {
+          "name": "qk_rmsnorm",
+          "default": "False",
+          "line": 287,
+          "type": ""
+        },
+        {
+          "name": "max_grad_norm",
+          "default": "None",
+          "line": 288,
+          "type": "float | None"
+        },
+        {
+          "name": "use_accelerated_scan",
+          "default": "False",
+          "line": 289,
+          "type": ""
+        },
+        {
+          "name": "activation",
+          "default": "None",
+          "line": 290,
+          "type": "Module | None"
+        },
+        {
+          "name": "init_adaptive_step_bias",
+          "default": "None",
+          "line": 291,
+          "type": ""
+        },
+        {
+          "name": "init_momentum_bias",
+          "default": "None",
+          "line": 292,
+          "type": ""
+        },
+        {
+          "name": "init_decay_bias",
+          "default": "None",
+          "line": 293,
+          "type": ""
+        },
+        {
+          "name": "accept_weight_residual",
+          "default": "False",
+          "line": 294,
+          "type": ""
+        },
+        {
+          "name": "spectral_norm_surprises",
+          "default": "False",
+          "line": 295,
+          "type": ""
+        },
+        {
+          "name": "gated_transition",
+          "default": "False",
+          "line": 296,
+          "type": ""
+        },
+        {
+          "name": "mem_model_norm_add_residual",
+          "default": "True",
+          "line": 297,
+          "type": ""
+        },
+        {
+          "name": "store_with_lookahead_value",
+          "default": "False",
+          "line": 298,
+          "type": ""
+        },
+        {
+          "name": "default_model_kwargs",
+          "default": "dict(depth=2, expansion_factor=4.0)",
+          "line": 299,
+          "type": "dict"
+        }
+      ],
+      "MemoryAsContextTransformer": [
+        {
+          "name": "num_tokens",
+          "default": "(继承父类)",
+          "line": 476,
+          "type": ""
+        },
+        {
+          "name": "dim",
+          "default": "(继承父类)",
+          "line": 477,
+          "type": ""
+        },
+        {
+          "name": "depth",
+          "default": "(继承父类)",
+          "line": 478,
+          "type": ""
+        },
+        {
+          "name": "segment_len",
+          "default": "(继承父类)",
+          "line": 479,
+          "type": ""
+        },
+        {
+          "name": "neural_memory_segment_len",
+          "default": "None",
+          "line": 480,
+          "type": ""
+        },
+        {
+          "name": "neural_mem_gate_attn_output",
+          "default": "False",
+          "line": 481,
+          "type": ""
+        },
+        {
+          "name": "neural_memory_add_value_residual",
+          "default": "False",
+          "line": 482,
+          "type": ""
+        },
+        {
+          "name": "num_longterm_mem_tokens",
+          "default": "0",
+          "line": 483,
+          "type": ""
+        },
+        {
+          "name": "num_persist_mem_tokens",
+          "default": "0",
+          "line": 484,
+          "type": ""
+        },
+        {
+          "name": "neural_memory_batch_size",
+          "default": "None",
+          "line": 485,
+          "type": ""
+        },
+        {
+          "name": "neural_memory_qkv_receives_diff_views",
+          "default": "False",
+          "line": 486,
+          "type": ""
+        },
+        {
+          "name": "dim_head",
+          "default": "64",
+          "line": 487,
+          "type": ""
+        },
+        {
+          "name": "heads",
+          "default": "8",
+          "line": 488,
+          "type": ""
+        },
+        {
+          "name": "ff_mult",
+          "default": "4",
+          "line": 489,
+          "type": ""
+        },
+        {
+          "name": "num_residual_streams",
+          "default": "4",
+          "line": 490,
+          "type": ""
+        },
+        {
+          "name": "neural_memory_model",
+          "default": "None",
+          "line": 491,
+          "type": "Module | None"
+        },
+        {
+          "name": "neural_memory_kwargs",
+          "default": "dict()",
+          "line": 492,
+          "type": "dict"
+        },
+        {
+          "name": "neural_memory_layers",
+          "default": "None",
+          "line": 493,
+          "type": "tuple[int, ...] | None"
+        },
+        {
+          "name": "use_flex_attn",
+          "default": "False",
+          "line": 494,
+          "type": ""
+        },
+        {
+          "name": "sliding_window_attn",
+          "default": "False",
+          "line": 495,
+          "type": ""
+        },
+        {
+          "name": "neural_mem_weight_residual",
+          "default": "False",
+          "line": 496,
+          "type": ""
+        },
+        {
+          "name": "token_emb",
+          "default": "None",
+          "line": 497,
+          "type": "Module | None"
+        }
+      ]
+    },
+    "mamba": {
+      "Mamba": [
+        {
+          "name": "d_model",
+          "default": "(继承父类)",
+          "line": 34,
+          "type": ""
+        },
+        {
+          "name": "d_state",
+          "default": "16",
+          "line": 35,
+          "type": ""
+        },
+        {
+          "name": "d_conv",
+          "default": "4",
+          "line": 36,
+          "type": ""
+        },
+        {
+          "name": "expand",
+          "default": "2",
+          "line": 37,
+          "type": ""
+        },
+        {
+          "name": "dt_rank",
+          "default": "'auto'",
+          "line": 38,
+          "type": ""
+        },
+        {
+          "name": "dt_min",
+          "default": "0.001",
+          "line": 39,
+          "type": ""
+        },
+        {
+          "name": "dt_max",
+          "default": "0.1",
+          "line": 40,
+          "type": ""
+        },
+        {
+          "name": "dt_init",
+          "default": "'random'",
+          "line": 41,
+          "type": ""
+        },
+        {
+          "name": "dt_scale",
+          "default": "1.0",
+          "line": 42,
+          "type": ""
+        },
+        {
+          "name": "dt_init_floor",
+          "default": "0.0001",
+          "line": 43,
+          "type": ""
+        },
+        {
+          "name": "conv_bias",
+          "default": "True",
+          "line": 44,
+          "type": ""
+        },
+        {
+          "name": "bias",
+          "default": "False",
+          "line": 45,
+          "type": ""
+        },
+        {
+          "name": "use_fast_path",
+          "default": "True",
+          "line": 46,
+          "type": ""
+        },
+        {
+          "name": "layer_idx",
+          "default": "None",
+          "line": 47,
+          "type": ""
+        },
+        {
+          "name": "device",
+          "default": "None",
+          "line": 48,
+          "type": ""
+        },
+        {
+          "name": "dtype",
+          "default": "None",
+          "line": 49,
+          "type": ""
+        }
+      ]
+    },
+    "rwkv": {
+      "RWKV7_Demo": [
+        {
+          "name": "MODEL_PATH",
+          "default": "'/mnt/e/RWKV-Runner/models/RWKV-x070-World-0.1B-v2.8-20241210-ctx4096.pth'",
+          "line": 25,
+          "type": "module global"
+        },
+        {
+          "name": "args.n_layer",
+          "default": "12",
+          "line": 28,
+          "type": "module global"
+        },
+        {
+          "name": "args.n_embd",
+          "default": "768",
+          "line": 29,
+          "type": "module global"
+        },
+        {
+          "name": "D_DECAY_LORA",
+          "default": "64",
+          "line": 30,
+          "type": "module global"
+        },
+        {
+          "name": "D_AAA_LORA",
+          "default": "64",
+          "line": 31,
+          "type": "module global"
+        },
+        {
+          "name": "D_MV_LORA",
+          "default": "32",
+          "line": 32,
+          "type": "module global"
+        },
+        {
+          "name": "D_GATE_LORA",
+          "default": "128",
+          "line": 33,
+          "type": "module global"
+        },
+        {
+          "name": "args.vocab_size",
+          "default": "65536",
+          "line": 35,
+          "type": "module global"
+        },
+        {
+          "name": "DTYPE",
+          "default": "torch.half",
+          "line": 38,
+          "type": "module global"
+        },
+        {
+          "name": "args.head_size_a",
+          "default": "64",
+          "line": 40,
+          "type": "module global"
+        },
+        {
+          "name": "USE_CUDA_KERNEL",
+          "default": "True",
+          "line": 43,
+          "type": "module global"
+        }
+      ]
+    },
+    "engram": {
+      "EngramConfig": [
+        {
+          "name": "tokenizer_name_or_path",
+          "default": "'deepseek-ai/DeepSeek-V3'",
+          "line": 40,
+          "type": "str"
+        },
+        {
+          "name": "engram_vocab_size",
+          "default": "field(default_factory=lambda: [129280 * 5, 129280 * 5])",
+          "line": 41,
+          "type": "List[int]"
+        },
+        {
+          "name": "max_ngram_size",
+          "default": "3",
+          "line": 42,
+          "type": "int"
+        },
+        {
+          "name": "n_embed_per_ngram",
+          "default": "512",
+          "line": 43,
+          "type": "int"
+        },
+        {
+          "name": "n_head_per_ngram",
+          "default": "8",
+          "line": 44,
+          "type": "int"
+        },
+        {
+          "name": "layer_ids",
+          "default": "field(default_factory=lambda: [1, 15])",
+          "line": 45,
+          "type": "List[int]"
+        },
+        {
+          "name": "pad_id",
+          "default": "2",
+          "line": 46,
+          "type": "int"
+        },
+        {
+          "name": "seed",
+          "default": "0",
+          "line": 47,
+          "type": "int"
+        },
+        {
+          "name": "kernel_size",
+          "default": "4",
+          "line": 48,
+          "type": "int"
+        }
+      ],
+      "BackBoneConfig": [
+        {
+          "name": "hidden_size",
+          "default": "1024",
+          "line": 52,
+          "type": "int"
+        },
+        {
+          "name": "hc_mult",
+          "default": "4",
+          "line": 53,
+          "type": "int"
+        },
+        {
+          "name": "vocab_size",
+          "default": "129280",
+          "line": 54,
+          "type": "int"
+        },
+        {
+          "name": "num_layers",
+          "default": "30",
+          "line": 55,
+          "type": "int"
+        }
+      ]
+    }
+  },
+  "structures": {
+    "ttt.TTTCache": [
+      {
+        "name": "seqlen_offset",
+        "value": "0",
+        "line": 533,
+        "file": "ttt.py"
+      },
+      {
+        "name": "mini_batch_size",
+        "value": "config.mini_batch_size",
+        "line": 534,
+        "file": "ttt.py"
+      },
+      {
+        "name": "ttt_params_dict",
+        "value": "defaultdict(dict)",
+        "line": 536,
+        "file": "ttt.py"
+      },
+      {
+        "name": "conv_states_dic",
+        "value": "defaultdict(dict)",
+        "line": 544,
+        "file": "ttt.py"
+      },
+      {
+        "name": "ttt_param_names",
+        "value": "['W1', 'b1']",
+        "line": 538,
+        "file": "ttt.py"
+      },
+      {
+        "name": "ttt_param_names",
+        "value": "['W1', 'b1', 'W2', 'b2']",
+        "line": 540,
+        "file": "ttt.py"
+      }
+    ],
+    "titans.NeuralMemState": [
+      {
+        "name": "seq_index",
+        "line": 49,
+        "file": "titans_pytorch/neural_memory.py"
+      },
+      {
+        "name": "weights",
+        "line": 50,
+        "file": "titans_pytorch/neural_memory.py"
+      },
+      {
+        "name": "cache_store_segment",
+        "line": 51,
+        "file": "titans_pytorch/neural_memory.py"
+      },
+      {
+        "name": "cache_store_mask",
+        "line": 52,
+        "file": "titans_pytorch/neural_memory.py"
+      },
+      {
+        "name": "states",
+        "line": 53,
+        "file": "titans_pytorch/neural_memory.py"
+      },
+      {
+        "name": "updates",
+        "line": 54,
+        "file": "titans_pytorch/neural_memory.py"
+      }
+    ],
+    "knnlm.KNN_Dstore": [
+      {
+        "name": "dimension",
+        "value": "args.decoder_embed_dim",
+        "line": 12,
+        "file": "fairseq/knnlm.py"
+      },
+      {
+        "name": "k",
+        "value": "args.k",
+        "line": 13,
+        "file": "fairseq/knnlm.py"
+      },
+      {
+        "name": "dstore_size",
+        "value": "args.dstore_size",
+        "line": 14,
+        "file": "fairseq/knnlm.py"
+      },
+      {
+        "name": "metric_type",
+        "value": "args.faiss_metric_type",
+        "line": 15,
+        "file": "fairseq/knnlm.py"
+      },
+      {
+        "name": "sim_func",
+        "value": "args.knn_sim_func",
+        "line": 16,
+        "file": "fairseq/knnlm.py"
+      },
+      {
+        "name": "dstore_fp16",
+        "value": "args.dstore_fp16",
+        "line": 17,
+        "file": "fairseq/knnlm.py"
+      },
+      {
+        "name": "index",
+        "value": "self.setup_faiss(args)",
+        "line": 18,
+        "file": "fairseq/knnlm.py"
+      }
+    ],
+    "mamba.inference_cache": [
+      {
+        "name": "conv_state",
+        "value": "torch.zeros(batch_size, self.d_model * self.expand, self.d_conv, device=device, dtype=conv_dtype)",
+        "line": 258,
+        "file": "mamba_ssm/modules/mamba_simple.py"
+      },
+      {
+        "name": "ssm_state",
+        "value": "torch.zeros(batch_size, self.d_model * self.expand, self.d_state, device=device, dtype=ssm_dtype)",
+        "line": 263,
+        "file": "mamba_ssm/modules/mamba_simple.py"
+      }
+    ],
+    "rwkv.state": [
+      {
+        "name": "state[0]",
+        "parent": "state",
+        "value": "np.zeros((N_LAYER, 2, N_EMBD), dtype=np.float32)",
+        "line": 102,
+        "file": "RWKV-v7/rwkv_v7_numpy.py"
+      },
+      {
+        "name": "state[1]",
+        "parent": "state",
+        "value": "np.zeros((N_LAYER, N_HEAD, HEAD_SIZE, HEAD_SIZE), dtype=np.float32)",
+        "line": 103,
+        "file": "RWKV-v7/rwkv_v7_numpy.py"
+      }
+    ],
+    "rwkv.RWKV7_OP.state": [
+      {
+        "name": "state",
+        "value": "torch.zeros((B, H, N, N), device=r.device, dtype=torch.float)",
+        "line": 181,
+        "file": "RWKV-v7/rwkv_v7_demo.py"
+      }
+    ],
+    "engram.EngramConfig": [
+      {
+        "name": "tokenizer_name_or_path",
+        "default": "'deepseek-ai/DeepSeek-V3'",
+        "line": 40,
+        "type": "str"
+      },
+      {
+        "name": "engram_vocab_size",
+        "default": "field(default_factory=lambda: [129280 * 5, 129280 * 5])",
+        "line": 41,
+        "type": "List[int]"
+      },
+      {
+        "name": "max_ngram_size",
+        "default": "3",
+        "line": 42,
+        "type": "int"
+      },
+      {
+        "name": "n_embed_per_ngram",
+        "default": "512",
+        "line": 43,
+        "type": "int"
+      },
+      {
+        "name": "n_head_per_ngram",
+        "default": "8",
+        "line": 44,
+        "type": "int"
+      },
+      {
+        "name": "layer_ids",
+        "default": "field(default_factory=lambda: [1, 15])",
+        "line": 45,
+        "type": "List[int]"
+      },
+      {
+        "name": "pad_id",
+        "default": "2",
+        "line": 46,
+        "type": "int"
+      },
+      {
+        "name": "seed",
+        "default": "0",
+        "line": 47,
+        "type": "int"
+      },
+      {
+        "name": "kernel_size",
+        "default": "4",
+        "line": 48,
+        "type": "int"
+      }
+    ]
+  },
+  "symbols": {
+    "knnlm": {
+      "build_dstore.py": [],
+      "fairseq/knnlm.py": [
+        {
+          "name": "KNN_Dstore",
+          "kind": "ClassDef",
+          "line": 9,
+          "end": 117
+        },
+        {
+          "name": "KNN_Dstore.__init__",
+          "kind": "method",
+          "line": 10,
+          "end": 18
+        },
+        {
+          "name": "KNN_Dstore.setup_faiss",
+          "kind": "method",
+          "line": 21,
+          "end": 61
+        },
+        {
+          "name": "KNN_Dstore.get_knns",
+          "kind": "method",
+          "line": 64,
+          "end": 67
+        },
+        {
+          "name": "KNN_Dstore.get_knn_log_prob",
+          "kind": "method",
+          "line": 70,
+          "end": 117
+        }
+      ],
+      "fairseq/sequence_scorer.py": [
+        {
+          "name": "SequenceScorer",
+          "kind": "ClassDef",
+          "line": 15,
+          "end": 161
+        },
+        {
+          "name": "SequenceScorer.__init__",
+          "kind": "method",
+          "line": 18,
+          "end": 24
+        },
+        {
+          "name": "SequenceScorer.generate",
+          "kind": "method",
+          "line": 27,
+          "end": 161
+        }
+      ],
+      "fairseq/tasks/language_modeling.py": [
+        {
+          "name": "LanguageModelingTask",
+          "kind": "ClassDef",
+          "line": 35,
+          "end": 294
+        },
+        {
+          "name": "LanguageModelingTask.add_args",
+          "kind": "method",
+          "line": 65,
+          "end": 116
+        },
+        {
+          "name": "LanguageModelingTask.__init__",
+          "kind": "method",
+          "line": 120,
+          "end": 128
+        },
+        {
+          "name": "LanguageModelingTask.setup_task",
+          "kind": "method",
+          "line": 131,
+          "end": 165
+        },
+        {
+          "name": "LanguageModelingTask.build_model",
+          "kind": "method",
+          "line": 167,
+          "end": 176
+        },
+        {
+          "name": "LanguageModelingTask.load_dataset",
+          "kind": "method",
+          "line": 178,
+          "end": 225
+        },
+        {
+          "name": "LanguageModelingTask.build_dataset_for_inference",
+          "kind": "method",
+          "line": 227,
+          "end": 263
+        },
+        {
+          "name": "LanguageModelingTask.inference_step",
+          "kind": "method",
+          "line": 265,
+          "end": 282
+        },
+        {
+          "name": "LanguageModelingTask.source_dictionary",
+          "kind": "method",
+          "line": 285,
+          "end": 288
+        },
+        {
+          "name": "LanguageModelingTask.target_dictionary",
+          "kind": "method",
+          "line": 291,
+          "end": 294
+        }
+      ]
+    },
+    "ttt": {
+      "ttt.py": [
+        {
+          "name": "TTTConfig",
+          "kind": "ClassDef",
+          "line": 58,
+          "end": 207
+        },
+        {
+          "name": "TTTConfig.__init__",
+          "kind": "method",
+          "line": 149,
+          "end": 207
+        },
+        {
+          "name": "rotate_half",
+          "kind": "FunctionDef",
+          "line": 215,
+          "end": 219
+        },
+        {
+          "name": "permute_qk",
+          "kind": "FunctionDef",
+          "line": 222,
+          "end": 231
+        },
+        {
+          "name": "undo_permute_qk",
+          "kind": "FunctionDef",
+          "line": 234,
+          "end": 243
+        },
+        {
+          "name": "apply_rotary_pos_emb",
+          "kind": "FunctionDef",
+          "line": 246,
+          "end": 270
+        },
+        {
+          "name": "RMSNorm",
+          "kind": "ClassDef",
+          "line": 273,
+          "end": 284
+        },
+        {
+          "name": "RMSNorm.__init__",
+          "kind": "method",
+          "line": 274,
+          "end": 277
+        },
+        {
+          "name": "RMSNorm.forward",
+          "kind": "method",
+          "line": 279,
+          "end": 284
+        },
+        {
+          "name": "SwiGluMLP",
+          "kind": "ClassDef",
+          "line": 287,
+          "end": 322
+        },
+        {
+          "name": "SwiGluMLP.__init__",
+          "kind": "method",
+          "line": 288,
+          "end": 296
+        },
+        {
+          "name": "SwiGluMLP.forward",
+          "kind": "method",
+          "line": 298,
+          "end": 322
+        },
+        {
+          "name": "RotaryEmbedding",
+          "kind": "ClassDef",
+          "line": 325,
+          "end": 356
+        },
+        {
+          "name": "RotaryEmbedding.__init__",
+          "kind": "method",
+          "line": 326,
+          "end": 340
+        },
+        {
+          "name": "RotaryEmbedding.forward",
+          "kind": "method",
+          "line": 343,
+          "end": 356
+        },
+        {
+          "name": "Conv",
+          "kind": "ClassDef",
+          "line": 359,
+          "end": 423
+        },
+        {
+          "name": "Conv.__init__",
+          "kind": "method",
+          "line": 360,
+          "end": 373
+        },
+        {
+          "name": "Conv.__call__",
+          "kind": "method",
+          "line": 375,
+          "end": 423
+        },
+        {
+          "name": "scan",
+          "kind": "FunctionDef",
+          "line": 431,
+          "end": 458
+        },
+        {
+          "name": "ln_fwd",
+          "kind": "FunctionDef",
+          "line": 461,
+          "end": 475
+        },
+        {
+          "name": "ln_fused_l2_bwd",
+          "kind": "FunctionDef",
+          "line": 478,
+          "end": 505
+        },
+        {
+          "name": "gelu_bwd",
+          "kind": "FunctionDef",
+          "line": 509,
+          "end": 512
+        },
+        {
+          "name": "TTTCache",
+          "kind": "ClassDef",
+          "line": 515,
+          "end": 597
+        },
+        {
+          "name": "TTTCache.__init__",
+          "kind": "method",
+          "line": 531,
+          "end": 573
+        },
+        {
+          "name": "TTTCache.update",
+          "kind": "method",
+          "line": 575,
+          "end": 594
+        },
+        {
+          "name": "TTTCache.ttt_params_to_dict",
+          "kind": "method",
+          "line": 596,
+          "end": 597
+        },
+        {
+          "name": "TTTBase",
+          "kind": "ClassDef",
+          "line": 600,
+          "end": 915
+        },
+        {
+          "name": "TTTBase.__init__",
+          "kind": "method",
+          "line": 601,
+          "end": 637
+        },
+        {
+          "name": "TTTBase._init_qkvo_proj",
+          "kind": "method",
+          "line": 639,
+          "end": 664
+        },
+        {
+          "name": "TTTBase._init_rope",
+          "kind": "method",
+          "line": 666,
+          "end": 672
+        },
+        {
+          "name": "TTTBase._init_ttt_lr_gate",
+          "kind": "method",
+          "line": 674,
+          "end": 692
+        },
+        {
+          "name": "TTTBase._init_ttt_ln",
+          "kind": "method",
+          "line": 694,
+          "end": 699
+        },
+        {
+          "name": "TTTBase.get_qkv_projections",
+          "kind": "method",
+          "line": 701,
+          "end": 771
+        },
+        {
+          "name": "TTTBase._split_heads",
+          "kind": "method",
+          "line": 773,
+          "end": 774
+        },
+        {
+          "name": "TTTBase.get_eta",
+          "kind": "method",
+          "line": 776,
+          "end": 801
+        },
+        {
+          "name": "TTTBase.apply_gate",
+          "kind": "method",
+          "line": 803,
+          "end": 808
+        },
+        {
+          "name": "TTTBase.get_ttt_inputs",
+          "kind": "method",
+          "line": 810,
+          "end": 839
+        },
+        {
+          "name": "TTTBase.ttt",
+          "kind": "method",
+          "line": 841,
+          "end": 848
+        },
+        {
+          "name": "TTTBase.forward",
+          "kind": "method",
+          "line": 850,
+          "end": 915
+        },
+        {
+          "name": "TTTLinear",
+          "kind": "ClassDef",
+          "line": 918,
+          "end": 1069
+        },
+        {
+          "name": "TTTLinear.__init__",
+          "kind": "method",
+          "line": 919,
+          "end": 923
+        },
+        {
+          "name": "TTTLinear.ttt",
+          "kind": "method",
+          "line": 925,
+          "end": 1069
+        },
+        {
+          "name": "TTTMLP",
+          "kind": "ClassDef",
+          "line": 1072,
+          "end": 1268
+        },
+        {
+          "name": "TTTMLP.__init__",
+          "kind": "method",
+          "line": 1073,
+          "end": 1079
+        },
+        {
+          "name": "TTTMLP.ttt",
+          "kind": "method",
+          "line": 1081,
+          "end": 1268
+        },
+        {
+          "name": "Block",
+          "kind": "ClassDef",
+          "line": 1276,
+          "end": 1330
+        },
+        {
+          "name": "Block.__init__",
+          "kind": "method",
+          "line": 1277,
+          "end": 1297
+        },
+        {
+          "name": "Block.forward",
+          "kind": "method",
+          "line": 1299,
+          "end": 1330
+        },
+        {
+          "name": "TTTPreTrainedModel",
+          "kind": "ClassDef",
+          "line": 1333,
+          "end": 1348
+        },
+        {
+          "name": "TTTPreTrainedModel._init_weights",
+          "kind": "method",
+          "line": 1339,
+          "end": 1348
+        },
+        {
+          "name": "TTTOutput",
+          "kind": "ClassDef",
+          "line": 1352,
+          "end": 1366
+        },
+        {
+          "name": "TTTCausalLMOutput",
+          "kind": "ClassDef",
+          "line": 1370,
+          "end": 1387
+        },
+        {
+          "name": "TTTModel",
+          "kind": "ClassDef",
+          "line": 1390,
+          "end": 1505
+        },
+        {
+          "name": "TTTModel.__init__",
+          "kind": "method",
+          "line": 1398,
+          "end": 1409
+        },
+        {
+          "name": "TTTModel.get_input_embeddings",
+          "kind": "method",
+          "line": 1411,
+          "end": 1412
+        },
+        {
+          "name": "TTTModel.set_input_embeddings",
+          "kind": "method",
+          "line": 1414,
+          "end": 1415
+        },
+        {
+          "name": "TTTModel.forward",
+          "kind": "method",
+          "line": 1417,
+          "end": 1505
+        },
+        {
+          "name": "TTTForCausalLM",
+          "kind": "ClassDef",
+          "line": 1508,
+          "end": 1649
+        },
+        {
+          "name": "TTTForCausalLM.__init__",
+          "kind": "method",
+          "line": 1511,
+          "end": 1518
+        },
+        {
+          "name": "TTTForCausalLM.get_input_embeddings",
+          "kind": "method",
+          "line": 1520,
+          "end": 1521
+        },
+        {
+          "name": "TTTForCausalLM.set_input_embeddings",
+          "kind": "method",
+          "line": 1523,
+          "end": 1524
+        },
+        {
+          "name": "TTTForCausalLM.get_output_embeddings",
+          "kind": "method",
+          "line": 1526,
+          "end": 1527
+        },
+        {
+          "name": "TTTForCausalLM.set_output_embeddings",
+          "kind": "method",
+          "line": 1529,
+          "end": 1530
+        },
+        {
+          "name": "TTTForCausalLM.set_decoder",
+          "kind": "method",
+          "line": 1532,
+          "end": 1533
+        },
+        {
+          "name": "TTTForCausalLM.get_decoder",
+          "kind": "method",
+          "line": 1535,
+          "end": 1536
+        },
+        {
+          "name": "TTTForCausalLM._update_model_kwargs_for_generation",
+          "kind": "method",
+          "line": 1538,
+          "end": 1549
+        },
+        {
+          "name": "TTTForCausalLM.prepare_inputs_for_generation",
+          "kind": "method",
+          "line": 1551,
+          "end": 1577
+        },
+        {
+          "name": "TTTForCausalLM.forward",
+          "kind": "method",
+          "line": 1579,
+          "end": 1649
+        }
+      ]
+    },
+    "titans": {
+      "titans_pytorch/neural_memory.py": [
+        {
+          "name": "mem_state_detach",
+          "kind": "FunctionDef",
+          "line": 57,
+          "end": 62
+        },
+        {
+          "name": "exists",
+          "kind": "FunctionDef",
+          "line": 66,
+          "end": 67
+        },
+        {
+          "name": "default",
+          "kind": "FunctionDef",
+          "line": 69,
+          "end": 73
+        },
+        {
+          "name": "identity",
+          "kind": "FunctionDef",
+          "line": 75,
+          "end": 76
+        },
+        {
+          "name": "xnor",
+          "kind": "FunctionDef",
+          "line": 78,
+          "end": 79
+        },
+        {
+          "name": "divisible_by",
+          "kind": "FunctionDef",
+          "line": 81,
+          "end": 82
+        },
+        {
+          "name": "safe_cat",
+          "kind": "FunctionDef",
+          "line": 84,
+          "end": 92
+        },
+        {
+          "name": "is_empty_tensor",
+          "kind": "FunctionDef",
+          "line": 94,
+          "end": 95
+        },
+        {
+          "name": "dict_get_value_shapes",
+          "kind": "FunctionDef",
+          "line": 97,
+          "end": 98
+        },
+        {
+          "name": "dict_first_value",
+          "kind": "FunctionDef",
+          "line": 100,
+          "end": 101
+        },
+        {
+          "name": "rearrange_dict_values",
+          "kind": "FunctionDef",
+          "line": 103,
+          "end": 104
+        },
+        {
+          "name": "repeat_dict_values",
+          "kind": "FunctionDef",
+          "line": 106,
+          "end": 107
+        },
+        {
+          "name": "pair",
+          "kind": "FunctionDef",
+          "line": 109,
+          "end": 110
+        },
+        {
+          "name": "round_down_multiple",
+          "kind": "FunctionDef",
+          "line": 112,
+          "end": 113
+        },
+        {
+          "name": "round_up_multiple",
+          "kind": "FunctionDef",
+          "line": 115,
+          "end": 116
+        },
+        {
+          "name": "pad_at_dim",
+          "kind": "FunctionDef",
+          "line": 118,
+          "end": 121
+        },
+        {
+          "name": "pack_one_with_inverse",
+          "kind": "FunctionDef",
+          "line": 123,
+          "end": 130
+        },
+        {
+          "name": "Sequential",
+          "kind": "FunctionDef",
+          "line": 132,
+          "end": 141
+        },
+        {
+          "name": "softclamp_max",
+          "kind": "FunctionDef",
+          "line": 145,
+          "end": 147
+        },
+        {
+          "name": "softclamp_grad_norm",
+          "kind": "FunctionDef",
+          "line": 149,
+          "end": 159
+        },
+        {
+          "name": "newtonschulz5",
+          "kind": "FunctionDef",
+          "line": 164,
+          "end": 191
+        },
+        {
+          "name": "MultiheadRMSNorm",
+          "kind": "ClassDef",
+          "line": 195,
+          "end": 202
+        },
+        {
+          "name": "MultiheadRMSNorm.__init__",
+          "kind": "method",
+          "line": 196,
+          "end": 199
+        },
+        {
+          "name": "MultiheadRMSNorm.forward",
+          "kind": "method",
+          "line": 201,
+          "end": 202
+        },
+        {
+          "name": "AveragePool",
+          "kind": "ClassDef",
+          "line": 206,
+          "end": 220
+        },
+        {
+          "name": "AveragePool.__init__",
+          "kind": "method",
+          "line": 207,
+          "end": 212
+        },
+        {
+          "name": "AveragePool.forward",
+          "kind": "method",
+          "line": 214,
+          "end": 220
+        },
+        {
+          "name": "AttentionPool",
+          "kind": "ClassDef",
+          "line": 222,
+          "end": 253
+        },
+        {
+          "name": "AttentionPool.__init__",
+          "kind": "method",
+          "line": 223,
+          "end": 238
+        },
+        {
+          "name": "AttentionPool.forward",
+          "kind": "method",
+          "line": 240,
+          "end": 253
+        },
+        {
+          "name": "default_adaptive_step_transform",
+          "kind": "FunctionDef",
+          "line": 257,
+          "end": 258
+        },
+        {
+          "name": "default_loss_fn",
+          "kind": "FunctionDef",
+          "line": 260,
+          "end": 261
+        },
+        {
+          "name": "NeuralMemory",
+          "kind": "ClassDef",
+          "line": 263,
+          "end": 1107
+        },
+        {
+          "name": "NeuralMemory.__init__",
+          "kind": "method",
+          "line": 264,
+          "end": 547
+        },
+        {
+          "name": "NeuralMemory.memory_model_parameter_dict",
+          "kind": "method",
+          "line": 550,
+          "end": 551
+        },
+        {
+          "name": "NeuralMemory.init_weights",
+          "kind": "method",
+          "line": 553,
+          "end": 562
+        },
+        {
+          "name": "NeuralMemory.init_momentum",
+          "kind": "method",
+          "line": 564,
+          "end": 575
+        },
+        {
+          "name": "NeuralMemory.store_memories",
+          "kind": "method",
+          "line": 577,
+          "end": 829
+        },
+        {
+          "name": "NeuralMemory.retrieve_memories",
+          "kind": "method",
+          "line": 831,
+          "end": 925
+        },
+        {
+          "name": "NeuralMemory.forward",
+          "kind": "method",
+          "line": 927,
+          "end": 1107
+        }
+      ],
+      "titans_pytorch/mac_transformer.py": [
+        {
+          "name": "create_mac_block_mask",
+          "kind": "FunctionDef",
+          "line": 28,
+          "end": 45
+        },
+        {
+          "name": "exists",
+          "kind": "FunctionDef",
+          "line": 80,
+          "end": 81
+        },
+        {
+          "name": "default",
+          "kind": "FunctionDef",
+          "line": 83,
+          "end": 84
+        },
+        {
+          "name": "identity",
+          "kind": "FunctionDef",
+          "line": 86,
+          "end": 87
+        },
+        {
+          "name": "divisible_by",
+          "kind": "FunctionDef",
+          "line": 89,
+          "end": 90
+        },
+        {
+          "name": "round_up_multiple",
+          "kind": "FunctionDef",
+          "line": 92,
+          "end": 93
+        },
+        {
+          "name": "round_down_multiple",
+          "kind": "FunctionDef",
+          "line": 95,
+          "end": 96
+        },
+        {
+          "name": "pack_with_inverse",
+          "kind": "FunctionDef",
+          "line": 98,
+          "end": 104
+        },
+        {
+          "name": "pad_at_dim",
+          "kind": "FunctionDef",
+          "line": 106,
+          "end": 109
+        },
+        {
+          "name": "pad_and_segment_with_inverse",
+          "kind": "FunctionDef",
+          "line": 111,
+          "end": 139
+        },
+        {
+          "name": "log",
+          "kind": "FunctionDef",
+          "line": 143,
+          "end": 144
+        },
+        {
+          "name": "gumbel_noise",
+          "kind": "FunctionDef",
+          "line": 146,
+          "end": 148
+        },
+        {
+          "name": "gumbel_sample",
+          "kind": "FunctionDef",
+          "line": 150,
+          "end": 153
+        },
+        {
+          "name": "min_p_filter",
+          "kind": "FunctionDef",
+          "line": 158,
+          "end": 162
+        },
+        {
+          "name": "GEGLU",
+          "kind": "ClassDef",
+          "line": 166,
+          "end": 169
+        },
+        {
+          "name": "GEGLU.forward",
+          "kind": "method",
+          "line": 167,
+          "end": 169
+        },
+        {
+          "name": "FeedForward",
+          "kind": "FunctionDef",
+          "line": 171,
+          "end": 179
+        },
+        {
+          "name": "SegmentedAttention",
+          "kind": "ClassDef",
+          "line": 181,
+          "end": 468
+        },
+        {
+          "name": "SegmentedAttention.__init__",
+          "kind": "method",
+          "line": 182,
+          "end": 232
+        },
+        {
+          "name": "SegmentedAttention.forward_inference",
+          "kind": "method",
+          "line": 234,
+          "end": 294
+        },
+        {
+          "name": "SegmentedAttention.forward_flex",
+          "kind": "method",
+          "line": 296,
+          "end": 359
+        },
+        {
+          "name": "SegmentedAttention.forward",
+          "kind": "method",
+          "line": 361,
+          "end": 468
+        },
+        {
+          "name": "MemoryAsContextTransformer",
+          "kind": "ClassDef",
+          "line": 472,
+          "end": 923
+        },
+        {
+          "name": "MemoryAsContextTransformer.__init__",
+          "kind": "method",
+          "line": 473,
+          "end": 618
+        },
+        {
+          "name": "MemoryAsContextTransformer.seq_index_is_longterm",
+          "kind": "method",
+          "line": 620,
+          "end": 625
+        },
+        {
+          "name": "MemoryAsContextTransformer.seq_len_with_longterm_mem",
+          "kind": "method",
+          "line": 627,
+          "end": 634
+        },
+        {
+          "name": "MemoryAsContextTransformer.sample",
+          "kind": "method",
+          "line": 637,
+          "end": 699
+        },
+        {
+          "name": "MemoryAsContextTransformer.forward",
+          "kind": "method",
+          "line": 701,
+          "end": 923
+        }
+      ],
+      "titans_pytorch/memory_models.py": [
+        {
+          "name": "l2norm",
+          "kind": "FunctionDef",
+          "line": 10,
+          "end": 11
+        },
+        {
+          "name": "LayerNorm",
+          "kind": "ClassDef",
+          "line": 15,
+          "end": 31
+        },
+        {
+          "name": "LayerNorm.__init__",
+          "kind": "method",
+          "line": 16,
+          "end": 23
+        },
+        {
+          "name": "LayerNorm.forward",
+          "kind": "method",
+          "line": 25,
+          "end": 31
+        },
+        {
+          "name": "ResidualNorm",
+          "kind": "ClassDef",
+          "line": 36,
+          "end": 50
+        },
+        {
+          "name": "ResidualNorm.__init__",
+          "kind": "method",
+          "line": 37,
+          "end": 44
+        },
+        {
+          "name": "ResidualNorm.forward",
+          "kind": "method",
+          "line": 46,
+          "end": 50
+        },
+        {
+          "name": "MemoryMLP",
+          "kind": "ClassDef",
+          "line": 54,
+          "end": 82
+        },
+        {
+          "name": "MemoryMLP.__init__",
+          "kind": "method",
+          "line": 55,
+          "end": 68
+        },
+        {
+          "name": "MemoryMLP.forward",
+          "kind": "method",
+          "line": 70,
+          "end": 82
+        },
+        {
+          "name": "GatedResidualMemoryMLP",
+          "kind": "ClassDef",
+          "line": 86,
+          "end": 126
+        },
+        {
+          "name": "GatedResidualMemoryMLP.__init__",
+          "kind": "method",
+          "line": 87,
+          "end": 107
+        },
+        {
+          "name": "GatedResidualMemoryMLP.forward",
+          "kind": "method",
+          "line": 109,
+          "end": 126
+        },
+        {
+          "name": "FactorizedMemoryMLP",
+          "kind": "ClassDef",
+          "line": 131,
+          "end": 163
+        },
+        {
+          "name": "FactorizedMemoryMLP.__init__",
+          "kind": "method",
+          "line": 132,
+          "end": 148
+        },
+        {
+          "name": "FactorizedMemoryMLP.forward",
+          "kind": "method",
+          "line": 150,
+          "end": 163
+        },
+        {
+          "name": "MemorySwiGluMLP",
+          "kind": "ClassDef",
+          "line": 167,
+          "end": 202
+        },
+        {
+          "name": "MemorySwiGluMLP.__init__",
+          "kind": "method",
+          "line": 168,
+          "end": 187
+        },
+        {
+          "name": "MemorySwiGluMLP.forward",
+          "kind": "method",
+          "line": 189,
+          "end": 202
+        },
+        {
+          "name": "MemoryAttention",
+          "kind": "ClassDef",
+          "line": 206,
+          "end": 248
+        },
+        {
+          "name": "MemoryAttention.__init__",
+          "kind": "method",
+          "line": 207,
+          "end": 226
+        },
+        {
+          "name": "MemoryAttention.forward",
+          "kind": "method",
+          "line": 228,
+          "end": 248
+        }
+      ]
+    },
+    "mamba": {
+      "mamba_ssm/modules/mamba_simple.py": [
+        {
+          "name": "Mamba",
+          "kind": "ClassDef",
+          "line": 31,
+          "end": 294
+        },
+        {
+          "name": "Mamba.__init__",
+          "kind": "method",
+          "line": 32,
+          "end": 117
+        },
+        {
+          "name": "Mamba.forward",
+          "kind": "method",
+          "line": 119,
+          "end": 206
+        },
+        {
+          "name": "Mamba.step",
+          "kind": "method",
+          "line": 208,
+          "end": 253
+        },
+        {
+          "name": "Mamba.allocate_inference_cache",
+          "kind": "method",
+          "line": 255,
+          "end": 266
+        },
+        {
+          "name": "Mamba._get_states_from_cache",
+          "kind": "method",
+          "line": 268,
+          "end": 294
+        }
+      ],
+      "mamba_ssm/ops/selective_scan_interface.py": [
+        {
+          "name": "_check_selective_scan_cuda",
+          "kind": "FunctionDef",
+          "line": 26,
+          "end": 31
+        },
+        {
+          "name": "SelectiveScanFn",
+          "kind": "ClassDef",
+          "line": 34,
+          "end": 95
+        },
+        {
+          "name": "SelectiveScanFn.forward",
+          "kind": "method",
+          "line": 37,
+          "end": 68
+        },
+        {
+          "name": "SelectiveScanFn.backward",
+          "kind": "method",
+          "line": 71,
+          "end": 95
+        },
+        {
+          "name": "rms_norm_forward",
+          "kind": "FunctionDef",
+          "line": 98,
+          "end": 115
+        },
+        {
+          "name": "selective_scan_fn",
+          "kind": "FunctionDef",
+          "line": 118,
+          "end": 124
+        },
+        {
+          "name": "selective_scan_ref",
+          "kind": "FunctionDef",
+          "line": 127,
+          "end": 193
+        },
+        {
+          "name": "MambaInnerFn",
+          "kind": "ClassDef",
+          "line": 196,
+          "end": 383
+        },
+        {
+          "name": "MambaInnerFn.forward",
+          "kind": "method",
+          "line": 200,
+          "end": 291
+        },
+        {
+          "name": "MambaInnerFn.backward",
+          "kind": "method",
+          "line": 295,
+          "end": 383
+        },
+        {
+          "name": "mamba_inner_fn",
+          "kind": "FunctionDef",
+          "line": 386,
+          "end": 394
+        },
+        {
+          "name": "mamba_inner_ref",
+          "kind": "FunctionDef",
+          "line": 397,
+          "end": 432
+        }
+      ]
+    },
+    "rwkv": {
+      "RWKV-v7/rwkv_v7_demo.py": [
+        {
+          "name": "RWKV_TOKENIZER",
+          "kind": "ClassDef",
+          "line": 53,
+          "end": 127
+        },
+        {
+          "name": "RWKV_TOKENIZER.__init__",
+          "kind": "method",
+          "line": 57,
+          "end": 86
+        },
+        {
+          "name": "RWKV_TOKENIZER.encodeBytes",
+          "kind": "method",
+          "line": 88,
+          "end": 107
+        },
+        {
+          "name": "RWKV_TOKENIZER.decodeBytes",
+          "kind": "method",
+          "line": 109,
+          "end": 110
+        },
+        {
+          "name": "RWKV_TOKENIZER.encode",
+          "kind": "method",
+          "line": 112,
+          "end": 113
+        },
+        {
+          "name": "RWKV_TOKENIZER.decode",
+          "kind": "method",
+          "line": 115,
+          "end": 116
+        },
+        {
+          "name": "RWKV_TOKENIZER.printTokens",
+          "kind": "method",
+          "line": 118,
+          "end": 127
+        },
+        {
+          "name": "RWKV_Tmix_x070",
+          "kind": "ClassDef",
+          "line": 209,
+          "end": 289
+        },
+        {
+          "name": "RWKV_Tmix_x070.__init__",
+          "kind": "method",
+          "line": 210,
+          "end": 254
+        },
+        {
+          "name": "RWKV_Tmix_x070.forward",
+          "kind": "method",
+          "line": 257,
+          "end": 289
+        },
+        {
+          "name": "RWKV_CMix_x070",
+          "kind": "ClassDef",
+          "line": 295,
+          "end": 314
+        },
+        {
+          "name": "RWKV_CMix_x070.__init__",
+          "kind": "method",
+          "line": 296,
+          "end": 306
+        },
+        {
+          "name": "RWKV_CMix_x070.forward",
+          "kind": "method",
+          "line": 309,
+          "end": 314
+        },
+        {
+          "name": "Block",
+          "kind": "ClassDef",
+          "line": 320,
+          "end": 343
+        },
+        {
+          "name": "Block.__init__",
+          "kind": "method",
+          "line": 321,
+          "end": 331
+        },
+        {
+          "name": "Block.forward",
+          "kind": "method",
+          "line": 334,
+          "end": 343
+        },
+        {
+          "name": "RWKV",
+          "kind": "ClassDef",
+          "line": 349,
+          "end": 372
+        },
+        {
+          "name": "RWKV.__init__",
+          "kind": "method",
+          "line": 350,
+          "end": 359
+        },
+        {
+          "name": "RWKV.forward",
+          "kind": "method",
+          "line": 361,
+          "end": 372
+        }
+      ],
+      "RWKV-v7/rwkv_v7_numpy.py": [
+        {
+          "name": "time_mixing",
+          "kind": "FunctionDef",
+          "line": 13,
+          "end": 44
+        },
+        {
+          "name": "channel_mixing",
+          "kind": "FunctionDef",
+          "line": 46,
+          "end": 49
+        },
+        {
+          "name": "RWKV7",
+          "kind": "FunctionDef",
+          "line": 52,
+          "end": 69
+        }
+      ]
+    },
+    "engram": {
+      "engram_demo_v1.py": [
+        {
+          "name": "EngramConfig",
+          "kind": "ClassDef",
+          "line": 39,
+          "end": 48
+        },
+        {
+          "name": "BackBoneConfig",
+          "kind": "ClassDef",
+          "line": 51,
+          "end": 55
+        },
+        {
+          "name": "CompressedTokenizer",
+          "kind": "ClassDef",
+          "line": 60,
+          "end": 121
+        },
+        {
+          "name": "CompressedTokenizer.__init__",
+          "kind": "method",
+          "line": 61,
+          "end": 79
+        },
+        {
+          "name": "CompressedTokenizer.__len__",
+          "kind": "method",
+          "line": 81,
+          "end": 82
+        },
+        {
+          "name": "CompressedTokenizer._build_lookup_table",
+          "kind": "method",
+          "line": 84,
+          "end": 110
+        },
+        {
+          "name": "CompressedTokenizer._compress",
+          "kind": "method",
+          "line": 112,
+          "end": 118
+        },
+        {
+          "name": "CompressedTokenizer.__call__",
+          "kind": "method",
+          "line": 120,
+          "end": 121
+        },
+        {
+          "name": "ShortConv",
+          "kind": "ClassDef",
+          "line": 123,
+          "end": 179
+        },
+        {
+          "name": "ShortConv.__init__",
+          "kind": "method",
+          "line": 124,
+          "end": 154
+        },
+        {
+          "name": "ShortConv.forward",
+          "kind": "method",
+          "line": 156,
+          "end": 179
+        },
+        {
+          "name": "find_next_prime",
+          "kind": "FunctionDef",
+          "line": 181,
+          "end": 186
+        },
+        {
+          "name": "NgramHashMapping",
+          "kind": "ClassDef",
+          "line": 188,
+          "end": 303
+        },
+        {
+          "name": "NgramHashMapping.__init__",
+          "kind": "method",
+          "line": 189,
+          "end": 233
+        },
+        {
+          "name": "NgramHashMapping.calculate_vocab_size_across_layers",
+          "kind": "method",
+          "line": 235,
+          "end": 260
+        },
+        {
+          "name": "NgramHashMapping._get_ngram_hashes",
+          "kind": "method",
+          "line": 262,
+          "end": 296
+        },
+        {
+          "name": "NgramHashMapping.hash",
+          "kind": "method",
+          "line": 298,
+          "end": 303
+        },
+        {
+          "name": "MultiHeadEmbedding",
+          "kind": "ClassDef",
+          "line": 305,
+          "end": 324
+        },
+        {
+          "name": "MultiHeadEmbedding.__init__",
+          "kind": "method",
+          "line": 306,
+          "end": 318
+        },
+        {
+          "name": "MultiHeadEmbedding.forward",
+          "kind": "method",
+          "line": 320,
+          "end": 324
+        },
+        {
+          "name": "Engram",
+          "kind": "ClassDef",
+          "line": 326,
+          "end": 378
+        },
+        {
+          "name": "Engram.__init__",
+          "kind": "method",
+          "line": 327,
+          "end": 356
+        },
+        {
+          "name": "Engram.forward",
+          "kind": "method",
+          "line": 358,
+          "end": 378
+        },
+        {
+          "name": "TransformerBlock",
+          "kind": "ClassDef",
+          "line": 380,
+          "end": 394
+        },
+        {
+          "name": "TransformerBlock.__init__",
+          "kind": "method",
+          "line": 381,
+          "end": 387
+        },
+        {
+          "name": "TransformerBlock.forward",
+          "kind": "method",
+          "line": 389,
+          "end": 394
+        }
+      ]
+    }
+  }
+}

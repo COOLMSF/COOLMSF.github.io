@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Qwen4-35B-A3B 模型包交互式源码课：ModelScope 文件、Transformers 加载、Safetensors、GDN、QSA、MoE、PLE 与 MTP。">
+  <title>Qwen4 模型包解剖课 · 从文件到一次生成</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="#overview" aria-label="返回课程全景">
+      <span class="brand-mark">Q4</span>
+      <span><strong>模型包解剖课</strong><small>Model Package, Not a Black Box</small></span>
+    </a>
+    <div class="top-actions">
+      <a class="source-link" href="https://www.modelscope.cn/models/Qwen/Qwen4-35B-A3B" target="_blank" rel="noreferrer">模型主页 ↗</a>
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="切换深色模式" title="切换深色/浅色">◐</button>
+    </div>
+  </header>
+
+  <nav class="course-nav" aria-label="课程章节">
+    <a href="#overview" class="active">全景</a>
+    <a href="#flow">加载主流程</a>
+    <a href="#files">文件浏览器</a>
+    <a href="#engine">Qwen4 引擎</a>
+    <a href="#params">参数手册</a>
+    <a href="#security">安全与排障</a>
+    <a href="#audit">自检与术语</a>
+  </nav>
+
+  <main id="main">
+    <section class="hero section-shell" id="overview">
+      <div class="hero-copy">
+        <p class="eyebrow">源码基线 · ModelScope v1.40.3 / Transformers v5.27.1</p>
+        <h1>下载了一个 <span>Qwen4</span><br>这些文件到底谁在读？</h1>
+        <p class="hero-lead">把 <code>Qwen/Qwen4-35B-A3B</code> 当成一套可拆解的交付包：蓝图、词典、图像预处理、权重路由、33 个数据分片，以及少量会改变信任边界的 Python 文件。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#flow">播放一次完整加载</a>
+          <a class="button secondary" href="#files">逐个文件查看</a>
+        </div>
+        <div class="baseline-card">
+          <span>模型修订</span><code>be841953a262e728c8cee0ce171d052a070ad512</code>
+          <small>在线读取固定版本；未下载权重、未克隆仓库。结构事实由 AST/JSON 脚本生成。</small>
+        </div>
+      </div>
+      <aside class="hero-panel" aria-label="模型包关键数字">
+        <div class="panel-kicker">先纠正第一个误区</div>
+        <h2>35B-A3B <em>≠</em> 整个下载包</h2>
+        <p>模型卡把 35B 主模型、约 3B 激活、额外 20B N-gram embedding 与 2B MTP 分开陈述。存储要看全部权重，计算才看激活路径。<span class="citation" data-cite="model_card_overview"></span></p>
+        <div class="stat-grid">
+          <div><strong data-stat="weight_file_count">33</strong><span>物理权重分片</span></div>
+          <div><strong data-stat="tensor_count">—</strong><span>索引逻辑张量</span></div>
+          <div><strong data-stat="index_total_gb">—</strong><span>GB · index total_size</span></div>
+          <div><strong data-stat="ngram_logical_shards">128</strong><span>N-gram 逻辑 shard</span></div>
+        </div>
+        <p class="fine-print">“逻辑 shard”是权重名，不等于物理文件数。本教程未读取实体分片 Header，因此不编造逐张量 shape/dtype。</p>
+      </aside>
+    </section>
+
+    <section class="section-shell" aria-labelledby="mental-title">
+      <div class="section-heading">
+        <p class="eyebrow">01 · 整体架构与进程心智模型</p>
+        <h2 id="mental-title">先把它看成一个“交付包”，不是一台服务器</h2>
+        <p>生活化类比：买房后收到户型图、家具、词典、遥控器和安装脚本。技术上映射为配置、权重、分词器、生成默认与可选动态代码。模型目录本身不监听端口，也不自带生产 QoS。<span class="badge inference">推断：由加载链职责归纳</span></p>
+      </div>
+      <div class="mental-grid">
+        <a href="#config-browser" class="mental-card"><span>01</span><h3>蓝图与说明书</h3><p><code>config.json</code> 决定模型结构；<code>generation_config.json</code> 决定仓库级生成默认。<span class="citation" data-cite="auto_config_dict"></span></p></a>
+        <a href="#files" class="mental-card"><span>02</span><h3>词典与多模态前台</h3><p>参考 Tokenizer/Processor 使用仓库 Python + 配置；兼容分词器是另一条路径，ID 不保证相同。<span class="citation" data-cite="model_card_tokenizer"></span></p></a>
+        <a href="#weight-anatomy" class="mental-card"><span>03</span><h3>权重路由与数据仓</h3><p><code>index.json</code> 是张量路由表；物理 Safetensors 才保存 Header 和张量字节。<span class="citation" data-cite="checkpoint_files"></span></p></a>
+        <a href="#security" class="mental-card"><span>04</span><h3>可执行安装脚本</h3><p><code>auto_map</code> 指向仓库模块；只有进入动态加载分支时，JSON 声明才变成代码执行风险。<span class="citation" data-cite="auto_processor_remote"></span></p></a>
+      </div>
+      <div class="note warning"><strong>进程/线程边界：</strong><code>snapshot_download</code> 的有效下载并发默认是 4；Transformers 模型加载和 forward 在调用方进程内执行。目录里没有 vLLM/SGLang 的服务进程、请求队列或限流配置，不能从文件名推出来。<span class="citation" data-cite="ms_workers"></span><span class="citation" data-cite="hub_offline"></span></div>
+    </section>
+
+    <section class="section-shell wide" aria-labelledby="diagram-title">
+      <div class="section-heading compact">
+        <p class="eyebrow">可点击全景图</p>
+        <h2 id="diagram-title">文件 → AutoClass → Qwen4 执行引擎</h2>
+        <p>点击节点跳到对应模块。实线表示加载/数据流，虚线表示可选或按配置进入。</p>
+      </div>
+      <div class="diagram-scroll" tabindex="0" aria-label="可横向滚动的模型加载架构图">
+        <svg class="architecture-map" viewBox="0 0 1200 650" role="img" aria-labelledby="svg-title svg-desc">
+          <title id="svg-title">Qwen4 模型包加载全景</title>
+          <desc id="svg-desc">ModelScope 文件经自动配置、分词、多模态处理和权重加载进入 Qwen4 模型，再由混合注意力、MoE、PLE 和生成循环产生文本。</desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="arrow-head"></path></marker>
+          </defs>
+          <g class="edges">
+            <path d="M180 92 H300"/><path d="M180 172 H300 V112"/><path d="M180 252 H300 V132"/>
+            <path d="M180 332 H300 V152"/><path d="M180 432 H300 V172"/><path d="M180 532 H300 V192"/>
+            <path d="M480 112 H570 V260 H610"/><path d="M480 172 H550 V280 H610"/>
+            <path d="M480 252 H610"/><path d="M480 352 H560 V320 H610"/><path d="M480 532 H560 V340 H610"/>
+            <path d="M800 280 H875"/><path d="M800 320 H875"/><path d="M800 360 H875"/>
+            <path d="M955 200 V125 H1010"/><path d="M975 240 V195 H1010"/><path d="M975 320 V260 H1010"/>
+            <path d="M975 390 V330 H1010"/><path d="M955 440 V395 H1010"/><path d="M1080 280 V510 H700 V390" class="optional"/>
+            <path d="M1055 160 H1130 V70 H970 V110" class="optional"/>
+          </g>
+          <g class="arch-node" data-href="#flow" transform="translate(30 60)"><rect width="150" height="64" rx="14"/><text x="16" y="27">ModelScope</text><text x="16" y="47" class="sub">snapshot_download</text></g>
+          <g class="arch-node" data-href="#config-browser" transform="translate(30 140)"><rect width="150" height="64" rx="14"/><text x="16" y="27">config.json</text><text x="16" y="47" class="sub">text + vision 蓝图</text></g>
+          <g class="arch-node" data-href="#files" transform="translate(30 220)"><rect width="150" height="64" rx="14"/><text x="16" y="27">Tokenizer 文件</text><text x="16" y="47" class="sub">参考 / compat</text></g>
+          <g class="arch-node" data-href="#files" transform="translate(30 300)"><rect width="150" height="64" rx="14"/><text x="16" y="27">Processor 文件</text><text x="16" y="47" class="sub">图像 / 视频</text></g>
+          <g class="arch-node" data-href="#weight-anatomy" transform="translate(30 400)"><rect width="150" height="64" rx="14"/><text x="16" y="27">index.json</text><text x="16" y="47" class="sub">tensor → shard</text></g>
+          <g class="arch-node" data-href="#weight-anatomy" transform="translate(30 500)"><rect width="150" height="64" rx="14"/><text x="16" y="27">33 × Safetensors</text><text x="16" y="47" class="sub">Header + bytes</text></g>
+
+          <g class="arch-node stage" transform="translate(300 80)"><rect width="180" height="64" rx="14"/><text x="16" y="27">AutoConfig</text><text x="16" y="47" class="sub">model_type 查映射</text></g>
+          <g class="arch-node stage" data-href="#security" transform="translate(300 140)"><rect width="180" height="64" rx="14"/><text x="16" y="27">AutoTokenizer</text><text x="16" y="47" class="sub">可选动态代码</text></g>
+          <g class="arch-node stage" data-href="#security" transform="translate(300 220)"><rect width="180" height="64" rx="14"/><text x="16" y="27">AutoProcessor</text><text x="16" y="47" class="sub">文本 + 视觉输入</text></g>
+          <g class="arch-node stage" data-href="#weight-anatomy" transform="translate(300 320)"><rect width="180" height="64" rx="14"/><text x="16" y="27">Checkpoint 解析</text><text x="16" y="47" class="sub">weight_map 路由</text></g>
+          <g class="arch-node stage" data-href="#params" transform="translate(300 500)"><rect width="180" height="64" rx="14"/><text x="16" y="27">GenerationConfig</text><text x="16" y="47" class="sub">采样 / EOS 默认</text></g>
+
+          <g class="arch-node model" data-href="#engine" transform="translate(610 240)"><rect width="190" height="140" rx="20"/><text x="20" y="38">Qwen4Moe</text><text x="20" y="63">ForConditional</text><text x="20" y="88">Generation</text><text x="20" y="116" class="sub">文本骨干 + 视觉编码器</text></g>
+          <g class="arch-node engine" data-href="#gdn" transform="translate(875 90)"><rect width="180" height="70" rx="14"/><text x="16" y="29">30 × GDN</text><text x="16" y="51" class="sub">chunk / recurrent</text></g>
+          <g class="arch-node engine" data-href="#qsa" transform="translate(875 195)"><rect width="180" height="70" rx="14"/><text x="16" y="29">10 × QSA</text><text x="16" y="51" class="sub">compress → select</text></g>
+          <g class="arch-node engine" data-href="#moe" transform="translate(875 300)"><rect width="180" height="70" rx="14"/><text x="16" y="29">40 × MoE</text><text x="16" y="51" class="sub">Top-8 + shared</text></g>
+          <g class="arch-node engine optional-node" data-href="#ple" transform="translate(875 405)"><rect width="180" height="70" rx="14"/><text x="16" y="29">PLE @ Layer 2</text><text x="16" y="51" class="sub">N-gram embedding</text></g>
+          <g class="arch-node output" data-href="#flow" transform="translate(1010 510)"><rect width="160" height="70" rx="14"/><text x="16" y="29">generate</text><text x="16" y="51" class="sub">Prefill → Decode</text></g>
+          <g class="arch-node optional-node" data-href="#mtp" transform="translate(790 30)"><rect width="180" height="70" rx="14"/><text x="16" y="29">MTP weights</text><text x="16" y="51" class="sub">不自动等于投机解码</text></g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="section-shell wide" id="flow" aria-labelledby="flow-title">
+      <div class="section-heading">
+        <p class="eyebrow">02 · 主流程（重点）</p>
+        <h2 id="flow-title">一次模型加载与生成，逐步播放</h2>
+        <p>每一步都给出输入、处理、输出和源码定位。缓存路径会跳过在线清单/下载，但不会跳过配置、分词、权重校验与模型实例化。</p>
+      </div>
+      <div class="flow-toolbar">
+        <div class="segmented" role="group" aria-label="加载路径">
+          <button type="button" class="active" data-flow-path="online">在线完整路径</button>
+          <button type="button" data-flow-path="cached">本地缓存路径</button>
+        </div>
+        <div class="flow-buttons">
+          <button id="flow-prev" class="icon-button" type="button" aria-label="上一步">←</button>
+          <button id="flow-play" class="button primary small" type="button">自动播放</button>
+          <button id="flow-next" class="icon-button" type="button" aria-label="下一步">→</button>
+          <label class="speed-label">速度 <select id="flow-speed"><option value="3600">慢</option><option value="2200" selected>中</option><option value="1100">快</option></select></label>
+        </div>
+      </div>
+      <div class="flow-progress" aria-hidden="true"><span id="flow-progress-bar"></span></div>
+      <div class="flow-layout">
+        <ol id="flow-step-list" class="flow-step-list" aria-label="加载步骤"></ol>
+        <article id="flow-detail" class="flow-detail" aria-live="polite"></article>
+      </div>
+      <noscript><p class="note warning">此分步动画需要 JavaScript；文件事实仍可在 data/facts.json 中查看。</p></noscript>
+    </section>
+
+    <section class="section-shell wide" id="files" aria-labelledby="files-title">
+      <div class="section-heading">
+        <p class="eyebrow">03 · 持久化 / 配置存储层</p>
+        <h2 id="files-title">文件浏览器：名字、用途、读者、误区</h2>
+        <p>清单和大小由 ModelScope API 在固定修订上生成。点击任意文件查看它与加载链的关系。</p>
+      </div>
+      <div class="file-stats" id="file-stats"></div>
+      <div class="browser-toolbar">
+        <label>搜索文件 <input id="file-search" type="search" placeholder="例如 tokenizer / config / 00031"></label>
+        <label>分类 <select id="file-category"><option value="">全部分类</option></select></label>
+        <span id="file-count" class="result-count"></span>
+      </div>
+      <div class="file-browser">
+        <div class="file-table-wrap">
+          <table class="data-table file-table">
+            <thead><tr><th>路径</th><th>分类</th><th>大小</th><th>LFS</th></tr></thead>
+            <tbody id="file-rows"></tbody>
+          </table>
+        </div>
+        <aside id="file-detail" class="file-detail"><p>选择一个文件查看详情。</p></aside>
+      </div>
+
+      <div id="config-browser" class="config-browser">
+        <div class="subsection-heading"><h3>配置 / 数据结构浏览器</h3><p>原始 JSON 来自固定模型修订；不会执行其中声明的 Python。</p></div>
+        <div class="config-layout">
+          <div class="config-tabs" id="config-tabs" role="tablist" aria-label="配置文件"></div>
+          <div id="json-tree" class="json-tree" tabindex="0"></div>
+        </div>
+      </div>
+
+      <div id="weight-anatomy" class="weight-anatomy">
+        <div class="subsection-heading"><h3>三层权重结构：索引、物理文件、逻辑张量</h3><p>最容易混淆的不是扩展名，而是三个“数量”各自描述什么。</p></div>
+        <div class="weight-layers">
+          <article><span>路由层</span><h4>model.safetensors.index.json</h4><p><code>weight_map[tensor_name] = shard_file</code>。它不保存权重值，也不是逐张量 shape/dtype 表。<span class="citation" data-cite="checkpoint_files"></span></p></article>
+          <article><span>物理层</span><h4>model-00001…00033.safetensors</h4><p>每片开头是 8 字节 little-endian Header 长度，之后是 JSON Header 与张量数据；源码限制 Header 最大 100,000,000 字节。<span class="citation" data-cite="safe_read_metadata"></span><span class="citation" data-cite="safe_header_limit"></span></p></article>
+          <article><span>逻辑层</span><h4>N-gram shard_0…shard_127</h4><p>128 个逻辑 embedding 张量散在物理分片中。配置文档明确说加载时拼接为单个 runtime embedding，保存时恢复分片布局。<span class="citation" data-cite="split_ngram_doc"></span></p></article>
+        </div>
+        <div class="note"><strong>二进制安全检查不是语义检查：</strong>Metadata 校验会检查 offset 顺序、重叠与覆盖等结构问题；它能拒绝畸形边界，却不能证明权重来自正确模型或输出质量正确。<span class="citation" data-cite="safe_validate"></span><span class="citation" data-cite="safe_offsets"></span></div>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>组件</th><th>index 中的真实张量名示例</th><th>所在物理分片</th></tr></thead><tbody id="tensor-sample-rows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section-shell" id="engine" aria-labelledby="engine-title">
+      <div class="section-heading">
+        <p class="eyebrow">04 / 05 / 06 · 对外输入、底层执行引擎与加速路径</p>
+        <h2 id="engine-title">40 层不是一个模子：Qwen4 的五个关键机关</h2>
+        <p>真实布局是 10 × [3 × (GDN → MoE) + 1 × (QSA → MoE)]。下面每个模块都按“类比 → 定义 → 源码 → 动机 → 误区”拆解。<span class="citation" data-cite="model_card_layout"></span></p>
+      </div>
+
+      <div class="layer-panel">
+        <div class="subsection-heading"><h3>40 层实际排布</h3><p>蓝色 GDN，紫色 QSA；带 P 标记的是 1-based 第 2 层 PLE。点击层查看。</p></div>
+        <div id="layer-grid" class="layer-grid"></div>
+        <div id="layer-detail" class="layer-detail">选择一层查看原始配置与规范化后的执行类型。</div>
+      </div>
+
+      <article class="engine-card" id="gdn">
+        <div class="engine-number">A</div><div class="engine-title"><h3>Gated DeltaNet（GDN，门控 Delta 网络）</h3><p>30 层 · 线性注意力 / 循环状态路径</p></div>
+        <div class="engine-grid">
+          <div><h4>生活化类比</h4><p>不像全员大会每次让所有人翻全部会议记录，而是不断维护一本“压缩笔记本”。新 token 到来时更新笔记，而非重读全部历史。</p></div>
+          <div><h4>输入 → 处理 → 输出</h4><p>hidden states 经 QKV 投影、depthwise causal Conv1D、beta/sigmoid 与 decay 计算，进入 gated delta rule，输出再过 gated RMSNorm 和 out_proj。<span class="citation" data-cite="gdn"></span></p></div>
+          <div><h4>快路径到底在哪</h4><p>有 recurrent_state 且 <code>seq_len=1</code> 时调用 <code>torch_recurrent_gated_delta_rule</code>；其余路径先用 <code>torch_chunk_gated_delta_rule</code> 做分块计算，最后更新 recurrent state。<span class="citation" data-cite="gdn_decode"></span><span class="citation" data-cite="gdn_prefill"></span></p></div>
+          <div><h4>参数与误区</h4><p>本样本 V=32 heads、QK=16 heads、head dim=128、conv kernel=4。误区：线性注意力不等于“没有 Cache”；它明确读取和更新 recurrent state。<span class="citation" data-cite="model_card_layout"></span><span class="citation" data-cite="gdn"></span></p></div>
+        </div>
+      </article>
+
+      <article class="engine-card" id="qsa">
+        <div class="engine-number">B</div><div class="engine-title"><h3>Qwen Sparse Attention（QSA，稀疏注意力）</h3><p>10 层 · 先选上下文块，再做注意力</p></div>
+        <div class="engine-grid">
+          <div><h4>生活化类比</h4><p>不是每页都读，而是先把相邻 4 页做成一张摘要卡，再根据问题挑预算内的摘要卡，最后只翻被选中的页面。</p></div>
+          <div><h4>源码中的四步</h4><p>index QK 投影 → 每 4 个 key 求均值并归一化 → query 对压缩 block 打分 → <code>select_compression_indices</code> 选块并构造 top-k attention mask。<span class="citation" data-cite="qsa_indexer"></span><span class="citation" data-cite="qsa_compress"></span><span class="citation" data-cite="qsa_select"></span><span class="citation" data-cite="qsa_mask"></span></p></div>
+          <div><h4>参数如何换算</h4><div class="inline-calculator"><label>token 预算 <input id="qsa-budget" type="number" value="2048" min="4" step="4"></label><label>压缩比 <input id="qsa-ratio" type="number" value="4" min="1"></label><output id="qsa-result">512 blocks</output></div><p>本样本 head_dim=256、partial_rotary_factor=0.25，所以 RoPE 维度为 64；indexer head_dim 则是 128。<span class="citation" data-cite="model_card_layout"></span></p></div>
+          <div><h4>常见误区</h4><p>仓库 JSON 写 <code>full_attention</code>，但配置初始化会改写为 <code>indexed_attention</code>。因此“每第 4 层普通全注意力”是误读；它实际带 QSA indexer。<span class="citation" data-cite="full_attention_norm"></span></p></div>
+        </div>
+      </article>
+
+      <article class="engine-card" id="moe">
+        <div class="engine-number">C</div><div class="engine-title"><h3>Mixture of Experts（MoE，混合专家）</h3><p>256 个 routed experts · Top-8 · 1 个 shared expert</p></div>
+        <div class="engine-grid">
+          <div><h4>生活化类比</h4><p>医院有 256 位专科医生，每个病人先由分诊台选 8 位，再经过一位全科shared医生；并不是 256 位全部同时会诊。</p></div>
+          <div><h4>路由机制</h4><p>router 对 256 个 logits 做 FP32 softmax，再取 top-k=8；默认归一化 top-k 权重。Experts 以 3D 参数张量保存，并只遍历本 batch 实际命中的 expert。<span class="citation" data-cite="moe_router"></span><span class="citation" data-cite="model_card_experts"></span></p></div>
+          <div><h4>shared 不能漏算</h4><p>shared expert 单独前向，经 sigmoid gate 后与 routed expert 输出相加。因此“8 Routed + 1 Shared”不是“总共 8 个”。<span class="citation" data-cite="moe_shared"></span></p></div>
+          <div><h4>动机与误区</h4><p>激活参数影响每步计算，存储却仍需保留全部专家与附加模块。不能把 A3B 直接换算成下载量或显存占用；本快照 index total_size 已在顶部单独列出。<span class="badge inference">设计动机：稀疏激活</span></p></div>
+        </div>
+      </article>
+
+      <article class="engine-card" id="hc">
+        <div class="engine-number">D</div><div class="engine-title"><h3>Gated Residual / Hyper-Connections（门控残差）</h3><p>4 路残差流 · 低秩门控混合</p></div>
+        <div class="engine-grid">
+          <div><h4>生活化类比</h4><p>从单车道改成 4 车道，但每个模块入口和出口都有动态闸门，决定各车道读多少、写回多少。</p></div>
+          <div><h4>源码机制</h4><p>文本输入先沿最后一维 repeat 4 次。GatedResidual 做 RMSNorm → down 到低秩 → SiLU → up → sigmoid，生成输入混合权重；block 注入权重为 <code>2 × sigmoid(...)</code>。最后再混合回隐藏状态。<span class="citation" data-cite="residual"></span><span class="citation" data-cite="qwen_text_forward"></span></p></div>
+          <div><h4>关键参数</h4><p><code>hc_count=4</code> 是残差分支数，<code>hc_lowrank=256</code> 是混合器瓶颈秩；两者都不是注意力头数。库默认 lowrank=320，但仓库显式覆盖为 256。</p></div>
+          <div><h4>设计动机</h4><p>官方模型卡把它列为独立结构并给出 4 branches / rank 256；对“增强跨层信息流与稳定性”的更深解释属于架构设计说明，不把它伪装成某行 Python 的直接结果。<span class="citation" data-cite="model_card_overview"></span></p></div>
+        </div>
+      </article>
+
+      <article class="engine-card" id="ple">
+        <div class="engine-number">E</div><div class="engine-title"><h3>Per-Layer Embedding + N-gram（逐层嵌入）</h3><p>只在第 2 层注入 · bigram + trigram · 16 个 hash heads</p></div>
+        <div class="engine-grid">
+          <div><h4>生活化类比</h4><p>除了查“每个字”的词典，还临时查“前一个词+当前词”“前两个词+当前词”的短语词典，把局部词法特征注入第 2 层。</p></div>
+          <div><h4>源码机制</h4><p>对移位 token IDs 乘确定性 multipliers 后 XOR，再按每个 head 的质数词表大小取模并加 offset；查表后 flatten。PLE 再做 key/value 投影、门控和 dilation=3 的 depthwise Conv1D。<span class="citation" data-cite="ngram_init"></span><span class="citation" data-cite="ngram_forward"></span><span class="citation" data-cite="ple"></span></p></div>
+          <div><h4>参数怎么算</h4><p><code>ngram_size=3</code> 表示 2-gram 与 3-gram，共 <code>(3-1)×8=16</code> 个 heads；<code>ple_embed_dim=2048</code>，所以每 head 输出 128 维。<code>ple_layer_ids=[2]</code> 是 1-based，对应权重名中的 <code>layers.1</code>。</p></div>
+          <div><h4>两个高频误区</h4><p>① 128 个 checkpoint 逻辑 shard 不是 128 个文件；② 源码显式处理 embedding 执行设备，不代表“任何加载方式都会自动 CPU offload”。offload 仍由 Accelerate 或推理框架决定。<span class="citation" data-cite="split_ngram_doc"></span><span class="citation" data-cite="ngram_device"></span></p></div>
+        </div>
+      </article>
+
+      <div class="two-column-cards">
+        <article class="mini-engine" id="vision"><h3>Vision Encoder（视觉编码器）</h3><p><strong>作用：</strong>把图像/视频 patch 特征接入文本生成。config 的 <code>vision_config</code> 给出 depth=27、hidden=1152、patch=16、temporal patch=2、merge=2、out=2048；预处理 JSON 则决定 resize 与归一化。</p><p><strong>主流程：</strong>AutoProcessor 生成多模态输入 → Qwen4MoeModel 取 image/video features → placeholder mask 对齐文本序列 → 条件生成 forward。<span class="citation" data-cite="multimodal"></span></p><p><strong>误区：</strong><code>preprocessor_config.json</code> 不是视觉模型权重，<code>vision_config</code> 也不是图片 resize 配置。</p></article>
+        <article class="mini-engine" id="mtp"><h3>Multi-Token Prediction（MTP，多 token 预测）</h3><p><strong>目录证据：</strong>模型卡写 1 layer / 2B MTP，index 中有 <code>mtp.*</code> 张量；本页数量由脚本实时统计。</p><p><strong>为什么不能自动加速：</strong>权重存在只说明磁盘上有这组参数。普通 <code>Qwen4MoeForConditionalGeneration.forward</code> 的调用链不等于投机解码调度器，是否使用 MTP 要由具体框架与配置启用。<span class="citation" data-cite="multimodal"></span><span class="badge inference">结论边界：不把权重存在推断为自动启用</span></p><p><strong>版本注意：</strong>官方 2026-12-07 更新说明称 MTP 更新用于改善生成速度，主模型权重不变。<span class="citation" data-cite="model_card_overview"></span></p></article>
+      </div>
+    </section>
+
+    <section class="section-shell wide" id="params" aria-labelledby="params-title">
+      <div class="section-heading">
+        <p class="eyebrow">07 / 08 · 资源控制、命令行与运维入口</p>
+        <h2 id="params-title">参数手册：库默认 ≠ 仓库实际</h2>
+        <p id="selection-criteria"></p>
+      </div>
+      <div class="recommend-grid">
+        <article><span>generation_config.json · 当前默认</span><h3>思考模式配置</h3><div id="generation-current"></div><p>文件中的值由 GenerationConfig 加载，显式 generate 参数可以覆盖。v5.27.1 对未设置字段先保留 <code>None</code>，生成阶段再应用 <code>_get_default_generation_params()</code> 的回退值；参数手册的“库声明默认”由此函数脚本提取。<span class="citation" data-cite="generation_from"></span><span class="citation" data-cite="generation_fallback"></span></p></article>
+        <article><span>官方模型卡 · 推荐而非文件默认</span><h3>非思考模式建议</h3><div id="generation-non-thinking"></div><p>切换思考模式不是只改一个布尔值；官方同时建议不同 temperature/top_p/presence_penalty。<span class="citation" data-cite="model_card_sampling"></span></p></article>
+      </div>
+      <div class="browser-toolbar params-toolbar">
+        <label>搜索参数 <input id="param-search" type="search" placeholder="例如 experts / revision / top_p"></label>
+        <label>范围 <select id="param-scope"><option value="">全部范围</option></select></label>
+        <label>筛选 <select id="param-flag"><option value="">全部标记</option><option>影响大</option><option>常调</option><option>易误解</option></select></label>
+        <label>排序 <select id="param-sort"><option value="name">按名称</option><option value="scope">按范围</option><option value="flags">按标记</option></select></label>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table param-table"><thead><tr><th>参数 / 范围</th><th>库声明默认</th><th>仓库或有效值</th><th>筛选</th><th>为什么重要 / 常见误区</th><th>源码</th></tr></thead><tbody id="param-rows"></tbody></table>
+      </div>
+      <p id="param-count" class="result-count"></p>
+      <div class="note warning"><strong>资源控制的真实边界：</strong><code>max_position_embeddings=1048576</code> 不是“任何机器都能跑 1M”的承诺。除了权重，还要计算视觉输入、激活、GDN recurrent states、QSA compressed/KV states、PLE 状态和运行时工作区。模型包本身没有请求级 QoS 或限流策略；这些属于服务框架。</div>
+      <details class="command-panel"><summary>查看只读排障命令（不会下载或执行模型）</summary><pre><code># 看模型结构，而不是看 ModelScope task 元数据
+jq '.model_type, .text_config.num_experts, .text_config.layer_types' config.json
+
+# 看索引总字节与逻辑张量数量
+jq '.metadata, (.weight_map | length)' model.safetensors.index.json
+
+# 查某个张量实际位于哪个分片
+jq -r '.weight_map["mtp.layers.0.self_attn.q_proj.weight"] // "键名需按真实 index 查询"' model.safetensors.index.json
+
+# 比对本地文件与 ModelScope API 返回的 SHA-256
+shasum -a 256 config.json</code></pre><p>第三条演示了查询方式；若该示例键在你的版本中不存在，应先用 <code>jq -r '.weight_map | keys[] | select(contains("mtp"))'</code> 查真实键名，不要猜。</p></details>
+    </section>
+
+    <section class="section-shell" id="security" aria-labelledby="security-title">
+      <div class="section-heading">
+        <p class="eyebrow">安全边界 + 常见误区</p>
+        <h2 id="security-title">JSON 不会自己运行，但 auto_map 可以把你带到 Python</h2>
+        <p>安全结论必须落到具体分支，不能只写“Safetensors 安全”或“官方模型可信”。</p>
+      </div>
+      <div class="trust-flow">
+        <article><span>1</span><h3>读取声明</h3><p>根目录 tokenizer/processor 配置的 <code>auto_map</code> 指向仓库模块。</p></article>
+        <article><span>2</span><h3>信任决策</h3><p><code>resolve_trust_remote_code</code> 根据参数和本地/远程代码可用性决定是否允许。<span class="citation" data-cite="trust_remote"></span></p></article>
+        <article><span>3</span><h3>动态加载</h3><p>满足远程代码分支后，<code>get_class_from_dynamic_module</code> 才加载仓库 Python。<span class="citation" data-cite="auto_processor_remote"></span><span class="citation" data-cite="dynamic_module"></span></p></article>
+      </div>
+      <div class="security-grid">
+        <article><h3>必须审计的文件</h3><ul class="check-list"><li><code>tokenization_qwen4.py</code>：Tokenizer 适配层</li><li><code>encoding_qwen4.py</code> / <code>qwen4_detector.py</code>：编码与解析</li><li><code>processing_qwen4.py</code>：多模态 Processor</li><li>这些文件及依赖的 import、文件/网络/子进程调用、动态模块版本</li></ul><p>官方参考路径明确要求 <code>trust_remote_code=True</code>；不要把该参数无脑复制到所有不可信仓库。<span class="citation" data-cite="model_card_trust"></span></p></article>
+        <article><h3>降低风险的可行路径</h3><ul class="check-list"><li>固定完整 revision，并核对 API 中每个文件的 SHA-256。</li><li>先在隔离环境审查动态代码，不让模型目录接触生产凭据。</li><li>只需要兼容生态时可评估 <code>tokenizer-compat</code>，但必须接受“token IDs 可能不同”的官方警告。</li><li>Transformers v5.27.1 已内置 Qwen4 模型类；不要把 Tokenizer/Processor 的远程代码需求误写成所有模型层都必须远程执行。</li></ul><span class="citation" data-cite="model_card_tokenizer"></span><span class="citation" data-cite="auto_config_mapping"></span></article>
+      </div>
+      <div class="subsection-heading"><h3>排障表：先定位失败发生在哪一层</h3></div>
+      <div class="table-scroll"><table class="data-table trouble-table"><thead><tr><th>现象</th><th>最可能的位置</th><th>基于证据的处理</th></tr></thead><tbody>
+        <tr><td><code>KeyError/ValueError: qwen4_moe</code></td><td>AutoConfig 映射</td><td>当前版本不认识 model_type；核对是否低于支持版本。本教程基线 v5.27.1 有内置 Qwen4 模块。<span class="citation" data-cite="auto_config_mapping"></span></td></tr>
+        <tr><td>Tokenizer/Processor 要求 trust_remote_code</td><td>auto_map 动态模块</td><td>审计固定修订的 Python，或评估 compat；不要只为消除提示而全局放开。<span class="citation" data-cite="auto_processor_remote"></span></td></tr>
+        <tr><td>提示缺少 model-000xx</td><td>index → 物理分片</td><td>index 仍引用该文件，说明快照不完整或混了版本；按同一 revision 补齐，而不是手改 weight_map。<span class="citation" data-cite="checkpoint_files"></span></td></tr>
+        <tr><td>missing/unexpected keys</td><td>模块树与张量名</td><td>检查是否混用不同修订、错误 AutoModel 类或参考/兼容组件；index 只路由名称，不负责把任意名称变成正确模块。</td></tr>
+        <tr><td>同一文本 token IDs 不同</td><td>参考 Tokenizer vs compat</td><td>这是官方明确提醒的兼容边界，不一定是谁“坏了”。<span class="citation" data-cite="model_card_tokenizer"></span></td></tr>
+        <tr><td>以为每第 4 层是普通全注意力</td><td>Config 规范化</td><td>仓库 full_attention 会变为 indexed_attention，实际走 QSA。<span class="citation" data-cite="full_attention_norm"></span></td></tr>
+        <tr><td>1M 上下文 OOM</td><td>运行时资源，不是 JSON 错误</td><td>配置允许不代表资源足够；权重、激活和多种状态都要计入。检查 device/offload 与具体推理框架，未在模型目录中确认统一解决方案。</td></tr>
+        <tr><td>想在 index 中查 shape/dtype</td><td>误把 index 当 Safetensors Header</td><td>应解析对应物理分片 Header；本教程未读取实体分片，所以页面不展示这些字段。<span class="citation" data-cite="safe_read_metadata"></span></td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section class="section-shell" id="audit" aria-labelledby="audit-title">
+      <div class="section-heading">
+        <p class="eyebrow">09 · 构建、测试与调试 / 自检清单</p>
+        <h2 id="audit-title">每条结论都要知道自己的证据等级</h2>
+        <p>“源码明确实现”对应函数或语句；“模型文件明确内容”对应固定 JSON/模型卡；“推断”是由多个事实归纳；“未确认”不补写答案。</p>
+      </div>
+      <div class="audit-summary">
+        <a href="data/facts.json" class="button secondary">查看脚本生成 facts.json</a>
+        <a href="tools/build_data.py" class="button secondary">查看事实生成器</a>
+        <button id="run-ui-check" class="button primary" type="button">运行页面数据自检</button>
+      </div>
+      <div id="ui-check-result" class="ui-check-result" aria-live="polite"></div>
+      <div class="audit-list">
+        <article><span class="badge source">源码支撑</span><p>snapshot_download 委托 modelscope-hub，未传 max_workers 时有效值为 4。<span class="citation" data-cite="ms_workers"></span></p></article>
+        <article><span class="badge source">源码支撑</span><p>Qwen4 配置将 full_attention 规范化为 indexed_attention。<span class="citation" data-cite="full_attention_norm"></span></p></article>
+        <article><span class="badge source">源码支撑</span><p>GDN Decode 单步与 Prefill 分块路径分别调用 recurrent/chunked delta rule。<span class="citation" data-cite="gdn_decode"></span><span class="citation" data-cite="gdn_prefill"></span></p></article>
+        <article><span class="badge source">源码支撑</span><p>QSA 对压缩 block 打分并选择索引，再构建 attention mask。<span class="citation" data-cite="qsa_select"></span><span class="citation" data-cite="qsa_mask"></span></p></article>
+        <article><span class="badge source">源码支撑</span><p>MoE shared expert 与 routed expert 输出相加，不是 Top-8 之外可有可无的描述。<span class="citation" data-cite="moe_shared"></span></p></article>
+        <article><span class="badge source">模型文件</span><p>文件数量、33 个分片、1466 个逻辑张量、128 个 N-gram shard 均由在线 API/index 脚本统计；若仓库修订变化应重新生成。</p></article>
+        <article><span class="badge inference">推断</span><p>index total_size 与物理文件总字节之差被标为“Header 等封装差异”，未把差额武断归为单一原因。</p></article>
+        <article><span class="badge inference">推断</span><p>模型目录不是服务，QoS/限流不在目录职责内；这是按加载链职责划分，不冒充某行源码的否定性证明。</p></article>
+        <article><span class="badge unknown">未确认</span><p>未读取 33 个实体分片，逐张量 shape/dtype、实际每片 Header 字节构成均不报告。</p></article>
+        <article><span class="badge unknown">未确认</span><p>MTP 权重存在不等于普通 generate 自动投机解码；本教程没有验证 vLLM/SGLang 的 MTP 启用路径。</p></article>
+      </div>
+      <details class="source-manifest"><summary>固定版本与源码清单</summary><div id="baseline-list"></div><div class="table-scroll"><table class="data-table"><thead><tr><th>仓库 / commit</th><th>路径</th><th>固定版本读取地址</th></tr></thead><tbody id="source-manifest-rows"></tbody></table></div></details>
+      <details class="source-manifest"><summary>未确认项完整列表</summary><ul id="unconfirmed-list" class="check-list"></ul></details>
+
+      <div class="subsection-heading glossary-heading"><h3>术语表（中英对照）</h3><p>先建立心智模型，再回源码查符号。</p></div>
+      <div class="glossary-grid">
+        <details><summary>Snapshot（仓库快照）</summary><p>某一 revision 下的一组文件集合，不是单个权重文件；固定 commit 才能稳定复现。</p></details>
+        <details><summary>Revision（修订）</summary><p>分支、tag 或 commit。教程使用完整 commit，避免 master 移动。</p></details>
+        <details><summary>AutoClass（自动类）</summary><p>AutoConfig/AutoTokenizer/AutoProcessor/AutoModel 等，根据配置映射或 auto_map 选择实际实现。</p></details>
+        <details><summary>Tokenizer（分词器）</summary><p>文本与 token IDs 之间的转换器；Qwen4 参考实现与 compat 的 ID 结果可能不同。</p></details>
+        <details><summary>BPE（Byte Pair Encoding）</summary><p>基于合并规则构造子词词表。Qwen4 根目录参考实现使用 tiktoken.model，compat 提供常见 tokenizer.json/vocab/merges。</p></details>
+        <details><summary>Processor（多模态处理器）</summary><p>协调文本、图像、视频预处理并生成模型输入，不只是“图片版 Tokenizer”。</p></details>
+        <details><summary>trust_remote_code</summary><p>是否允许加载 Hub 仓库自定义实现的信任开关；不是性能选项。</p></details>
+        <details><summary>Safetensors</summary><p>由 JSON Header 与连续张量字节区构成的权重格式；Header 记录 dtype、shape 和 data_offsets。</p></details>
+        <details><summary>weight_map（权重路由表）</summary><p>index.json 中 tensor_name → shard_file 的映射，不包含权重值。</p></details>
+        <details><summary>Shard（分片）</summary><p>物理上可指一个大文件；逻辑上也可指某个 N-gram embedding 张量。必须结合上下文区分。</p></details>
+        <details><summary>Dtype / BF16</summary><p>张量元素数据类型 / Bfloat16。仓库 config 的 dtype 与逐张量 Header dtype 是不同证据来源。</p></details>
+        <details><summary>MoE（混合专家）</summary><p>每个 token 只路由到部分专家。Qwen4 本样本是 256 routed 中选 8，再加 shared expert。</p></details>
+        <details><summary>GDN（门控 Delta 网络）</summary><p>使用 delta rule 与 recurrent state 的线性注意力路径；Prefill 分块、Decode 循环。</p></details>
+        <details><summary>QSA（Qwen 稀疏注意力）</summary><p>压缩上下文 key blocks，通过 indexer 选择相关块后构造注意力 mask。</p></details>
+        <details><summary>Hyper-Connections</summary><p>多路残差流与门控读写。Qwen4 本样本 hc_count=4。</p></details>
+        <details><summary>PLE（逐层嵌入）</summary><p>在指定 Decoder Layer 注入额外 embedding 特征；本样本只在 1-based 第 2 层。</p></details>
+        <details><summary>N-gram Embedding</summary><p>对局部 token 组合做 hash 查表。本样本结合 bigram/trigram，每阶 8 个 heads。</p></details>
+        <details><summary>MTP（多 token 预测）</summary><p>附加预测模块；是否用于投机解码取决于运行框架，不由权重文件名自动决定。</p></details>
+        <details><summary>Prefill / Decode</summary><p>整段提示的初始计算 / 后续逐 token 生成。Qwen4 GDN 在这两阶段使用不同计算路径。</p></details>
+        <details><summary>Cache（推理状态）</summary><p>不仅可能含 KV，还可含 GDN recurrent state、QSA compressed state、PLE/N-gram 相关状态。</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Qwen4 模型包解剖课 · 面向会 C/Linux、第一次拆大模型目录的读者</p>
+    <p>事实生成：<code>tools/build_data.py</code> · 数据：<code>data/facts.json</code> · 不依赖后端、不加载模型权重</p>
+  </footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/flow.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

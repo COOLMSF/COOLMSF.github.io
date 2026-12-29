@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DeepZero 二期 · 反编译输出到 LLM 分诊的 Prompt 工程深挖：模板渲染、字符预算、分类窗口、重试退避、工具黑名单、缓存失效。">
+  <title>DeepZero 二期 · Prompt 工程深挖</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="#overview"><span class="brand-mark">D/Ⅱ</span><span>源码显微镜<small>PROMPT → VERDICT</small></span></a>
+    <nav class="main-nav" aria-label="课程导航">
+      <a href="#overview">全景</a>
+      <a href="#journey">主流程</a>
+      <a href="#modules">六模块</a>
+      <a href="#params">参数</a>
+      <a href="#audit">自检</a>
+    </nav>
+    <div class="header-actions">
+      <a class="wiki-link" href="/course/deepzero/index.html">一期 ↗</a>
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="切换深色模式">◐</button>
+      <button id="menu-toggle" class="icon-button menu-button" type="button" aria-label="打开导航">☰</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 全景 -->
+    <section id="overview" class="hero section">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> BINARY × LLM · 二期 · PROMPT ENGINEERING</div>
+        <h1>一段反编译 C 代码，<br>怎样变成 <span class="accent-text">[VULNERABLE]？</span></h1>
+        <p class="hero-lead">一期讲了流水线怎么把驱动挑出来。二期只问一件事：那个叫 <code>assess</code> 的 stage 内部，模板怎样被渲染、字符预算怎么算、判定如何被抽出、失败如何被重试、注入如何被拦截。</p>
+        <div class="hero-buttons">
+          <a class="button primary" href="#journey">沿一次调用走一遍 →</a>
+          <a class="button ghost" href="#modules">先看全景地图</a>
+        </div>
+        <div class="reader">
+          <span>◎</span>
+          <p><strong>写给谁</strong><br>已看过一期；没接触过 Jinja2 模板、token 预算、ReAct 工具黑名单、指数退避。目标是读懂 <code>stages/llm.py</code> 的每一行。</p>
+        </div>
+      </div>
+      <aside class="hero-card">
+        <div class="card-topline"><span class="mono">SOURCE UNDER REVIEW</span><span class="tag">固定提交</span></div>
+        <dl class="meta-grid">
+          <dt>仓库</dt><dd>416rehman/DeepZero</dd>
+          <dt>commit</dt><dd class="mono">d31be0a</dd>
+          <dt>核心文件</dt><dd class="mono">stages/llm.py</dd>
+          <dt>Prompt</dt><dd class="mono">assessment.j2</dd>
+          <dt>后端</dt><dd class="mono">claude-code</dd>
+          <dt>预算</dt><dd class="mono">900_000 × 4 字符</dd>
+        </dl>
+        <p class="card-note">二期只讲 <code>assess</code> 一个 stage。<br>其它 stage 见 <a href="/course/deepzero/index.html">一期</a>。</p>
+      </aside>
+    </section>
+
+    <!-- 全景架构图 -->
+    <section id="map" class="section">
+      <h2>全景 · 一次 LLM 调用的六块拼图</h2>
+      <p class="section-lead">点击任意节点，跳到对应模块。</p>
+      <svg id="arch-svg" viewBox="0 0 960 380" role="img" aria-label="DeepZero assess 流水线">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <!-- 输入 -->
+        <g class="node" data-target="m1" transform="translate(20,140)">
+          <rect width="140" height="100" rx="8"/>
+          <text x="70" y="35" text-anchor="middle" class="node-title">样本目录</text>
+          <text x="70" y="60" text-anchor="middle" class="node-sub mono">.c / .json / .txt</text>
+          <text x="70" y="80" text-anchor="middle" class="node-sub">模板变量来源</text>
+        </g>
+        <!-- M2 装配 -->
+        <g class="node" data-target="m2" transform="translate(200,140)">
+          <rect width="160" height="100" rx="8"/>
+          <text x="80" y="30" text-anchor="middle" class="node-title">M2 变量装配</text>
+          <text x="80" y="55" text-anchor="middle" class="node-sub mono">_build_template_vars</text>
+          <text x="80" y="80" text-anchor="middle" class="node-sub">45 个扩展名白名单</text>
+        </g>
+        <!-- M1 模板 -->
+        <g class="node" data-target="m1" transform="translate(400,140)">
+          <rect width="160" height="100" rx="8"/>
+          <text x="80" y="30" text-anchor="middle" class="node-title">M1 模板渲染</text>
+          <text x="80" y="55" text-anchor="middle" class="node-sub mono">assessment.j2</text>
+          <text x="80" y="80" text-anchor="middle" class="node-sub">StrictUndefined</text>
+        </g>
+        <!-- M4 重试 -->
+        <g class="node" data-target="m4" transform="translate(600,140)">
+          <rect width="160" height="100" rx="8"/>
+          <text x="80" y="30" text-anchor="middle" class="node-title">M4 重试退避</text>
+          <text x="80" y="55" text-anchor="middle" class="node-sub mono">LLMProvider.complete</text>
+          <text x="80" y="80" text-anchor="middle" class="node-sub">2s → 60s 指数退避</text>
+        </g>
+        <!-- M5 反注入 -->
+        <g class="node" data-target="m5" transform="translate(790,140)">
+          <rect width="150" height="100" rx="8"/>
+          <text x="75" y="30" text-anchor="middle" class="node-title">M5 反注入</text>
+          <text x="75" y="55" text-anchor="middle" class="node-sub mono">--disallowed-tools</text>
+          <text x="75" y="80" text-anchor="middle" class="node-sub">11 个工具黑名单</text>
+        </g>
+        <!-- M3 分类 -->
+        <g class="node" data-target="m3" transform="translate(400,280)">
+          <rect width="160" height="80" rx="8"/>
+          <text x="80" y="30" text-anchor="middle" class="node-title">M3 分类抽取</text>
+          <text x="80" y="55" text-anchor="middle" class="node-sub mono">re.search(content[:200])</text>
+        </g>
+        <!-- M6 缓存 -->
+        <g class="node" data-target="m6" transform="translate(200,280)">
+          <rect width="160" height="80" rx="8"/>
+          <text x="80" y="30" text-anchor="middle" class="node-title">M6 缓存命中</text>
+          <text x="80" y="55" text-anchor="middle" class="node-sub mono">assessment.md + digest</text>
+        </g>
+        <!-- 连线 -->
+        <path class="edge" d="M 160 190 L 200 190" marker-end="url(#arrow)"/>
+        <path class="edge" d="M 360 190 L 400 190" marker-end="url(#arrow)"/>
+        <path class="edge" d="M 560 190 L 600 190" marker-end="url(#arrow)"/>
+        <path class="edge" d="M 760 190 L 790 190" marker-end="url(#arrow)"/>
+        <path class="edge" d="M 680 240 L 540 320 L 560 320" marker-end="url(#arrow)"/>
+        <path class="edge" d="M 480 280 L 480 240" marker-end="url(#arrow)"/>
+        <path class="edge dashed" d="M 280 280 L 280 240" marker-end="url(#arrow)"/>
+      </svg>
+    </section>
+
+    <!-- 主流程动画 -->
+    <section id="journey" class="section">
+      <h2>主流程 · 一次 assess 调用的 7 步</h2>
+      <p class="section-lead">上一步 / 下一步 / 自动播放。每一步都标了源码位置。</p>
+      <div class="journey-controls">
+        <button id="prev-step" class="button ghost">← 上一步</button>
+        <button id="play-step" class="button primary">▶ 自动播放</button>
+        <button id="next-step" class="button ghost">下一步 →</button>
+        <span id="step-indicator" class="mono"></span>
+      </div>
+      <div id="journey-stage" class="journey-stage"></div>
+    </section>
+
+    <!-- 模块详情 -->
+    <section id="modules" class="section">
+      <h2>六模块详解</h2>
+      <p class="section-lead">每个模块按"作用 / 关键文件 / 参数默认 / 数据流 / 设计动机 / 常见误区"六件事展开。</p>
+
+      <article id="m1" class="module">
+        <h3>M1 · Prompt 模板 — <code>pipelines/loldrivers/assessment.j2</code></h3>
+        <div class="module-grid">
+          <div><h4>作用</h4><p>把驱动的反编译 C 代码 + Semgrep 命中渲染成一段发给 LLM 的纯文本。</p></div>
+          <div><h4>关键文件·函数</h4><p class="mono">pipelines/loldrivers/assessment.j2:1-107<br>stages/llm.py:_render_prompt()</p></div>
+          <div><h4>关键参数</h4><p><code>StrictUndefined</code>（缺变量即报错，<code>stages/llm.py:224</code>）<br><code>autoescape=False</code>（不能 HTML 转义，否则破坏 C 代码）</p></div>
+          <div><h4>数据流</h4><p>样本目录文件 → <code>_build_template_vars()</code> → <code>template.render()</code> → <code>messages=[{"role":"user","content":...}]</code></p></div>
+          <div><h4>设计动机</h4><p>模板里写了大量误报排除规则（<code>assessment.j2:13-32</code>），把领域知识压进 prompt 而不是训练模型，降低对模型能力的依赖。</p></div>
+          <div><h4>常见误区</h4><p>以为 <code>max_context_tokens=900000</code> 是 token 数。<strong>实际上</strong> <code>stages/llm.py:270</code> 是 <code>900_000 * 4</code>，得到 <strong>3,600,000 个 Python 字符</strong>预算，<strong>没有调用分词器</strong>。</p></div>
+        </div>
+        <details class="src-block"><summary>查看源码原话（assessment.j2:46-49）</summary><pre>OUTPUT FORMAT:
+- the very first line MUST be either [VULNERABLE] or [SAFE]
+- if SAFE, briefly explain which false positive pattern applies
+- if VULNERABLE, write the analysis: ...</pre></details>
+        <div class="credibility"><span class="tag src">源码明确实现</span> 字符预算 = max_context_tokens * 4（<code>stages/llm.py:270</code>）</div>
+        <div class="credibility"><span class="tag doc">注释说明</span> <code>assessment.j2:8</code> 假定 <code>param_2+0x18</code> 是 SystemBuffer，未在 DeepZero 内验证 IRP 布局</div>
+      </article>
+
+      <article id="m2" class="module">
+        <h3>M2 · 模板变量装配 — <code>_build_template_vars()</code></h3>
+        <div class="module-grid">
+          <div><h4>作用</h4><p>扫描样本目录，把每个文件映射成一个 Jinja 变量。</p></div>
+          <div><h4>关键文件·函数</h4><p class="mono">stages/llm.py:249-308</p></div>
+          <div><h4>关键参数</h4><p><code>DEFAULT_TEXT_EXTENSIONS</code>：45 个扩展名白名单（<code>stages/llm.py:25-72</code>）<br><code>.json</code> 单独走 <code>json.loads</code> 解析</p></div>
+          <div><h4>数据流</h4><p><code>entry.sample_dir.rglob("*")</code> → 按扩展名分派 → JSON 走 <code>json.loads</code>，文本走 <code>read_text</code> 并按 <code>char_budget</code> 截断</p></div>
+          <div><h4>设计动机（注释原话）</h4><p><code>stages/llm.py:19-23</code>：<em>"A file whose extension is not here is invisible to the prompt however relevant it is, and nothing reports that"</em> — <strong>静默忽略非白名单文件</strong>，是有意的设计权衡。</p></div>
+          <div><h4>常见误区</h4><p>以为整个目录都会被喂给模型。<strong>实际上</strong> <code>.bin</code>、<code>.sys</code>、<code>.pdb</code> 都不在白名单里，会被静默跳过。</p></div>
+        </div>
+        <details class="src-block"><summary>关键陷阱（源码明确实现）</summary><pre># stages/llm.py:299-303 — 文本截断
+if len(content) > char_budget:
+    content = content[:char_budget] + \
+        f"\n... [truncated: {len(content)} -> {char_budget} chars]"
+
+# stages/llm.py:284-292 — JSON 超预算整体跳过
+if f.stat().st_size > char_budget:
+    self.log.warning("skipping %s: %d bytes exceeds the context budget")
+    continue</pre></details>
+        <div class="credibility"><span class="tag src">源码明确实现</span> JSON 超预算整体跳过（<code>stages/llm.py:284-292</code>），因为截断后无法 <code>json.loads</code></div>
+      </article>
+
+      <article id="m3" class="module">
+        <h3>M3 · 分类抽取 — <code>_make_result()</code></h3>
+        <div class="module-grid">
+          <div><h4>作用</h4><p>从 LLM 返回的整段文本里抽出"分类结果"，写入 <code>data["classification"]</code>。</p></div>
+          <div><h4>关键文件·函数</h4><p class="mono">stages/llm.py:193-210</p></div>
+          <div><h4>关键参数</h4><p><code>classify_by</code> 默认空；本流水线用 <code>"\\[VULNERABLE\\]|\\[SAFE\\]"</code>（<code>pipeline.yaml:115</code>）<br><code>classify_window</code> 默认 <strong>200 字符</strong>（<code>stages/llm.py:201</code>）</p></div>
+          <div><h4>数据流</h4><p><code>re.search(classify_by, content[:200], re.IGNORECASE)</code> → <code>match.group(0).strip("[]").lower()</code> → <code>data["classification"]</code></p></div>
+          <div><h4>设计动机（注释原话）</h4><p><code>stages/llm.py:200</code>：<em>"Ignore verdict words quoted later in the model's reasoning"</em> — <strong>只在前 200 字符里找判定</strong>，避免模型在后文复述时污染分类。</p></div>
+          <div><h4>常见误区</h4><p>以为模板里 "the very first line MUST be..." 是硬约束。<strong>实际上是 prompt 期望</strong>，代码层面只看前 200 字符，模型在第一行之后写也算。</p></div>
+        </div>
+        <details class="src-block"><summary>查看源码（stages/llm.py:200-205）</summary><pre>window = int(self.config.get("classify_window", 200) or 200)
+match = re.search(classify_by, content[:window], re.IGNORECASE)
+if match:
+    verdict_text = match.group(0).strip("[]").lower()
+    data["classification"] = verdict_text</pre></details>
+      </article>
+
+      <article id="m4" class="module">
+        <h3>M4 · 重试与退避 — <code>LLMProvider.complete()</code></h3>
+        <div class="module-grid">
+          <div><h4>作用</h4><p>调用 backend 并处理限流、可重试错误、不可重试错误。</p></div>
+          <div><h4>关键文件·函数</h4><p class="mono">engine/llm.py:29-88</p></div>
+          <div><h4>关键参数</h4><p><code>max_retries=3</code><br><code>initial_backoff=2.0</code> 秒<br><code>max_backoff=60.0</code> 秒<br><code>backoff_decay=0.7</code></p></div>
+          <div><h4>数据流</h4><p><code>backend.raw_complete()</code> → 按异常类型分派：限流(×2 退避) / 上下文溢出(直接抛) / 不可重试(直接抛) / 可重试(<code>2**attempt</code> 退避)</p></div>
+          <div><h4>设计动机（注释原话）</h4><p><code>engine/llm.py:68</code>：<em>"context window errors won't be fixed by retry"</em> — <strong>上下文溢出重试无意义，直接失败</strong>。</p></div>
+          <div><h4>常见误区</h4><p>以为所有错误都重试。<strong>实际上</strong> <code>context_window_error</code> 和 <code>non_retryable_errors</code>（含 auth）直接抛（<code>engine/llm.py:67-73</code>）。</p></div>
+        </div>
+        <details class="src-block"><summary>查看源码（engine/llm.py:55-86）</summary><pre>except backend.rate_limit_error:
+    if attempt == max_retries: raise
+    backoff = min(max_backoff, backoff * 2.0)
+    log.warning("rate limited (attempt %d/%d), backing off %.0fs", ...)
+    time.sleep(backoff)
+except backend.context_window_error:
+    raise  # 重试无意义
+except backend.non_retryable_errors:
+    raise  # auth 等直接失败
+except backend.retryable_errors as e:
+    wait = min(max_backoff, 2**attempt)
+    time.sleep(wait)</pre></details>
+      </article>
+
+      <article id="m5" class="module">
+        <h3>M5 · 反 Prompt-Injection — <code>_DEFAULT_DISALLOWED_TOOLS</code></h3>
+        <div class="module-grid">
+          <div><h4>作用</h4><p>给 <code>claude</code> CLI 加 <code>--disallowed-tools</code>，防止反编译样本里的恶意字符串被模型当成指令调用工具。</p></div>
+          <div><h4>关键文件·函数</h4><p class="mono">backends/claude_code.py:31-43（常量）<br>build_argv() (84-103)</p></div>
+          <div><h4>关键参数</h4><p>默认禁止 11 个工具：<br><code>Bash, Edit, Write, NotebookEdit, Read, Glob, Grep, WebFetch, WebSearch, Agent, Task</code><br>同时强制 <code>--strict-mcp-config</code></p></div>
+          <div><h4>数据流</h4><p><code>__init__</code> 接收 <code>disallowed_tools</code> → <code>build_argv</code> 拼 <code>--disallowed-tools=Bash,Edit,...</code> + <code>--strict-mcp-config</code></p></div>
+          <div><h4>设计动机（注释原话）</h4><p><code>claude_code.py:28-30</code>：<em>"the prompt carries untrusted content (decompiled malware, attacker-controlled strings). a completion never needs tools, so deny the ones that could turn a prompt injection into code execution or exfiltration."</em></p></div>
+          <div><h4>常见误区</h4><p>以为 LLM 看到恶意字符串就会执行。<strong>实际上 claude-code backend 在 argv 层就禁掉了所有可写/可执行工具</strong>，且禁止任何 MCP server。</p></div>
+        </div>
+        <details class="src-block"><summary>查看源码（claude_code.py:31-43）</summary><pre>_DEFAULT_DISALLOWED_TOOLS = (
+    "Bash", "Edit", "Write", "NotebookEdit", "Read",
+    "Glob", "Grep", "WebFetch", "WebSearch", "Agent", "Task",
+)</pre></details>
+      </article>
+
+      <article id="m6" class="module">
+        <h3>M6 · 缓存与失效 — <code>process()</code></h3>
+        <div class="module-grid">
+          <div><h4>作用</h4><p>如果 <code>assessment.md</code> 已存在且输入摘要没变，直接复用，不重新调用模型。</p></div>
+          <div><h4>关键文件·函数</h4><p class="mono">stages/llm.py:152-191（process）<br>stages/llm.py:84-127（cache_files）</p></div>
+          <div><h4>关键参数</h4><p>输出文件默认 <code>assessment.md</code>（<code>stages/llm.py:159</code>）</p></div>
+          <div><h4>数据流</h4><p><code>output_path.exists() and entry.cache_is_valid</code> → 读文件返回；否则调 LLM → <code>tmp.write_text</code> → <code>atomic_replace</code></p></div>
+          <div><h4>设计动机（注释原话）</h4><p><code>stages/llm.py:161-164</code>：<em>"an answer already on disk is reused, but only while it is still an answer to this question. An edited prompt or a changed config moves the stage's input digest"</em> — <strong>改了模板就重新跑，但不会因为无关原因重新付费</strong>。</p></div>
+          <div><h4>常见误区</h4><p>以为改一个注释也会触发重跑。<strong>实际上</strong> <code>cache_files()</code> 通过 Jinja AST 提取真正的依赖（<code>stages/llm.py:104-127</code>），未引用的文件不参与摘要。</p></div>
+        </div>
+        <details class="src-block"><summary>查看源码（stages/llm.py:165-188）</summary><pre>if output_path.exists() and entry.cache_is_valid:
+    self.log.info("output already cached: %s", output_path.name)
+    content = output_path.read_text(encoding="utf-8", errors="replace")
+    return self._make_result(content, output_file)
+...
+output_path.parent.mkdir(parents=True, exist_ok=True)
+tmp = output_path.with_suffix(".tmp")
+tmp.write_text(response, encoding="utf-8")
+atomic_replace(tmp, output_path)</pre></details>
+      </article>
+    </section>
+
+    <!-- 参数手册 -->
+    <section id="params" class="section">
+      <h2>参数手册</h2>
+      <p class="section-lead">按"影响大 / 常调 / 易误解"三类筛选，可搜索、可点表头排序。</p>
+      <input id="param-search" type="search" placeholder="搜索参数名 / 默认值 / 描述..." aria-label="搜索参数">
+      <table id="param-table" class="param-table">
+        <thead><tr>
+          <th data-k="name">参数</th>
+          <th data-k="default">默认值</th>
+          <th data-k="cat">类别</th>
+          <th data-k="loc">源码位置</th>
+          <th data-k="desc">影响</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- 术语表 -->
+    <section id="glossary" class="section">
+      <h2>术语表</h2>
+      <dl class="glossary">
+        <dt>Jinja2 StrictUndefined</dt><dd>Jinja2 模板的严格模式，遇到未定义变量直接抛 <code>UndefinedError</code>，避免静默渲染空值。</dd>
+        <dt>classify_window</dt><dd>DeepZero 在 LLM 输出前 N 字符内用正则找判定词的窗口大小，默认 200。</dd>
+        <dt>char_budget</dt><dd>DeepZero 的字符预算，等于 <code>max_context_tokens * 4</code>，<strong>不是真实 token</strong>。</dd>
+        <dt>指数退避 (Exponential Backoff)</dt><dd>遇到限流时，重试间隔按 <code>base * 2^attempt</code> 增长，避免雪崩。</dd>
+        <dt>atomic_replace</dt><dd>先写 <code>.tmp</code> 再 <code>rename</code>，保证文件要么完整要么不存在，杜绝半截响应。</dd>
+        <dt>--strict-mcp-config</dt><dd>claude CLI 参数，忽略全局 MCP server，防止反编译样本触发的 MCP 调用扩大攻击面。</dd>
+        <dt>cache_is_valid</dt><dd>由 <code>cache_files()</code> 列出的文件 + 配置共同决定的输入摘要是否变化。</dd>
+      </dl>
+    </section>
+
+    <!-- 自检 -->
+    <section id="audit" class="section">
+      <h2>自检清单 · 逐条标注可信度</h2>
+      <table class="audit-table">
+        <thead><tr><th>结论</th><th>位置</th><th>可信度</th></tr></thead>
+        <tbody>
+          <tr><td>字符预算 = max_context_tokens * 4</td><td class="mono">stages/llm.py:270</td><td><span class="tag src">源码明确实现</span></td></tr>
+          <tr><td>分类只看前 200 字符</td><td class="mono">stages/llm.py:201-202</td><td><span class="tag src">源码明确实现</span></td></tr>
+          <tr><td>默认禁止 11 个工具</td><td class="mono">claude_code.py:31-43</td><td><span class="tag src">源码明确实现</span></td></tr>
+          <tr><td>上下文溢出错误直接抛</td><td class="mono">engine/llm.py:67-69</td><td><span class="tag src">源码明确实现</span></td></tr>
+          <tr><td>模板缺变量即报错</td><td class="mono">stages/llm.py:224-228</td><td><span class="tag src">源码明确实现</span></td></tr>
+          <tr><td>param_2+0x18 是 SystemBuffer</td><td class="mono">assessment.j2:8</td><td><span class="tag doc">注释说明</span>（未在 DeepZero 内验证）</td></tr>
+          <tr><td>非白名单文件被静默忽略</td><td class="mono">stages/llm.py:19-23</td><td><span class="tag doc">注释说明</span>（设计意图）</td></tr>
+          <tr><td>900000 token 是真实模型窗口</td><td>—</td><td><span class="tag inferred">常见误解</span>：实际是字符预算</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="footer">
+      <p>DeepZero 二期 · Prompt 工程深挖 · commit <code>d31be0a</code> · <a href="/course/deepzero/index.html">一期入口 ↗</a></p>
+    </footer>
+  </main>
+</body>
+</html>

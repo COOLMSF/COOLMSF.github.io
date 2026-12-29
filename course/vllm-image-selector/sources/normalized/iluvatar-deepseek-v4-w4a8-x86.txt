@@ -1,0 +1,97 @@
+SOURCE_URL: https://ixkb.iluvatar.com.cn:9443/webdoc/view/Pub8a16948a9fab3db401a1429a0bf45a47.html
+RAW_HTML_SHA256: 618287a89ea74190c68f726d2e525bbdd2f964e660b884f341efaae0de247737
+NORMALIZED_FROM_RAW_HTML: whitespace collapsed; scripts/styles excluded
+
+DeepSeek-V4-Flash-w4a8模型部署（SDK5.0.0 + X86）-天数智芯知识库系统
+Toggle navigation
+首页
+知识
+检索
+登录
+×Close
+[Title]
+[Message]
+[BtnOk]
+[BtnCancel]
+登录后关注
+613
+0
+查询码:
+00000818
+DeepSeek-V4-Flash-w4a8模型部署（SDK5.0.0 + X86）
+专家
+2026年10月16日
+发布
+,于
+2026年12月01日
+编辑
+一、测试环境
+SDK版本：5.0.0
+GPU型号：MR100、BI150、BI150S
+CPU架构：x86_64
+二、安装SDK5.0.0
+智铠系列参考文档
+MR50_MR100_x86升级SDK到5.0.0-天数智芯知识库系统
+天垓150系列参考文档
+BI150_BI150s_x86升级SDK到5.0.0-天数智芯知识库系统
+三、创建容器
+1. 获取镜像
+docker pull registry.iluvatar.com.cn:10443/release/vllm:0.27.1_py3.12-corex.5.0.0-ubuntu24.04
+2. 创建容器
+docker run -dit \
+-v /usr/src:/usr/src \
+-v /lib/modules:/lib/modules \
+-v /dev:/dev \
+-v /home:/home \
+-v /data:/data \
+--network=host \
+--name=test \
+--ipc=host \
+--privileged \
+-v /usr/local/corex/bin/ixsmi:/usr/local/corex/bin/ixsmi \
+-v /usr/local/corex/lib64/libixml.so:/usr/local/corex/lib64/libixml.so \
+-v /usr/local/corex/lib64/libcuda.so:/usr/local/corex/lib64/libcuda.so \
+-v /usr/local/corex/lib64/libcuda.so.1:/usr/local/corex/lib64/libcuda.so.1 \
+--cap-add=ALL \
+--pid=host \
+registry.iluvatar.com.cn:10443/release/vllm:0.27.1_py3.12-corex.5.0.0-ubuntu24.04 \
+/bin/bash
+四、模型部署
+1. 下载权重
+docker exec -it test bash
+mkdir -p /data/models/
+sftp -P 29880 iluvatar_mr@iftp.iluvatar.com.cn （密码联系天数售后工程师）
+get -r /client_tmp/support/model/DeepSeek-V4-Flash-W4A8 ./
+2. 启动服务
+vllm serve "/data/models/DeepSeek-V4-Flash-W4A8" \
+-tp 4 \
+-pp 2 \
+--served-model-name dsv4 \
+--tokenizer-mode deepseek_v4 \
+--tool-call-parser deepseek_v4 \
+--enable-auto-tool-choice \
+--reasoning-parser deepseek_v4 \
+--trust-remote-code
+3. curl请求验证
+curl -s http://127.0.0.1:8000/v1/chat/completions \
+-H "Content-Type: application/json" \
+-d '{
+"model": "dsv4",
+"messages": [{"role": "user", "content": "介绍一下湖南省常德市美食"}],
+"max_completion_tokens": 1024,
+"temperature": 0
+}'
+笔记
+×
+知识笔记：
+好评 1
+1
+差评 0
+推荐知识
+目录
+×
+附件预览
+天数智芯知识库系统
+-V
+5.2.7
+-wcp

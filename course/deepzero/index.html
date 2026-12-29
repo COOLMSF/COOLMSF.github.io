@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DeepZero 固定源码交互课程：从 Windows 驱动 PE 发现、Ghidra 反编译、Semgrep 扫描到 LLM 静态辅助分诊。含九模块、参数手册、状态恢复与证据边界。">
+  <title>DeepZero 源码课 · 一个 Windows 驱动怎样走进 LLM 漏洞评估流水线</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="topbar">
+    <a class="brand" href="#overview" aria-label="回到课程首页"><span class="brand-mark" aria-hidden="true">D/</span><span>源码显微镜<small>DRIVER → EVIDENCE</small></span></a>
+    <nav class="main-nav" aria-label="课程导航"><a href="#overview">全景</a><a href="#journey">主流程</a><a href="#modules">九模块</a><a href="#browser">配置与结构</a><a href="#parameters">参数</a><a href="#audit">自检</a></nav>
+    <div class="header-actions"><a class="wiki-link" href="/page/wiki/">知识库 ↗</a><button id="theme-toggle" class="icon-button" type="button" aria-label="切换深色模式" title="切换深色模式">◐</button><button id="menu-toggle" class="icon-button menu-button" type="button" aria-label="打开导航" aria-expanded="false">☰</button></div>
+  </header>
+
+  <main id="main">
+    <section id="overview" class="hero section">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> BINARY × LLM · 交互式源码课 08</div>
+        <h1>一个 Windows 驱动，<br>怎样走进 <span class="accent-text">LLM 评估流水线？</span></h1>
+        <p class="hero-lead">不是把一堆伪 C 扔给模型等答案。先还原 DeepZero 的流水线、状态账本与资源预算，再追问：模型究竟看到了什么，它又能证明什么？</p>
+        <div class="hero-buttons"><a class="button primary" href="#journey">沿一个驱动走一遍 <span>→</span></a><a class="button ghost" href="#modules">先看全景地图</a></div>
+        <div class="reader"><span aria-hidden="true">◎</span><p><strong>写给谁</strong><br>会 C / Python 和 Linux 命令行，但没接触过 Windows 驱动攻击面、Ghidra 无头反编译、声明式样本流水线与 LLM 辅助分诊。目标是读懂，不要求改源码。</p></div>
+      </div>
+      <aside class="hero-card">
+        <div class="card-topline"><span class="mono">SOURCE UNDER REVIEW</span><span class="tag">固定提交</span></div>
+        <h2>模型输出，不是漏洞证明</h2>
+        <p>这条路线的终点是 <code>assessment.md</code> 与一个分类标签。真实机 PoC、人工数据流复核和授权环境验证，都不会因为首行写着 <code>[VULNERABLE]</code> 而自动发生。</p>
+        <dl class="baseline"><div><dt>分析对象</dt><dd>416rehman / DeepZero</dd></div><div><dt>源码版本</dt><dd><a id="commit-link" class="mono" href="" target="_blank" rel="noopener">d31be0a</a> · v0.5.1</dd></div><div><dt>主案例</dt><dd>pipelines / loldrivers</dd></div><div><dt>实验边界</dt><dd>无驱动执行 · 无真实利用 · 无模型调用</dd></div></dl>
+        <div class="warning"><strong>一条重要断点</strong><span>Python 会导出 Ghidra 限制环境变量，但当前 Jython 脚本没读取它们；真正生效的递归上限要回到脚本字面量。</span></div>
+      </aside>
+    </section>
+
+    <section class="fact-strip" aria-label="课程规模"><div><strong>7</strong><span>流水线阶段</span></div><div><strong>18</strong><span>全路径分步</span></div><div><strong>9</strong><span>源码模块</span></div><div><strong id="stat-params">40</strong><span>筛选参数</span></div><div><strong id="stat-fields">75</strong><span>结构字段</span></div><div><strong>4</strong><span>可信度层级</span></div></section>
+
+    <section class="section map-section">
+      <div class="section-heading"><div><span class="kicker">01 / MENTAL MODEL</span><h2>先把流水线看成一条证据链</h2></div><p>点击节点，直达对应模块。实线是样本数据，虚线是状态与外部依赖；任何过滤、失败或超时都不能被解释成“安全”。</p></div>
+      <div class="architecture-wrap">
+        <svg id="architecture" class="architecture" viewBox="0 0 1200 470" role="img" aria-labelledby="arch-title arch-desc">
+          <title id="arch-title">DeepZero 驱动评估流水线与状态存储</title><desc id="arch-desc">驱动目录依次经过 PE 发现、元数据过滤、Ghidra 反编译、Semgrep 扫描、全量排序和 LLM 评估，状态账本贯穿所有阶段。</desc>
+          <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" class="arrow-fill"/></marker><marker id="arrow-state" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" class="state-fill"/></marker></defs>
+          <text x="30" y="35" class="lane-label">样本面 / SAMPLE PIPELINE</text>
+          <path d="M170 113H215 M375 113H420 M580 113H625 M785 113H830 M990 113H1035" class="edge" marker-end="url(#arrow)"/>
+          <g class="arch-node" data-module="1" tabindex="0" role="button" aria-label="打开主流程的 PE 发现"><rect x="20" y="68" width="150" height="92" rx="10"/><text x="38" y="95" class="node-kicker">01 / INGEST</text><text x="38" y="124" class="node-title">PE 发现</text><text x="38" y="146" class="node-sub">.sys · SHA-256</text></g>
+          <g class="arch-node" data-module="0" tabindex="0" role="button" aria-label="打开处理器与过滤模型"><rect x="215" y="68" width="160" height="92" rx="10"/><text x="233" y="95" class="node-kicker">02 / MAP</text><text x="233" y="124" class="node-title">元数据过滤</text><text x="233" y="146" class="node-sub">NATIVE · 去重</text></g>
+          <g class="arch-node external-node" data-module="4" tabindex="0" role="button" aria-label="打开 Ghidra 执行引擎"><rect x="420" y="68" width="160" height="92" rx="10"/><text x="438" y="95" class="node-kicker">03 / JVM</text><text x="438" y="124" class="node-title">Ghidra</text><text x="438" y="146" class="node-sub">入口 · dispatch · IOCTL</text></g>
+          <g class="arch-node external-node" data-module="5" tabindex="0" role="button" aria-label="打开 Semgrep 批量加速路径"><rect x="625" y="68" width="160" height="92" rx="10"/><text x="643" y="95" class="node-kicker">04 / BULK MAP</text><text x="643" y="124" class="node-title">Semgrep</text><text x="643" y="146" class="node-sub">规则命中 · findings</text></g>
+          <g class="arch-node" data-module="4" tabindex="0" role="button" aria-label="打开 Reduce 执行引擎"><rect x="830" y="68" width="160" height="92" rx="10"/><text x="848" y="95" class="node-kicker">05 / REDUCE</text><text x="848" y="124" class="node-title">全量排序</text><text x="848" y="146" class="node-sub">屏障 · keep_top=0</text></g>
+          <g class="arch-node risk-node" data-module="3" tabindex="0" role="button" aria-label="打开 LLM 模型接口与证据边界"><rect x="1035" y="68" width="150" height="92" rx="10"/><text x="1053" y="95" class="node-kicker">06 / LLM</text><text x="1053" y="124" class="node-title">文本评估</text><text x="1053" y="146" class="node-sub">辅助意见 ≠ 证明</text></g>
+          <path d="M95 160V245H530 M295 160V245 M500 160V245 M705 160V245 M910 160V245 M1110 160V245H1110" class="state-edge" stroke-dasharray="5 5" marker-end="url(#arrow-state)"/>
+          <g class="arch-node state-node" data-module="2" tabindex="0" role="button" aria-label="打开文件状态与配置存储层"><rect x="360" y="244" width="480" height="89" rx="10"/><text x="382" y="272" class="node-kicker">CONTROL PLANE / STATE STORE</text><text x="382" y="300" class="node-title">run.json + samples / manifest / pipeline.yaml</text><text x="382" y="322" class="node-sub">原子替换 · 指纹失效 · 断点续跑</text></g>
+          <g class="arch-node muted-node" data-module="7" tabindex="0" role="button" aria-label="打开命令行与运维入口"><rect x="30" y="364" width="260" height="78" rx="10"/><text x="48" y="391" class="node-kicker">OPERATOR / CLICK</text><text x="48" y="417" class="node-title">run · report · validate</text></g>
+          <g class="arch-node muted-node" data-module="3" tabindex="0" role="button" aria-label="打开对外接口"><rect x="470" y="364" width="260" height="78" rx="10"/><text x="488" y="391" class="node-kicker">LOCAL QUERY / HTTP</text><text x="488" y="417" class="node-title">127.0.0.1:8420</text></g>
+          <g class="arch-node muted-node" data-module="6" tabindex="0" role="button" aria-label="打开资源调度"><rect x="910" y="364" width="260" height="78" rx="10"/><text x="928" y="391" class="node-kicker">BUDGET / SCHEDULER</text><text x="928" y="417" class="node-title">并行 · 超时 · 退避</text></g>
+        </svg>
+      </div>
+      <div class="concept-note"><span class="concept-number">4</span><p><strong>先分清四种处理器：</strong>Ingest 发现样本；Map 每样本处理；Reduce 全语料排序筛选；BulkMap 整批调用外部工具。线程池属于 Map 等执行路径，Ghidra 与 Semgrep 则是被编排的外部进程。</p><button class="text-button" data-open-module="0" type="button">展开架构模块 →</button></div>
+    </section>
+
+    <section id="journey" class="section journey-section">
+      <div class="section-heading"><div><span class="kicker">02 / FOLLOW THE DRIVER</span><h2>主流程：从文件字节到评估文本</h2></div><p>快路径只保留心智模型；全路径把缓存、屏障、状态与失败边界都展开。每一步都有输入 → 处理 → 输出和固定源码链接。</p></div>
+      <div class="journey-toolbar"><div class="segmented" aria-label="路径选择"><button id="path-fast" class="active" type="button" aria-pressed="true">心智模型 · 8 步</button><button id="path-full" type="button" aria-pressed="false">真实细节 · 18 步</button></div><div class="journey-actions"><button id="step-prev" class="small-button" type="button">← 上一步</button><button id="step-play" class="small-button play" type="button" aria-pressed="false">▶ 自动播放</button><button id="step-next" class="small-button" type="button">下一步 →</button></div></div>
+      <div id="step-rail" class="step-rail" role="tablist" aria-label="主流程步骤"></div>
+      <article id="step-detail" class="step-detail" aria-live="polite"></article>
+      <div class="sequence"><h3>时序：阶段齐步走，样本在阶段内并行</h3><p>下面不是“一个驱动独占全流水线”的图，而是多驱动在同一阶段汇合后再进入下一阶段。</p><svg viewBox="0 0 960 275" role="img" aria-label="Runner、Ghidra、Semgrep、LLM 和状态账本的调用时序图"><defs><marker id="seq-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" class="arrow-fill"/></marker></defs><g class="seq-head"><text x="40" y="28">PipelineRunner</text><text x="256" y="28">Ghidra / JVM</text><text x="450" y="28">Semgrep</text><text x="620" y="28">LLM Backend</text><text x="810" y="28">StateStore</text></g><g class="lifeline"><path d="M100 48V258 M310 48V258 M495 48V258 M675 48V258 M870 48V258"/></g><g class="seq-message"><path d="M100 70H300" marker-end="url(#seq-arrow)"/><text x="122" y="63">每样本外部反编译</text><path d="M310 97H110" marker-end="url(#seq-arrow)"/><text x="152" y="91">伪 C / result.json</text><path d="M100 121H860" marker-end="url(#seq-arrow)" class="state-message"/><text x="353" y="115">阶段屏障：保存历史与 manifest</text><path d="M100 145H485" marker-end="url(#seq-arrow)"/><text x="210" y="139">批量规则扫描</text><path d="M100 172H860" marker-end="url(#seq-arrow)" class="state-message"/><text x="356" y="166">再次屏障：全体样本汇合</text><path d="M100 196H665" marker-end="url(#seq-arrow)"/><text x="245" y="190">渲染 artifact → 单个消息</text><path d="M675 222H110" marker-end="url(#seq-arrow)"/><text x="252" y="216">文本与分类（非验证）</text><path d="M100 247H860" marker-end="url(#seq-arrow)" class="state-message"/><text x="344" y="241">assessment.md + state.json</text></g></svg></div>
+    </section>
+
+    <section id="modules" class="section modules-section">
+      <div class="section-heading"><div><span class="kicker">03 / SOURCE ATLAS</span><h2>九个模块，按重要性逐层下钻</h2></div><p>每个模块完整回答：作用、关键位置、参数、调用链、设计动机、常见误区。类比与定义在前，源码证据在后。</p></div>
+      <div class="module-layout"><nav id="module-nav" class="module-nav" aria-label="源码模块"></nav><article id="module-detail" class="module-detail"></article></div>
+    </section>
+
+    <section id="browser" class="section browser-section">
+      <div class="section-heading"><div><span class="kicker">04 / CONFIGURATION & STATE</span><h2>配置不是魔法，数据结构也不是黑盒</h2></div><p>左侧看实际 YAML 阶段与原始值；右侧看由 AST 生成的字段表。所有值都区分声明默认、内置覆盖与实际表达式。</p></div>
+      <div class="config-browser"><nav id="stage-nav" class="stage-nav" aria-label="流水线阶段配置"></nav><article id="stage-detail" class="stage-detail"></article></div>
+      <div class="conditionals"><h3>条件分支与环境变量，实际展开成什么？</h3><p>本项目没有 C/C++ 条件编译；对应讲解落在 Python 平台分支与 YAML 环境变量展开。</p><div id="conditional-list" class="conditional-list"></div></div>
+      <div class="browser-heading"><h3>数据结构浏览器</h3><span id="structure-count"></span></div><div class="object-browser"><nav id="structure-nav" class="structure-nav" aria-label="数据结构"></nav><div id="structure-detail" class="structure-detail"></div></div>
+    </section>
+
+    <section id="lab" class="section lab-section">
+      <div class="section-heading"><div><span class="kicker">05 / SAFE EXPERIMENTS</span><h2>转动两个旋钮，看预算真正管什么</h2></div><p>实验只用你输入的数字和源码公式，不读取样本、不调用模型、不测量真实内存，也不推断漏洞概率。</p></div>
+      <div class="lab-grid">
+        <article class="lab-card"><span class="lab-index">实验 A / CHARACTERS ≠ TOKENS</span><h3>“Token 参数”为什么变成字符预算？</h3><p>滑块模拟 <code>max_context_tokens</code>。源码只做 <code>value × 4</code>，没有分词器；输出不是可发送 token 数承诺。</p><label for="budget-value">配置值 <output id="budget-value-out">900000</output></label><input id="budget-value" type="range" min="100" max="1000000" step="100" value="900000"><div id="budget-result" class="experiment-result"></div><div class="budget-bar"><span id="budget-bar-fill"></span></div><p class="formula">char_budget = max_context_tokens × 4</p><p class="confidence-line">文本超出时截断；单个 JSON 文件字节数超过预算时跳过。模型真实上下文窗口与最终组合后总长仍需另行检查。</p><a id="budget-source" class="source-link" href="" target="_blank" rel="noopener">查看换算源码 ↗</a></article>
+        <article class="lab-card"><span class="lab-index">实验 B / AUTO WORKERS</span><h3>自动并行不是“有多少核就开多少”</h3><p>调整 CPU、RAM 和全局 max_workers。Ghidra 先按 CPU、内存估算、16 上限取最小，再受全局 max_workers 限制。</p><div class="worker-controls"><label for="cpu-value">CPU <output id="cpu-value-out">8</output></label><input id="cpu-value" type="range" min="1" max="64" value="8"><label for="ram-value">RAM (GiB) <output id="ram-value-out">32</output></label><input id="ram-value" type="range" min="4" max="256" step="4" value="32"><label for="worker-value">max_workers <output id="worker-value-out">4</output></label><input id="worker-value" type="range" min="1" max="32" value="4"></div><div id="worker-result" class="experiment-result"></div><p class="formula">min(CPU, max(1, ⌊RAM / 4⌋), 16, max_workers)</p><p class="confidence-line">这是源码估算公式的本地演示，不是内存配额或性能测量。显式 parallel:N 原样采用，不走该公式。</p><a id="worker-source" class="source-link" href="" target="_blank" rel="noopener">查看自动并行源码 ↗</a></article>
+      </div>
+    </section>
+
+    <section id="parameters" class="section parameters-section">
+      <div class="section-heading"><div><span class="kicker">06 / PARAMETER HANDBOOK</span><h2>参数手册：默认值必须说清来自哪一层</h2></div><p>40 个参数由 AST / YAML / Click 装饰器生成。表格同时给声明值和内置有效值，表达式保持源码形式。</p></div>
+      <div class="criteria"><strong>筛选标准</strong><span><b>影响大</b>：改变样本范围、成本、缓存或后端；<b>常调</b>：部署和复跑时最可能需要调整；<b>易误解</b>：名字、默认值或失败语义容易读错。一个参数只列一个主标签，备注保留其他风险。</span></div>
+      <div class="table-tools"><label class="search-box"><span>⌕</span><input id="parameter-search" type="search" placeholder="搜索参数、分组、路径或说明…" aria-label="搜索参数"></label><select id="parameter-filter" aria-label="按筛选标准过滤"><option value="">全部标准</option><option>影响大</option><option>常调</option><option>易误解</option></select><select id="parameter-sort" aria-label="参数排序"><option value="line">按源码位置</option><option value="name">按名称</option><option value="default">按声明值</option><option value="criterion">按筛选标准</option><option value="group">按分组</option></select></div>
+      <div class="table-scroll"><table><thead><tr><th>参数 / 分组</th><th>声明默认</th><th>内置有效值</th><th>标准</th><th>为什么值得看</th><th>源码</th></tr></thead><tbody id="parameter-body"></tbody></table></div><p id="parameter-count" class="result-count"></p>
+      <details class="cli-details"><summary>展开完整 Click 选项附录（<span id="cli-count"></span> 项）</summary><p>无参数子命令和 positional argument 也列在下方；选项默认值来自装饰器，未声明的不猜成 None。</p><div class="table-scroll"><table><thead><tr><th>命令</th><th>选项</th><th>声明默认</th><th>说明</th><th>源码</th></tr></thead><tbody id="cli-body"></tbody></table></div><div id="command-list" class="command-list"></div></details>
+    </section>
+
+    <section class="section glossary-section">
+      <div class="section-heading"><div><span class="kicker">07 / GLOSSARY</span><h2>术语第一次出现，就把中英文对上</h2></div><label class="search-box"><span>⌕</span><input id="glossary-search" type="search" placeholder="搜索 IOCTL、Reduce、字符预算…" aria-label="搜索术语"></label></div><div id="glossary-list" class="glossary-list"></div>
+    </section>
+
+    <section id="audit" class="section audit-section">
+      <div class="section-heading"><div><span class="kicker">08 / EVIDENCE & LIMITS</span><h2>自检：源码支撑，还是我们的推断？</h2></div><p>注释说明会展示源码英文原话；推断只解释机制；未确认不包装成结论。测试与网页检查单独记录实际结果。</p></div>
+      <div class="audit-summary"><div><strong>能说</strong><p>七种阶段怎样协作、参数在哪里声明、缓存何时失效、模型收到哪些 artifact、工具默认怎样被禁用。</p></div><div><strong>不能说</strong><p>模型标签就是漏洞、优先级就是概率、配置名含 token 就是真实分词、超时线程已被安全杀死。</p></div><div><strong>没做</strong><p>不加载或执行驱动、不进行真实目标利用、不调用模型、不启动真实 Ghidra、不宣称性能提升。</p></div></div>
+      <article id="test-report" class="test-report"></article>
+      <div class="audit-tools"><div id="audit-filters" class="segmented"><button class="active" data-filter="" type="button">全部</button><button data-filter="源码支撑" type="button">源码支撑</button><button data-filter="注释说明" type="button">注释说明</button><button data-filter="推断" type="button">推断</button><button data-filter="未确认" type="button">未确认</button></div><span id="audit-count"></span></div><div id="audit-list" class="audit-list"></div>
+      <div class="source-notes"><h3>复现课程数据与检查</h3><pre><code>cd ~/git/hexo/source/course/deepzero
+python3 tools/scan.py
+node tools/smoke_test.js
+python3 tools/check_course.py
+# DeepZero 自身测试（使用隔离环境；记录实际结果）
+python3 tools/record_test_run.py --python /path/to/venv/bin/python
+# 再运行 check_course.py 将记录合入课程</code></pre><p>源码基线由 <code>tools/scan.py</code> 的固定提交断言保护。Ruby 仅用于标准库 YAML 解析，不需要向项目安装依赖；不会导入或执行被分析的驱动。</p><div id="negative-evidence" class="negative-evidence"></div></div>
+    </section>
+  </main>
+  <footer><div><strong>源码显微镜 / DeepZero</strong><p>先建立心智模型，再追问每一行证据。</p></div><div><a href="/post/deepzero-source-code-course.html">Hexo 导读</a><a href="/page/wiki/">全部知识库</a><a id="repo-link" href="" target="_blank" rel="noopener">固定源码 ↗</a></div><small>仅用于公开源码的防御性安全学习。LLM 评估不替代人工审计与授权环境验证；不要将本课程用于真实目标漏洞利用。</small></footer>
+  <noscript><div class="noscript">本课程的交互与参数表需要原生 JavaScript。可访问固定提交 d31be0a 阅读原始源码。</div></noscript>
+</body>
+</html>

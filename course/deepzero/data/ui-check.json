@@ -1,0 +1,156 @@
+{
+  "status": "PASS",
+  "passed": 37,
+  "total": 37,
+  "results": [
+    {
+      "name": "初始课程规模完整",
+      "pass": true
+    },
+    {
+      "name": "初始快路径为 8 步",
+      "pass": true
+    },
+    {
+      "name": "下一步更新输入与处理",
+      "pass": true
+    },
+    {
+      "name": "上一步返回",
+      "pass": true
+    },
+    {
+      "name": "步骤键盘 End 到末尾",
+      "pass": true
+    },
+    {
+      "name": "步骤键盘 Home 到开头",
+      "pass": true
+    },
+    {
+      "name": "完整路径为 18 步",
+      "pass": true
+    },
+    {
+      "name": "自动播放状态",
+      "pass": true
+    },
+    {
+      "name": "自动播放定时回调推进",
+      "pass": true
+    },
+    {
+      "name": "暂停播放状态",
+      "pass": true
+    },
+    {
+      "name": "页面不可见时停止播放",
+      "pass": true
+    },
+    {
+      "name": "切回快路径重置步骤",
+      "pass": true
+    },
+    {
+      "name": "键盘架构节点打开执行引擎",
+      "pass": true
+    },
+    {
+      "name": "模块切换显示存储层六件事",
+      "pass": true
+    },
+    {
+      "name": "移动导航打开",
+      "pass": true
+    },
+    {
+      "name": "导航选择后收起",
+      "pass": true
+    },
+    {
+      "name": "深浅色切换并持久化",
+      "pass": true
+    },
+    {
+      "name": "参数搜索显示完整样本 ID 表达式",
+      "pass": true
+    },
+    {
+      "name": "组合搜索与筛选有空态解释",
+      "pass": true
+    },
+    {
+      "name": "筛选常调参数",
+      "pass": true
+    },
+    {
+      "name": "排序后仍保留全部参数",
+      "pass": true
+    },
+    {
+      "name": "空搜索结果有解释",
+      "pass": true
+    },
+    {
+      "name": "YAML 阶段浏览器切换 decompile",
+      "pass": true
+    },
+    {
+      "name": "结构浏览器展示 StageSpec 字段",
+      "pass": true
+    },
+    {
+      "name": "术语搜索命中 IOCTL",
+      "pass": true
+    },
+    {
+      "name": "术语恢复",
+      "pass": true
+    },
+    {
+      "name": "未确认证据筛选",
+      "pass": true
+    },
+    {
+      "name": "自检恢复",
+      "pass": true
+    },
+    {
+      "name": "注释证据可展开英文原话",
+      "pass": true
+    },
+    {
+      "name": "字符预算公式不是 token 数",
+      "pass": true
+    },
+    {
+      "name": "恢复默认字符预算",
+      "pass": true
+    },
+    {
+      "name": "Ghidra 自动上限为 16",
+      "pass": true
+    },
+    {
+      "name": "内存估算与全局上限共同生效",
+      "pass": true
+    },
+    {
+      "name": "测试状态不被页面伪装为通过",
+      "pass": true
+    },
+    {
+      "name": "源码链接全部指向固定提交",
+      "pass": true
+    },
+    {
+      "name": "移动端与减少动画样式存在",
+      "pass": true
+    },
+    {
+      "name": "页面无后端请求",
+      "pass": true
+    }
+  ],
+  "scope": "JSDOM 功能测试；非真实浏览器像素渲染、屏幕阅读器或真机测试；未发送网络请求。"
+}

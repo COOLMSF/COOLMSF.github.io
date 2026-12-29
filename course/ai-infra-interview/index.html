@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Infra 中级工程师面试通关课 · 知识地图 × 高频追问 × 答题技巧</title>
+<meta name="description" content="面向 AI Infra 中级岗（约 30 万/年）的交互式面试备考课程：五层技术栈全景图（可点击）、一次推理请求 16 步冷路径 / 8 步热路径动画、9 个知识模块、60 道高频题、52 个源码级参数、10 个结构体浏览器、4 个面试计算器、69 条术语与 42 条可信度自检。基于 10 个本地仓库固定提交，行号与默认值由脚本扫描并校验。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%232563eb'/%3E%3Cpath d='M8 21l5-10 3 6 2-4 6 8z' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#content">跳到正文</a>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="课程目录">
+    <div class="brand">
+      <a href="/" class="home">← COOLMSF</a>
+      <div class="kicker">course / ai-infra-interview</div>
+      <h1>AI Infra 中级工程师<br>面试通关课</h1>
+      <p>30W 档位 · 先建心智模型，再落到源码</p>
+      <span class="edition">固定源码 × 脚本扫描 × 教学计算器 · v1.0</span>
+    </div>
+    <nav id="nav" class="nav"></nav>
+    <div class="side-note">点击正文中的蓝色引用（如 <span class="cite">文件:行号</span>）可查看仓库、提交与原话代码。</div>
+    <div class="side-links">
+      <a href="/course/vllm/index.html">↗ vLLM 源码课</a>
+      <a href="/course/sglang/index.html">↗ SGLang 源码课</a>
+      <a href="/course/zhisuan-network/index.html">↗ 智算组网全景课</a>
+      <a href="/page/wiki/">↗ 返回知识库</a>
+    </div>
+  </aside>
+  <main class="main" id="content">
+    <header class="topbar">
+      <button class="btn menu-btn" id="menuBtn" aria-label="打开课程目录" aria-expanded="false">☰</button>
+      <div class="crumb" id="crumb"></div>
+      <span class="local-tag">无后端 · 无外部 JS/CSS</span>
+      <button class="btn" id="themeBtn" aria-label="切换深色或浅色主题">◐ 深色</button>
+    </header>
+    <div class="wrap" id="pages"></div>
+    <div class="wrap" style="padding-top:0"><div class="footer" id="footer"></div></div>
+  </main>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="源码锚点详情">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+<noscript><div class="noscript">这份课程需要浏览器启用 JavaScript，以显示可点击全景图、分步动画、计算器、参数手册与题库。</div></noscript>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1978 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="https://ixkb.iluvatar.com.cn:9443/" />
+<title>DeepSeek-V4-Flash-w4a8模型部署（SDK5.0.0 + X86）-天数智芯知识库系统</title>
+<meta name="description" content=" 一、测试环境 SDK版本：5.0.0 GPU型号：MR100、BI150、BI150S CPU架构：x86_64 二、安装SDK5.0.0 智铠系列参考文档 。 MR50_MR100_x86升级SDK到5.0.0-天数智芯知识库系统 。 天垓150系列参考文档 。 BI150_BI150s_x86升级SDK到5.0.0-天数智芯知识库系统 。 三、创建容器 。 1. 获取镜像 docker pull registry.iluvatar.com.cn:10443/release/vllm:0.27.1_py3.12-corex.5.0.0-ubuntu24.04 。 。 2. 创建容器 。 docker run -dit \ -v /usr/src:/usr/src \ -v /lib/modules:/lib/modules \ -v /dev:/dev \ -v /home:/home \ -v /data:/data \ --network=host \ --name=test \ --ipc=host \ --privileged \ -v /usr/local/corex/bin/ixsmi:/us" />
+<meta name="author" content="宋美霞">
+<meta name="keywords" content="5.0.0；DeepSeek-V4">
+<meta name="robots" content="index,fllow">
+
+
+<base href="https://ixkb.iluvatar.com.cn:9443/">
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport"
+	content="width=device-width, initial-scale=1,user-scalable=no" />
+<link rel="icon" href="favicon.ico" mce_href="favicon.ico"
+	type="image/x-icon">
+<link rel="shortcut icon" href="favicon.ico" mce_href="favicon.ico"
+	type="image/x-icon">
+
+
+
+
+	<script type="text/javascript"
+		src="text/javascript/jquery-back/v1/jquery.wcp.min.js"></script>
+
+
+	
+	
+
+
+<link href="text/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="text/lib/bootstrap/css/bootstrap-theme.min.css"
+	rel="stylesheet">
+<script src="text/lib/bootstrap/js/bootstrap.min.js"></script>
+<script src="text/lib/bootstrap/respond.min.js"></script>
+<link href="view/web-simple/atext/style/web-base.css" rel="stylesheet">
+<link href="view/web-simple/atext/style/web-black.css" rel="stylesheet">
+<link href="text/lib/kindeditor/editInner.css" rel="stylesheet">
+<style type="text/css">
+.panel {
+	margin-bottom: 20px;
+	background-color: #fff;
+	border: 0px solid transparent;
+	border-radius: 4px;
+	-webkit-box-shadow: 0 0px 0px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 0px 0px rgba(0, 0, 0, 0.05)
+}
+
+.panel-footer {
+	background-color: #ffffff;
+}
+
+.shadow-box {
+	border: 0px solid #fefefe;
+	border-radius: 4px; 
+}
+
+.navigation-max-button div {
+	height: 68px;
+	width: 48px;
+	background-color: #fefefe;
+	border: 1px solid #fefefe;
+	padding-top: 10px;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 20px;
+	margin-left: -4px;
+	text-align: center;
+}
+</style>
+<script type="text/javascript">
+	var basePath = 'https://ixkb.iluvatar.com.cn:9443/';
+	$(function() {
+		$.ajaxSetup({
+			cache : false
+		});
+	})
+//-->
+</script>
+<!-- 放最后，加载主题样式 -->
+
+
+
+<style>
+.navbar-inverse .navbar-nav>li>a {
+	color: #e6e6e6;
+}
+</style>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?a36a5fe41b03c547161d602a198fb488";
+  var s = document.getElementsByTagName("script")[0]; 
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+<script charset="utf-8"
+	src="https://ixkb.iluvatar.com.cn:9443/text/lib/super-validate/validate.js"></script>
+<link href="text/style/buttons.css" rel="stylesheet">
+</head>
+
+<body>
+	
+
+
+
+
+
+<!-- class="navbar navbar-default|navbar-inverse" -->
+<style>
+<!--
+.imgMenuIcon {
+	width: 16px;
+	height: 16px;
+	margin-right: 4px;
+	margin-left: -2px;
+	margin-top: -2px;
+}
+-->
+</style>
+<!-- 'navbar-inverse':'navbar-default' -->
+<div
+	class="navbar navbar-inverse navbar-fixed-top "
+	role="navigation" style="margin: 0px;">
+	<div class="container"
+		style="padding-left: 20px;">
+		
+			<!-- Brand and toggle get grouped for better mobile display -->
+			<div class="navbar-header">
+				<button type="button" class="navbar-toggle" data-toggle="collapse"
+					data-target="#bs-example-navbar-collapse-1">
+					<span class="sr-only">Toggle navigation</span> <span
+						class="icon-bar"></span> <span class="icon-bar"></span> <span
+						class="icon-bar"></span>
+				</button>
+				<a class="navbar-brand"
+					style="color: #ffffff; font-weight: bold; padding: 5px;"
+					href="home/Pubindex.html"> <img
+					src="https://ixkb.iluvatar.com.cn:9443/actionImg/Publogo.do" height="40" alt="WCP"
+					align="middle" />
+				</a>
+			</div>
+		
+		<!-- 如果param参数传入min，该模式只展示logo，隐藏其它内容 -->
+		
+			<!-- Collect the nav links, forms, and other content for toggling -->
+			<div class="collapse navbar-collapse"
+				id="bs-example-navbar-collapse-1">
+				<ul class="nav navbar-nav">
+					
+						<li><a href="home/Pubindex.html"><span
+								class="glyphicon glyphicon-home"></span> 首页</a></li>
+					
+					
+					
+					
+					
+						<!-- 不收缩全部分类,使用默认展示方式 -->
+						<li><a href="webtype/view/Pub1.html"><span
+								class="glyphicon glyphicon-book"></span> 知识</a></li>
+						
+					
+					
+					
+					
+					
+					
+						<li id="wcp-head-dropdowns" class="dropdown hidden-xs hidden-sm"><a
+							class="dropdown-toggle" data-toggle="dropdown" role="button"
+							aria-haspopup="true" aria-expanded="false"> <span
+								class="glyphicon glyphicon-th"></span> <span class="caret"></span></a>
+							<ul class="dropdown-menu">
+								
+								
+								
+								
+								
+								
+								
+								
+							</ul></li>
+					
+				</ul>
+				
+
+
+
+<ul class="nav navbar-nav navbar-right" style="margin-right: 10px;">
+	
+		<!-- 查询 -->
+		<li class="hidden-lg"><a href="websearch/PubHome.html"><span
+				class="glyphicon glyphicon-search"></span> 检索</a></li>
+	
+	
+	<!-- 登录注册 -->
+	
+		<li><a href="login/webPage.html"><span
+				class="glyphicon glyphicon glyphicon-user"></span> 登录</a></li>
+	
+	
+	
+</ul>
+				
+					
+
+
+
+
+	<div style="margin-top: 10px; width: 210px;"
+		class="navbar-form navbar-right hidden-xs hidden-sm hidden-md">
+		<div class="form-group">
+			<div class="input-group  input-group-sm">
+				<input type="text" name="word" id="wordInputId" value=""
+					class="form-control input-sm" placeholder="检索词..."> <input
+					type="hidden" id="pageNumId" name="pagenum">
+				<div class="input-group-btn">
+					<button class="btn btn-default" title="检索" id="miniSearchButtonId">
+						<span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+					</button>
+					
+				</div>
+			</div>
+		</div>
+	</div>
+
+<script type="text/javascript">
+	$(function() {
+		//mini搜索栏的高级检索按钮
+		$('#miniSearchPlusButtonId').bind('click', function() {
+			$('#lucenesearchFormId').attr('action', "websearch/PubPlus.do");
+			$('#lucenesearchFormId').submit();
+		});
+		$('#miniSearchButtonId').bind('click', function() {
+			luceneSearch($('#wordInputId').val());
+		});
+		$('#wordInputId').bind('keyup', function(event) {
+		　　if (event.keyCode == "13") {
+		　　　luceneSearch($('#wordInputId').val());
+		　　}
+		});
+	});
+</script>
+				
+			</div>
+		
+	</div>
+	<!-- /.navbar-collapse -->
+</div>
+<!-- 隐藏搜索框，提交知识查询的表单 -->
+<form action="websearch/PubDo.do" method="post" id="lucenesearchFormId"
+	style="margin-top: 10px;"
+	class="navbar-form navbar-right hidden-xs hidden-sm hidden-md hidden-lg"
+	role="search">
+	<div class="form-group">
+		<div class="input-group" style="max-width: 120px;">
+			<input type="text" name="word" id="wordId" value=""
+				class="form-control input-sm" placeholder="检索词..."> <input
+				type="hidden" id="pageNumId" name="pagenum"> <span
+				class="input-group-btn">
+				<button type="submit" class="btn btn-default btn-sm">
+					<span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+				</button>
+			</span>
+		</div>
+	</div>
+</form>
+<script type="text/javascript">
+	function luceneSearch(key) {
+		if (key) {
+			$('#wordId').val(key);
+		}
+		$('#lucenesearchFormId').submit();
+	}
+	function luceneSearchGo(page) {
+		$('#pageNumId').val(page);
+		$('#lucenesearchFormId').submit();
+	}
+//-->
+</script>
+
+	
+		
+	
+
+
+
+
+
+<script>
+	//初始化判断如果页面在iframe中则不显示head和foot
+	initIframeStyle();
+	$(function() {
+		initIframeStyle();
+		if (!$('li', '#wcp-head-dropdowns').is("*")) {
+			//折叠栏下没有内容时删除折叠栏目
+			$('#wcp-head-dropdowns').remove();
+		}
+	});
+	function initIframeStyle() {
+		var frameId = window.frameElement && window.frameElement.id || '';
+		//只有在专题（专题的iframe的ID=docloadIfrmeId）的iframe中才隐藏head
+		if (frameId == 'docloadIfrmeId') {
+			$('.navbar').hide();
+			$('.super_content').hide();
+			$('.super_contentfoot').remove();
+			$('.foot').hide();
+			$('.wcp-doc-rsg').hide();
+			$('.wcp-doc-operate').children().hide();
+			var url = window.location.href;
+			$('.wcp-doc-operate')
+					.append(
+							'<a class="btn btn-default  btn-xs" target="_blank" href="'
+									+ url.replace("?hidehead=true", "")
+									+ '"><span class="glyphicon glyphicon-new-window"></span> &nbsp;新窗口打开</a>');
+			$('.towcodeTooltipfalg').hide();
+			if ($(".wcp-navigation-max").html()) {
+				$('.col-md-10 ').addClass("col-md-9");
+				$('.col-md-10 ').removeClass("col-md-10");
+			}
+		}
+		var currentUrl = window.location.href;
+		if (frameId &&
+		//专题页面列外
+		currentUrl.indexOf('webdoc/load/Pub') < 0
+		//专题页面列外
+		&& currentUrl.indexOf('webdoc/view/Pub') < 0) {
+			$('.right_fbox_button').hide();
+		}
+	}
+</script>
+
+
+<!-- 确认框和提示框组件，使用方法在最下方！confirm和alert的bootstrap实现 -->
+<div id="ycf-alert" class="modal" style="z-index: 2040">
+	<div class="modal-dialog modal-sm">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal">
+					<span aria-hidden="true">×</span><span class="sr-only">Close</span>
+				</button>
+				<h5 class="modal-title">
+					<i class="fa fa-exclamation-circle"></i> [Title]
+				</h5>
+			</div>
+			<div class="modal-body small">
+				<p>[Message]</p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-primary ok"
+					data-dismiss="modal">[BtnOk]</button>
+				<button type="button" class="btn btn-default cancel"
+					data-dismiss="modal">[BtnCancel]</button>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	//Modal.alert({msg: '内容',title: '标题',btnok: '确定',btncl:'取消'});
+	//Modal.confirm({msg : "是否删除角色？"}).on(function(e) {alert("返回结果：" + e);});
+	$(function() {
+		//控制内容中的图片，在缩放情况下不变形
+		$('#docContentsId img').attr('height',''); 
+		window.Modal = function() {
+			var reg = new RegExp("\\[([^\\[\\]]*?)\\]", 'igm');
+			var alr = $("#ycf-alert");
+			var ahtml = alr.html();
+			var _alert = function(options) {
+				alr.html(ahtml); // 复原
+				alr.find('.ok').removeClass('btn-primary').addClass(
+						'btn-primary');
+				alr.find('.cancel').hide();
+				_dialog(options);
+
+				return {
+					on : function(callback) {
+						if (callback && callback instanceof Function) {
+							alr.find('.ok').click(function() {
+								callback(true)
+							});
+						}
+					}
+				};
+			};
+			var _confirm = function(options) {
+				alr.html(ahtml); // 复原
+				alr.find('.ok').removeClass('btn-primary').addClass(
+						'btn-primary');
+				alr.find('.cancel').show();
+				_dialog(options);
+				return {
+					on : function(callback) {
+						if (callback && callback instanceof Function) {
+							alr.find('.ok').click(function() {
+								callback(true)
+							});
+							alr.find('.cancel').click(function() {
+								callback(false)
+							});
+						}
+					}
+				};
+			};
+			var _dialog = function(options) {
+				var ops = {
+					msg : "提示内容",
+					title : "操作提示",
+					btnok : "确定",
+					btncl : "取消"
+				};
+				$.extend(ops, options);
+				console.log(alr);
+				var html = alr.html().replace(reg, function(node, key) {
+					return {
+						Title : ops.title,
+						Message : ops.msg,
+						BtnOk : ops.btnok,
+						BtnCancel : ops.btncl
+					}[key];
+				});
+
+				alr.html(html);
+				alr.modal({
+					width : 500,
+					backdrop : 'static'
+				});
+			}
+			return {
+				alert : _alert,
+				confirm : _confirm
+			}
+		}();
+	});
+</script>
+<!-- system modal end -->
+
+
+	
+
+
+
+<div class="super_content" style=""></div> 
+<script type="text/javascript">
+	try {
+		initIframeStyle();
+	} catch (e) {
+		console.error("方法initIframeStyle()執行錯誤");
+		console.error(e);
+	}
+</script>
+	<div class="containerbox">
+		<!--宽屏展示： <div class="container-fluid" style="background-color: #fffff; padding: 50px;padding-top:20px; "> -->
+		<div class="container ">
+			<div class="row" style="margin-top: 20px; margin-left: -14px;">
+				<div class="col-md-10 clear-both">
+					<div class="panel panel-default view-left-content">
+						<div class="panel-body">
+							<!-- 知识正文 -->
+							
+
+
+
+<script charset="utf-8" src="https://ixkb.iluvatar.com.cn:9443/text/lib/viewerjs/viewer.js"></script>
+<link href="https://ixkb.iluvatar.com.cn:9443/text/lib/viewerjs/viewer.css" rel="stylesheet">
+<style>
+<!--
+.inner-img {
+	cursor: pointer;
+}
+-->
+</style>
+<div class="row">
+	<div class="col-md-12">
+		
+			
+
+
+
+<!-- 如果是内容类型等于4小组首页，则在此处不提供任何操作功能1.HTML文档(知识)，5资源文件,6资源URL 4小组首页,7专题首页 -->
+
+	
+	
+		
+		<div style="padding: 2px;" class="visible-lg visible-md">
+			<div class="btn-group wcp-doc-operate" role="group" aria-label="...">
+				
+				
+					<button type="button" class="btn btn-default btn-xs"
+						disabled="disabled">
+						<span class="glyphicon glyphicon-star"></span> &nbsp;登录后关注
+					</button>
+				
+			</div>
+			<div class="pull-right">
+				&nbsp; <span class="badge" title="访问量"> <span
+					class="glyphicon glyphicon-hand-up"></span>
+					&nbsp;613
+				</span> &nbsp; <img class="towcodeTooltipfalg" src="text/img/towcode24.png" />
+			</div>
+			<div class="pull-right">
+				&nbsp; <a href="webdocmessage/Pubmsg.do?docid=8a16948a9fab3db401a1429a0bf45a47"> <span
+					class="badge" title="评论"> <span
+						class="glyphicon glyphicon-comment"></span>
+						&nbsp;0
+				</span>
+				</a>
+			</div>
+		</div>
+	
+
+<script type="text/javascript">
+	var editurl = 'know/edit.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+</script>
+
+	<!-- 文档(知识) -->
+	<script type="text/javascript">
+		var editurl = 'know/edit.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+	</script>
+
+
+
+
+<script type="text/javascript">
+	$(function() {
+		$('#editTopButtonId').bind('click', function() {
+			window.location = basePath + editurl;
+		});
+
+		$('#editImgTopButtonId').bind(
+				'click',
+				function() {
+					window.location = basePath
+							+ 'webdoc/editImg.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+				});
+		$('#editRelationKnowButtonId').bind(
+				'click',
+				function() {
+					window.location = basePath
+							+ 'webdoc/editRelationDoc.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+				});
+		//添加知识到专题
+		$('#addToSpecialButtonId').bind(
+				'click',
+				function() {
+					window.location = basePath
+							+ 'webdoc/addToSpecial.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+				});
+		
+		
+		//设置知识分类和标签
+		$('#editTypeAndTagButtonId').bind(
+				'click',
+				function() {
+					window.location = basePath
+							+ 'webdoc/editTypeTag.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+				});
+		//下载知识到本地
+		$('#downPdfButtonId').bind(
+				'click',
+				function() {
+					window.location = basePath
+							+ 'webdoc/FLDownloadJsPDF.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+				});
+		//设置知识摘要
+		$('#editDocdescribeButtonId').bind(
+				'click',
+				function() {
+					window.location = basePath
+							+ 'webdoc/editDocdescribe.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+				});
+		//设置自定義權限
+		$('#setDocPopButtonId').bind(
+				'click',
+				function() {
+					window.location = basePath
+							+ 'webdoc/editDocPop.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+				});
+		//设置知识置顶到分类(前台只有超管可配)
+		$('#setTypeTopId').bind(
+				'click',
+				function() {
+					window.location = basePath
+							+ 'webdoc/goTypeTopPage.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+				});
+		//设置或取消知识精华
+		$('#setEssenceId').bind(
+				'click',
+				function() {
+					window.location = basePath
+							+ 'webdoc/goEssencePage.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+				});
+		//设置知识积分
+		$('#setDocCoinsButtonId').bind(
+				'click',
+				function() {
+					window.location = basePath
+							+ 'webdoc/editDocCoin.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+				});
+		//知识积分兑换信息
+		$('#listDocCoinsButtonId').bind(
+				'click',
+				function() {
+					window.location = basePath
+							+ 'webdoc/listDocCoin.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+				});
+		$('#addRelationFile')
+				.bind(
+						'click',
+						function() {
+							window.location = basePath
+									+ 'webfile/add.do?docId=8a16948a9fab3db401a1429a0bf45a47&flag=OUTRELATION';
+						});
+		$('#delTopButtonId').bind(
+				'click',
+				function() {
+					if (confirm("删除后该知识将无法恢复，确定要删除吗？")) {
+						window.location = basePath
+								+ 'webdoc/FLDelKnow.do?id=8a16948a9fab3db401a1429a0bf45a47';
+					}
+				});
+		$('#publickButtonId').bind(
+				'click',
+				function() {
+					if (confirm("是否要将该文档开放阅读和编辑权限到分类下，同时如果是小组文档将删除小组所有权？")) {
+						window.location = basePath
+								+ 'webdoc/FLflyKnow.do?id=8a16948a9fab3db401a1429a0bf45a47';
+					}
+				});
+		//下载知识到本地
+		$('#downKnowButtonId')
+				.bind(
+						'click',
+						function() {
+							if (confirm("下载过程可能持续一段时间，是否继续下载？")) {
+								window.location = basePath
+										+ 'webdoc/FLDownloadKnow.do?docid=8a16948a9fab3db401a1429a0bf45a47&safecode=8a16948a9fab3db401a23094de726348';
+							}
+						});
+		//站内推送
+		$('#sendButtonId')
+				.bind(
+						'click',
+						function() {
+							window.location = basePath
+									+ 'webusermessage/FLmanySendKnow.do?id=8a16948a9fab3db401a1429a0bf45a47&type=know';
+						});
+		//链接分享
+		$('#shareButtonId')
+				.bind(
+						'click',
+						function() {
+							window.location = basePath
+									+ 'webshare/sharedoc.do?id=8a16948a9fab3db401a1429a0bf45a47&type=know';
+						});
+		//关注
+		$('#enjoyId').on('click', function() {
+			$.post('webdoc/enjoy.do?id=8a16948a9fab3db401a1429a0bf45a47', function(flag) {
+				if (flag.commitType == '0') {
+					alert('关注成功');
+					$('#enjoyId').hide();
+					$('#disEnjoyId').show();
+				} else {
+					alert('关注失败');
+				}
+			}, 'json');
+		});
+		$('#downLoadToKnowButtonId')
+				.bind(
+						'click',
+						function() {
+							window.location = basePath
+									+ 'resourceUrl/downLoadToKnow.do?docid=8a16948a9fab3db401a1429a0bf45a47';
+						});
+		//取消关注
+		$('#disEnjoyId').on('click', function() {
+			$.post('webdoc/FLunEnjoy.do?id=8a16948a9fab3db401a1429a0bf45a47', function(flag) {
+				if (flag.commitType == '0') {
+					alert('取消关注成功');
+					$('#disEnjoyId').hide();
+					$('#enjoyId').show();
+				} else {
+					alert('取消关注失败');
+				}
+			}, 'json');
+		});
+	});
+</script>
+		
+		
+	</div>
+</div>
+<!-- 展示知识内容 -->
+<div class="row ">
+	<div class="col-md-12">
+		
+
+
+
+<div style="text-align: right; padding-top: 8px; font-size: 12px;">
+	
+	查询码:
+	<code title="知识ID">00000818</code>
+	
+	
+	
+</div>
+		<div class="doc_title">DeepSeek-V4-Flash-w4a8模型部署（SDK5.0.0 + X86）</div>
+		
+
+
+
+
+
+
+<div class="doc-conentinfo">
+	
+	
+		<span class="label label-danger wcp-typetop">专家</span>
+	
+	
+	
+
+	
+
+
+
+
+<!-- 知识信息页面顶部展示积分图标 -->
+
+	
+	2026年10月16日
+	发布
+	
+	
+	<b>,于</b>
+	2026年12月01日
+	<b>编辑</b>
+	
+	
+
+
+
+<style>
+.wcp-doc-rsg {text-align: center;}
+.wcp-doc-ricon {width: 64px;height: 64px;border: 1px dashed #d1d1d1;margin: 4px;z-index: 2;padding: 4px;background-color: #ececec;}
+.wcp-doc-ricon:HOVER {border: 1px dashed #d1d1d1;padding: 2px;}
+</style>
+<div class="wcp-doc-rsg">
+	<div style="margin: auto; margin: 20px;">
+		
+		
+	</div>
+</div>
+
+	
+	
+</div>
+<script>
+	$(function() {
+		//分类
+		$('.typetagsearch').bind('click', function() {
+			luceneSearch('TYPE:' + $(this).attr('title'));
+		});
+		//作者
+		$('.authortagsearch').bind('click', function() {
+			luceneSearch('AUTHOR:' + $(this).attr('title'));
+		});
+		//摘要
+		$('.wcp-doc-describe').each(function(i,obj){
+			$(obj).html($(obj).html().replaceAll('\n','<br/>').replaceAll(' ','&nbsp;'));
+		});
+	});
+</script>
+		<!-- 当前版本就是待审核版本，且当前知识是待审核状态-->
+		
+	</div>
+</div>
+
+	<div class="row">
+		<div class="col-md-12">
+			
+
+
+
+
+<!-- 知识信息页面中type为3时，free支付的控件 -->
+
+
+		</div>
+	</div>
+
+<div class="row" style="margin-left: -18px; margin-right: -18px;">
+	<!-- 当前版本就是待审核版本，或者知识非审核状态 -->
+	
+		<div class="col-md-12" id="docContentsId">
+			<!-- 自定义表单展示 -->
+			
+			<hr
+				style="clear: both; margin-bottom: 20px; border-top: dashed 1px #ddd;" />
+			<div class="ke-content currentVersion">
+				<h1 id="h6h"> <span id="8I5" style="font-size:16px;">一、测试环境</span> </h1> 
+<ul> 
+ <li id="1aC"> <span id="D6B" style="font-weight:bold;">SDK版本：</span><span id="MIz">5.0.0</span> </li> 
+ <li id="hXD"> <span id="vAq" style="font-weight:bold;">GPU型号：</span><span id="dsI">MR100、BI150、BI150S</span> </li> 
+ <li id="1Dz"> <span id="4a3" style="font-weight:bold;">CPU架构：</span><span id="Q4i">x86_64</span> </li> 
+</ul> 
+<h1 id="GBe"> <span id="E17" style="font-size:16px;">二、安装SDK5.0.0</span> </h1> 
+<p id="Nxi"> 智铠系列参考文档 </p> 
+<p id="q66"> <a href="https://ixkb.iluvatar.com.cn:9443/webdoc/view/Pub8a16948a9fab3db401a11f9ff7e834d2.html">MR50_MR100_x86升级SDK到5.0.0-天数智芯知识库系统</a> </p> 
+<p id="rF8"> 天垓150系列参考文档 </p> 
+<p id="0bn"> <a href="https://ixkb.iluvatar.com.cn:9443/webdoc/view/Pub8a16948a9fab3db401a11f91d30f34ac.html">BI150_BI150s_x86升级SDK到5.0.0-天数智芯知识库系统</a> </p> 
+<h1 id="6Ta"> <span id="b9W" style="font-size:16px;">三、创建容器</span> </h1> 
+<p id="sN7"> <span id="ZIa" style="font-weight:bold;font-size:26px;"></span> </p> 
+<h2 id="E22"> <span id="rAb">1. 获取镜像</span> </h2> 
+<div id="nZH"> 
+ <pre class="brush:bsh;toolbar:false">docker pull registry.iluvatar.com.cn:10443/release/vllm:0.27.1_py3.12-corex.5.0.0-ubuntu24.04</pre> 
+</div> 
+<p id="YKC"> <span id="hVg" style="font-weight:bold;font-size:22px;"></span> </p> 
+<h2 id="ENJ"> <span id="lLf" style="font-size:22px;"><span id="K5P" style="font-size:16px;">2. 创建容器</span></span> </h2> 
+<p id="9sE"> <span id="CtX" style="font-size:22px;"><span id="JQ7" style="font-size:16px;"></span></span> </p> 
+<pre class="brush:bsh;toolbar:false">docker run -dit \
+-v /usr/src:/usr/src \
+-v /lib/modules:/lib/modules \
+-v /dev:/dev \
+-v /home:/home \
+-v /data:/data \
+--network=host \
+--name=test \
+--ipc=host \
+--privileged \
+-v /usr/local/corex/bin/ixsmi:/usr/local/corex/bin/ixsmi \
+-v /usr/local/corex/lib64/libixml.so:/usr/local/corex/lib64/libixml.so \ 
+-v /usr/local/corex/lib64/libcuda.so:/usr/local/corex/lib64/libcuda.so \
+-v /usr/local/corex/lib64/libcuda.so.1:/usr/local/corex/lib64/libcuda.so.1 \
+--cap-add=ALL \
+--pid=host \
+registry.iluvatar.com.cn:10443/release/vllm:0.27.1_py3.12-corex.5.0.0-ubuntu24.04 \
+/bin/bash</pre> 
+<h1 id="RYi"> <span id="LVu" style="font-size:16px;">四、模型部署</span> </h1> 
+<h2 id="I5U"> <span id="I1H">1. 下载权重</span> </h2> 
+<p id="yy0"> <span id="OEb"></span> </p> 
+<pre class="brush:bsh;toolbar:false">docker exec -it test bash
+mkdir -p /data/models/
+sftp -P 29880 iluvatar_mr@iftp.iluvatar.com.cn&nbsp;（密码联系天数售后工程师）
+get -r /client_tmp/support/model/DeepSeek-V4-Flash-W4A8 ./</pre> 
+<h2 id="6y4"> 2. 启动服务 </h2> 
+<pre class="brush:bsh;toolbar:false">vllm serve &quot;/data/models/DeepSeek-V4-Flash-W4A8&quot; \
+  -tp 4 \
+  -pp 2 \
+  --served-model-name dsv4 \
+  --tokenizer-mode deepseek_v4 \
+  --tool-call-parser deepseek_v4 \
+  --enable-auto-tool-choice \
+  --reasoning-parser deepseek_v4 \
+  --trust-remote-code </pre> 
+<h2 id="pB1"> <span id="ulB">3. curl请求验证</span> </h2> 
+<p id="tVh"> <span id="DSa"> </span> </p> 
+<pre class="brush:bsh;toolbar:false">curl -s http://127.0.0.1:8000/v1/chat/completions \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;model&quot;: &quot;dsv4&quot;,
+    &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;介绍一下湖南省常德市美食&quot;}],
+    &quot;max_completion_tokens&quot;: 1024,
+    &quot;temperature&quot;: 0
+  }'</pre>
+
+			</div>
+			<!-- 处理划词笔记 -->
+			
+
+
+
+
+	<script src="text/javascript/md5.js"></script>
+	<!-- 划词备注 -->
+	<style>
+.underline {
+	text-decoration: underline;
+	text-decoration-style: dashed; /* 下划线为虚线 */
+	text-decoration-color: #ae3855; /* 设置下划线颜色为红色 */
+}
+
+.note-underline {
+	text-decoration: underline;
+	text-decoration-style: dashed; /* 下划线为虚线 */
+	text-decoration-color: #666666; /* 设置下划线颜色为红色 */
+	border-radius: 4px;
+}
+
+#noteTextId {
+	text-decoration: underline;
+	text-decoration-style: dashed; /* 下划线为虚线 */
+	text-decoration-color: #ae3855; /* 设置下划线颜色为红色 */
+	font-size: 0.8em;
+	color: #ae3855;
+}
+
+.note-floating-layer {
+	position: fixed;
+	border: 1px dashed #ccc;
+	padding: 4px;
+	z-index: 1000; /* 确保浮动层在其他元素之上 */
+	color: #9d324d;
+	background-color: #f7ebee;
+	display: none;
+	width: 24px;
+	font-size: 12px;
+	border-radius: 8px 8px 8px 8px;
+	user-select: none;
+	text-align: center;
+	opacity: 0.3;
+	margin-left: 4px;
+}
+
+.note-floating-layer:hover {
+	border: 1px thin #ccc;
+	cursor: pointer;
+	opacity: 1.0;
+}
+</style>
+	<div class="note-floating-layer" id="note-menu-box" data-Pin="0"
+		onclick="openNoteWin(this)">
+		<span id="noteButtonId">笔记</span> <span id="noteFlagId"
+			style="font-size: 12px; color: #bb4a65;"></span>
+	</div>
+	<!-- Modal -->
+	<div class="modal fade" id="nodeWin" role="dialog"
+		aria-labelledby="myModalLabel">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal"
+						aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="myModalLabel">
+						知识笔记：<span id="noteTextId"></span>
+					</h4>
+				</div>
+				<div class="modal-body" id="userNoteWinId">
+					<!-- 通过js load 笔记列表或编辑器-->
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<script type="text/javascript">
+		//打开笔记查看和编辑窗口
+		function openNoteWin(obj) {
+			//alert($(obj).attr('data-index'));
+			//alert($(obj).attr('data-text'));
+			//alert($(obj).attr('data-id'));
+			var title = $(obj).attr('data-text');
+			var limitSize = 24;
+			if (title.length > limitSize) {
+				title = title.substring(0, limitSize - 1) + "...";
+			}
+			$('#noteTextId').text(title);
+			$('#nodeWin').modal('show');
+			$('#userNoteWinId').text("加载中...");
+			$('#userNoteWinId').load(
+					"wnote/Publist.do?rid1=8a16948a9fab3db401a1429a0bf45a47&rid2=8a16948a9fab3db401a23094de726348&domkey="
+							+ $(obj).attr('data-id'));
+		}
+		$(function() {
+			var allNote = getAllDom();
+			$(allNote).each(function(i, obj) {
+				initNoteDom(i, obj);
+			});
+			loadNoteStyle();
+			$(window).scroll(function() {
+				$('#note-menu-box').hide();
+				//将笔记框钉住，只有滚动窗口或点击别的段落时解除
+				pinNoteMenu(false);
+				$('.underline').removeClass('underline');
+			});
+			$('#note-menu-box').mouseleave(function() {
+				//鼠标离开
+				pinNoteMenu(false);
+			});
+		});
+		
+		//钉住或者取消钉住笔记菜单
+		function pinNoteMenu(isPin){
+			if(isPin){
+				$('#note-menu-box').attr('data-Pin', 1);
+				$('.note-floating-layer').css('opacity', 1); 
+			}else{
+				$('#note-menu-box').attr('data-Pin', 0);
+				$('.note-floating-layer').css('opacity', '');
+			}
+		}
+		
+		//获取所有允许做笔记的元素
+		function getAllDom() {
+			var noteDivs = $('div:not(:has(div,p))', '.ke-content');
+			var noteP = $('p:not(:has(p,div))', '.ke-content');
+			var spans = $('.ke-content > span');
+			var noteH1 = $('h1', '.ke-content');
+			var noteH2 = $('h2', '.ke-content');
+			var noteH3 = $('h3', '.ke-content');
+			var noteH4 = $('h4', '.ke-content');
+			var noteLi = $('li', '.ke-content');
+			var allNote = noteDivs.add(noteP).add(spans).add(noteH1)
+					.add(noteH2).add(noteH3).add(noteH4).add(noteLi);
+			return allNote;
+		}
+
+		//加载当前存在的笔记样式
+		function loadNoteStyle() {
+			$('#note-menu-box').hide();
+			$.post("wnote/Pubnotes.do?rid1=8a16948a9fab3db401a1429a0bf45a47", {},
+					function(backObj) {
+						$(getAllDom()).each(function(i, obj) {
+							loadNoteStyleOne(i, obj, backObj);
+						});
+					}, 'json');
+		}
+		//加载当前存在的笔记样式(处理其中一个元素)
+		function loadNoteStyleOne(i, obj, backObj) {
+			var notenum = 0;
+			var color;
+			for (let i = 0; i < backObj.notes.length; i++) {
+				if (backObj.notes[i]
+						&& backObj.notes[i].rid3 === getNodeId(obj)) {
+					notenum++;
+					if (!color) {
+						color = backObj.notes[i].nstyle;
+					}
+				}
+			}
+			if (notenum <= 0) {
+				$(obj).removeClass('note-underline');
+				$(obj).css('background-color', '');
+			} else {
+				$(obj).css('background-color', color);
+				$(obj).addClass('note-underline');
+				if (notenum > 99) {
+					notenum = 99;
+				}
+				$(obj).attr('data-notenum', "" + notenum + "");
+				$(obj).attr('data-color', color);
+			}
+		}
+		//初始化适合做笔记的元素
+		function initNoteDom(i, obj) {
+			if ($(obj).attr('id') == 'note-menu-box') {
+				return;
+			}
+			if ($(obj).closest('.modal').length) {
+				return;
+			}
+			if ($(obj).closest('.ke-wcp-file').length) {
+				return;
+			}
+			if (!$(obj).attr('id')) {
+				//没有id的不能做笔记
+				return;
+			}
+			if ($(obj).text() && $(obj).text().trim().length > 1) {
+				$(obj).mouseenter(function(e) {
+					if ($('#note-menu-box').attr('data-Pin') == 0) {
+						showNoteMenu(i, obj, e);
+					}
+				});
+				$(obj).click(function(e) {
+					//钉住的菜单，只响应点击事件
+					pinNoteMenu(true);
+					showNoteMenu(i, obj, e);
+				});
+				$(obj).mouseleave(function() {
+					//鼠标离开
+				});
+			}
+		}
+		//鼠标放上展示笔记
+		function showNoteMenu(i, obj, e) {
+			$('.underline').removeClass('underline');
+			$(obj).addClass('underline');
+			// 获取目标元素
+			var $target = $(obj);
+			var mouseX = e.clientX;
+			var mouseY = e.clientY;
+			// 计算目标元素的位置
+			var targetOffset = $('.container').offset();
+			if (!targetOffset) {
+				//有的页面没有container，而是有container-fluid
+				targetOffset = $('.container-fluid').offset();
+			}
+			var targetWidth = $target.outerWidth();
+			// 设置浮动层的位置
+			$('#note-menu-box').css({
+				top : mouseY - 20,
+				left : (targetOffset.left)
+			});
+			$('#note-menu-box').attr('data-index', i);
+			$('#note-menu-box').attr('data-text', $(obj).text());
+			$('#note-menu-box').attr('data-id', getNodeId(obj));
+			if ($(obj).attr('data-notenum')) {
+				$('#noteFlagId').text($(obj).attr('data-notenum'));
+				$('#noteButtonId').text("笔记");
+				$('#note-menu-box').css('background-color',
+						$(obj).attr('data-color'));
+				$('#note-menu-box').css('color', '#666666');
+			} else {
+				$('#noteFlagId').text('');
+				$('#note-menu-box').css('background-color', '#f7ebee');
+				$('#note-menu-box').css('color', '#9d324d');
+				$('#noteButtonId').text("添加笔记");
+			}
+			$('#note-menu-box').show();
+		}
+		//获得笔记元素id
+		function getNodeId(obj) {
+			return $(obj).attr('id');
+		}
+	</script>
+	<script type="text/javascript">
+		//通过锚点定位到当前页面后，何向上偏移100像素，否则会被band遮挡
+		// 监听 hash 变化
+		$(window).on('hashchange', function() {
+			handleHashChange();
+		});
+		// 页面加载时处理初始 hash
+		$(window).on('load', function() {
+			handleHashChange();
+		});
+		function handleHashChange() {
+			var hash = window.location.hash;
+			if (hash) {
+				var targetElement = $(hash);
+				if (targetElement.length) {
+					var offsetTop = targetElement.offset().top;
+					var offset = 100; // 偏移量
+					$('html, body').animate({
+						scrollTop : offsetTop - offset
+					}, 500); // 平滑滚动
+				}
+			}
+		}
+	</script>
+
+		</div>
+	
+	<!-- 知识当前版本和审核版本不同，且，审核版本存在(文章是待审核状态) -->
+	
+</div>
+<script type="text/javascript">
+	$(function() {
+		
+		//图片点击
+		$('.currentVersion .inner-img').each(function(i, obj) {
+			try {
+				var gallery = new Viewer(obj, {
+					navbar : false,
+					url:'data-original-max',
+					toolbar : {
+						zoomIn : 4,
+						zoomOut : 4,
+						oneToOne : 4,
+						reset : 4,
+						prev : 0,
+						play : {
+							show : 0,
+							size : 'large',
+						},
+						next : 0,
+						rotateLeft : 4,
+						rotateRight : 4,
+						flipHorizontal : 4,
+						flipVertical : 4,
+						download : function() {
+							top.window.location = basePath + "webdoc/view/PubFile"
+							+ $(obj).attr("id") + ".html";
+						}
+					},
+					keyboard : false,
+				});
+			} catch (e) {
+			}
+		});
+		//版本审核时第二个页签中的图片直接加载
+		$('#home img').each(function(i, obj) {
+			if ($(obj).attr('data-original')) {
+				$(obj).attr('src', $(obj).attr('data-original'));
+			}
+		});
+	});
+</script>
+<script type="text/javascript" charset="utf-8">
+	$(function() {
+		$("img.lazy").lazyload({
+			effect : "fadeIn"
+		});
+	});
+</script>
+
+<script type="text/javascript">
+	var baseUrl = 'https://ixkb.iluvatar.com.cn:9443/';
+</script>
+<script charset="utf-8"
+	src="https://ixkb.iluvatar.com.cn:9443/text/lib/kindeditor/wcpplug/wcp-relation-viewer.js"></script>
+<script charset="utf-8"
+	src="https://ixkb.iluvatar.com.cn:9443/text/javascript/jquery.lazyload.js?v=1.9.1"></script></div>
+						<div class="panel-body">
+							<div class="row">
+								<div class="col-md-12">
+									<!-- 知識評價 -->
+									
+
+
+<style>
+<!--
+.wcp-userjudge-users {
+	text-align: center;
+}
+
+.wcp-userjudge-users img {
+	max-width: 32px;
+	max-height: 32px;
+	margin: auto;
+	margin: 4px;
+}
+-->
+</style>
+<a name="markDocPrice"></a>
+
+	<div style="text-align: center;">
+		
+
+
+<div style="padding: 20px; border-left: 0px; border-right: 0px;">
+	<div class="row">
+		<div class="col-md-12 text-center">
+			<div class="btn-group btn-group-sm">
+				<button type="button" id="btnPraiseOkId"
+					class="btn btn-default btn-success btn-lg"
+					style="text-shadow: none;">
+					好评 <span id="praiseyesNumId">1</span>
+				</button>
+				<button type="button" id="textLablePraiseNumId"
+					class="btn btn-default btn-lg" disabled="disabled">1</button>
+				<button type="button" id="btnPraiseNoId"
+					class="btn btn-default btn-danger  btn-lg"
+					style="text-shadow: none;">
+					差评 <span id="praisenoNumId">0</span>
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	$(function() {
+		$('#btnPraiseOkId').bind('click', function() {
+			submitPubPraise(1, function(flag) {
+				$('#textLablePraiseNumId').text(flag.runinfo.evaluate);
+				$('#praiseyesNumId').text(flag.runinfo.praiseyes);
+				$('#praisenoNumId').text(flag.runinfo.praiseno);
+			});
+		});
+		$('#btnPraiseNoId').bind('click', function() {
+			submitPubPraise(-1, function(flag) {
+				$('#textLablePraiseNumId').text(flag.runinfo.evaluate);
+				$('#praiseyesNumId').text(flag.runinfo.praiseyes);
+				$('#praisenoNumId').text(flag.runinfo.praiseno);
+			});
+		});
+	});
+</script>
+	</div>
+
+<div style="padding: 20px; border-left: 0px; border-right: 0px;">
+	<div class="row">
+		<div id="doctypeJudgesId" class="col-md-12 text-center"></div>
+	</div>
+</div>
+
+<script type="text/javascript">
+	var posting = false;
+	$(function() {
+		loadTypeJudge();
+	});
+	//评价提交
+	function submitPubPraise(scorenum, successFunc) {
+		if (posting) {
+			return;
+		}
+		$('#textLablePraiseNumId').text("...");
+		posting = true;
+		$.post('webdoc/PubPraise.do', {
+			id : '8a16948a9fab3db401a1429a0bf45a47',
+			score : scorenum
+		}, function(flag) {
+			posting = false;
+			if (flag.STATE == '0') {
+				successFunc(flag);
+			} else {
+				alert(flag.MESSAGE);
+			}
+		}, 'json');
+	}
+	function loadTypeJudge() {
+		//加载用户自定义评价项
+		$('#doctypeJudgesId').load('webjudge/PubDocJudges.do', {
+			'docid' : '8a16948a9fab3db401a1429a0bf45a47'
+		});
+	}
+</script>
+									<!-- 关联知识 -->
+									
+
+
+
+
+									<!--  -->
+									
+
+
+
+
+
+									<!--  -->
+									
+
+
+
+<a name="markdocMessage"></a>
+<!--<br /><div class="row doc_column_box">
+	<div class="col-sm-12">
+	 <span class="glyphicon glyphicon-comment  column_title">&nbsp;评论当前知识</span>
+	</div>
+</div> -->
+<div class="row">
+	<div class="col-md-12">
+		<hr class="hr_split" />
+		<form role="form" action="webdocmessage/addmsg.do"
+			id="knowSubmitFormId" class="wcp_noEnterSubmit" method="post">
+			<input type="hidden" name="docid" value="8a16948a9fab3db401a1429a0bf45a47" />
+			<div class="row">
+				<div class="col-md-12">
+					<div class="form-group">
+						
+							<textarea class="form-control" id="mesTextId" name="content"
+								disabled="disabled" placeholder="请登录后发表评论"></textarea>
+						
+						
+					</div>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-md-12 text-center">
+					
+					<!-- <a href="login/webPage.html" class="btn btn-primary">登录后发表评论</a> -->	
+					
+					
+				</div>
+			</div>
+		</form>
+	</div>
+</div>
+<script type="text/javascript">
+	$(function() {
+		$('#msgSubmitButtonId').bind('click', function() {
+			if (!validate('knowSubmitFormId')) {
+
+			} else {
+				var mesText = $('#mesTextId').val();
+				mesText = mesText.split('\n').join('<br>');
+				$('#mesTextId').val(mesText);
+				$("#mesTextId").prop("readonly",true)
+				$('#knowSubmitFormId').submit();
+				$('#msgSubmitButtonId').addClass("disabled");
+				$('#msgSubmitButtonId').text("提交中...");
+			}
+		});
+		validateInput('mesTextId', function(id, val, obj) {
+			// 留言
+			if (valid_isNull(val)) {
+				return {
+					valid : false,
+					msg : '评论内容不能为空'
+				};
+			}
+			if (valid_maxLength(val, 1024)) {
+				return {
+					valid : false,
+					msg : '长度不能大于' + 1024
+				};
+			}
+			return {
+				valid : true,
+				msg : '正确'
+			};
+		});
+	});
+</script>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div style="margin-top: 20px;"></div>
+					<div class="panel panel-default view-left-content">
+						<div class="panel-body">
+							<div class="row">
+								
+								<div class="col-md-6">
+
+
+<a name="markdocApply"></a>
+<br />
+<div id="RelationdocsBoxId" style="display: none;">
+	<!-- 查询和文档内容相关的知识列表，传入文档id -->
+	<div class="row doc_column_box">
+		<div class="col-sm-12">
+			<span class="glyphicon glyphicon-star column_title">&nbsp;推荐知识
+			</span>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-md-12">
+			<hr class="hr_split" />
+			<div id="luceneResultMinId">
+				<ol id="luceneResultMinOlId" class="wcp-min-unit-ul">
+				</ol>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+	$(function() {
+		$('#luceneResultMinOlId').append('<li>加载中~</li>');
+		$.post('websearch/PubRelationDocs.do', {
+			docid : '8a16948a9fab3db401a1429a0bf45a47'
+		}, function(flag) {
+			$('#luceneResultMinOlId').empty();
+			var hvnum=0;
+			$($.parseJSON(flag).RELATIONDOCS).each(
+					function(i, obj) {
+						$('#RelationdocsBoxId').show();
+						//<!-- 后台查询也做了显示条数得限制 -->
+						if(hvnum>=5){
+							return;
+						}
+						if (obj.domtype == 'fqa') {
+							$('#luceneResultMinOlId').append(
+									'<li><a  href="webquest/fqa/Pub'+obj.docid+'.html">'
+											+ obj.title + '</a></li>');
+							hvnum++;
+						}
+						if (obj.domtype == '1'||obj.domtype == '5') {
+							$('#luceneResultMinOlId').append(
+									'<li><a  href="webdoc/view/Pub'+obj.docid+'.html">'
+											+ obj.title + '</a></li>');
+							hvnum++;
+						}
+					});
+		});
+	});
+</script></div>
+							</div>
+							<div class="row">
+								<div class="col-md-12">
+									
+									
+									
+
+
+
+<a name="markdocFile"></a>
+<br />
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-2  visible-lg visible-md">
+					<div style="margin-left: -10px;">
+						<!-- includeNavigationDoc.jsp,includeNavigationMini.jsp -->
+						
+						
+							
+
+
+
+
+<!-- 文档中的目录导航 -->
+<style>
+<!--
+.affix {
+	top: 54px;
+	width: 230px;
+}
+
+.wcpRelationdocMinConsole {
+	margin-left: -40px;
+	max-height: 100px; 
+	overflow: auto;
+}
+
+.wcpRelationdocMinConsole li {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wcpdocMinConsole {
+	margin-left: -30px;
+	overflow: auto;
+	margin-top: 10px;
+}
+
+.wcpdocMinConsole li {
+	float: left; /* 往左浮动 */
+	margin: 4px;
+}
+
+.wcpdocMinConsole .disable{
+	 color: #ccc;
+}
+
+.doc_vavigat li .live {
+	color: red;
+}
+-->
+</style>
+<div class="panel panel-default wcp-navigation-max" id="docContentMenuId" style="z-index: 1000; width: 230px;">
+	<div class="panel-body" id="docContentTitlelbody">
+		<span class="glyphicon glyphicon-list-alt"></span>
+		&nbsp;
+		<b>目录</b>
+		<!-- [ <a id="buttombuttonId">返回底端</a>] -->
+		<hr style="margin: 4px;" />
+	</div>
+	<div class="panel-body" id="docContentPanelbody" style="line-height: 20px; list-style: none; padding: 4px; margin-left: -10px;">
+		<ul id="ContentMenuId" class="doc_vavigat"></ul>
+	</div>
+	<div class="panel-body">
+		
+		<ul class="wcpdocMinConsole">
+			<li>
+				<a title="回到顶端" class="topbuttonClass">
+					<span class="glyphicon glyphicon-chevron-up"></span>
+				</a>
+			</li>
+			<!-- 知識評價-->
+			<li>
+				<a id="markDocPriceSuperLink" title="知识评价">
+					<span class="glyphicon glyphicon-star"></span>
+				</a>
+			</li>
+			<!-- 推荐知识 END-->
+			<!-- 标签-->
+			
+				<li>
+					<a id="markTagListSuperLink" title="标签">
+						<span class="glyphicon glyphicon-tags"></span>
+					</a>
+				</li>
+			
+			
+			<!-- 标签END-->
+			<!-- 评论-->
+			<li>
+				<a id="markCommentListSuperLink" title="评论">
+					<span class="glyphicon glyphicon-comment"></span>
+				</a>
+			</li>
+			<!-- 评论END-->
+			<!-- 同类知识
+			
+			
+				<li>
+					<span title="同类知识" class="glyphicon glyphicon-bookmark disable"></span>
+				</li>
+			-->
+			<!-- 同类知识END-->
+			<!-- 推荐知识-->
+			<li>
+				<a id="markApplyListSuperLink" title="推荐知识">
+					<span class="glyphicon glyphicon-heart"></span>
+				</a>
+			</li>
+			<!-- 推荐知识 END-->
+			
+			<!-- 文档版本 -->
+			<li>
+				<a id='markVersionListSuperLink' title="文档版本（5）">
+					<span class="glyphicon glyphicon-dashboard"></span>
+				</a>
+			</li>
+			<!-- 文档版本END -->
+			<!-- 附件 -->
+			
+			
+				<li>
+					<span title="文档附件" class="glyphicon glyphicon-paperclip disable"></span>
+				</li>
+			
+			<!-- 附件END -->
+		</ul>
+	</div>
+</div>
+<script type="text/javascript">
+	var n1 = 1;
+	var n2 = 1;
+	var n3 = 1;
+	function creatMenus(i, obj) {
+		if ($(obj).get(0).tagName == 'H1') {
+			$('#ContentMenuId').append(
+					'<li class="doc_vavigat_h1"><a  id="linkmark'
+							+ i + '">'
+							+ $(obj).text() + '</a></li>');
+		}
+		if ($(obj).get(0).tagName == 'H2') {
+			$('#ContentMenuId').append(
+					'<li class="doc_vavigat_h2"><a  id="linkmark'
+									+ i + '">'
+							+ $(obj).text() + '</a></li>');
+		}
+		if ($(obj).get(0).tagName == 'H3') {
+			$('#ContentMenuId').append(
+					'<li class="doc_vavigat_h3"><a  id="linkmark'
+									+ i + '">'
+							+ $(obj).text() + '</a></li>');
+		}
+	}
+	function initLeftMenu() {
+		$('#docContentMenuId').affix({
+			offset : {
+				top : 50,
+				bottom : 5
+			}
+		})
+		$('h1,h2,h3', '#docContentsId').each(function(i, obj) {
+			creatMenus(i, obj);
+			$(obj).before("<a class='menuLinkMark' data-for-no='"+i+"' name='mark" + i + "'></a>");
+			$('#linkmark' + i).bind('click', function() {
+				$('html,body').animate({
+					scrollTop : $("a[name='mark" + i + "']").offset().top - 100
+				}, 500);
+			});
+		});
+		if ($.trim($('#ContentMenuId').text()) != null
+				&& $.trim($('#ContentMenuId').text()) != "") {
+			$('#ContentMenuId').css('height', $(window).height() - 400);
+		} else {
+			$('#docContentPanelbody').remove();
+			$('#docContentTitlelbody').remove();
+		}
+		$('#ContentMenuId').css('overflow-y', 'auto');
+	}
+	$(function() {
+		//去顶端
+		$('.topbuttonClass').bind('click', function() {
+			//window.scrollTo(0, 0);
+			$('html,body').animate({
+				scrollTop : 0
+			}, 500);
+		});
+		//xxx
+		$('#markDocPriceSuperLink').bind('click', function() {
+			//location.hash = "markFileList";
+			scrollToMarkName("markDocPrice");
+		});
+		//去底端
+		$('#buttombuttonId').bind('click', function() {
+			//location.hash = "markbuttombutton";
+			scrollToMarkName("markbuttombutton");
+		});
+
+		//标签
+		$('#markTagListSuperLink').bind('click', function() {
+			//location.hash = "markbuttombutton";
+			scrollToMarkName("markdocTag");
+		});
+		//评论
+		$('#markCommentListSuperLink').bind('click', function() {
+			//location.hash = "markbuttombutton";
+			scrollToMarkName("markdocMessage");
+		});
+		//同类知识
+		$('#markTypeListSuperLink').bind('click', function() {
+			//location.hash = "markbuttombutton";
+			scrollToMarkName("markdocType");
+		});
+		//推荐知识
+		$('#markApplyListSuperLink').bind('click', function() {
+			//location.hash = "markbuttombutton";
+			scrollToMarkName("markdocApply");
+		});
+		//权限定位
+		$('#markauthListSuperLink').bind('click', function() {
+			//location.hash = "markbuttombutton";
+			scrollToMarkName("markdocauth");
+		});
+		//附件定位
+		$('#markFileListSuperLink').bind('click', function() {
+			//location.hash = "markbuttombutton";
+			scrollToMarkName("markdocFile");
+		});
+		//版本定位
+		$('#markVersionListSuperLink').bind('click', function() {
+			//location.hash = "markVersionList";
+			scrollToMarkName("markdocVersions");
+		});
+		initLeftMenu();
+		positioningMenuLevel();
+
+	});
+	//定位當前位置在目錄中
+	function positioningMenuLevel() {
+		$(window).scroll(function() {
+			//滚动高度
+			var top = $(document).scrollTop();
+			var no;
+			var h_val = 999999;
+			$('.menuLinkMark', '#docContentsId').each(function(i, obj) {
+				var htop = $(obj).offset().top;
+				if (Math.abs(top - htop) < h_val) {
+					h_val = Math.abs(top - htop);
+					no = $(obj).attr('data-for-no');
+				}
+			});
+			$('a', '.doc_vavigat').removeClass('live');
+			$('#linkmark' + no).addClass('live');
+		});
+	}
+	//滾動到指定位置
+	function scrollToMarkName(markName) {
+		$('html,body').animate({
+			scrollTop : $("a[name='" + markName + "']").offset().top - 50
+		}, 0, function() {
+			$('html,body').animate({
+				scrollTop : $("a[name='" + markName + "']").offset().top - 70
+			}, 200);
+		});
+	}
+</script>
+						
+					</div>
+				</div>
+			</div>
+			<div class="row column_box">
+				<div class="col-md-12"></div>
+			</div>
+		</div>
+	</div>
+	<a name="markdocbottom"></a>
+	
+
+
+
+<div id="innerWinViewModal" class="modal fade" tabindex="-1"
+	role="dialog" aria-labelledby="myLargeModalLabel"
+	style="display: block; display: none;">
+	<div class="modal-dialog" role="document" style="width: 95%; max-width: 1000px;">
+		<div class="modal-content">
+			<div class="modal-header" style="padding: 10px; padding-top: 12px;user-select: none;">
+				<button type="button" class="close" data-dismiss="modal"
+					aria-label="Close">
+					<span aria-hidden="true">×</span>
+				</button>
+				<div class="modal-title" id="myLargeModalLabel">
+					<b><i class="glyphicon glyphicon-paperclip"></i>&nbsp;附件预览</b>
+				</div>
+			</div>
+			<div class="modal-body" id="modalBoxId"
+				style="padding: 4px; padding-bottom: 0px;"></div>
+		</div>
+		<!-- /.modal-content -->
+	</div>
+	<!-- /.modal-dialog -->
+</div>
+<script type="text/javascript">
+	$(function() {
+		$('.fileviewlink_wcp').each(function(i, obj) {
+			var url = $(obj).attr("href");
+			$(obj).removeAttr("href");
+			$(obj).bind('click', function() {
+				loadModalPage(url)
+			})
+		});
+
+		//$('.fileinfolink_wcp').each(function(i, obj) {
+		//	$(obj).hide();
+		//});
+	});
+	//打开页面模态框
+	function loadModalPage(url) {
+		$('#innerWinViewModal').modal({
+			keyboard : false
+		})
+		//删除iframe
+		$('#modalloadIfrmeId').remove();
+		$('#innerWinViewModal').on('shown.bs.modal', function(e) {
+			loadIframe(url);
+		})
+	}
+	//加载iframe地址
+	function loadIframe(url) {
+		//删除iframe
+		$('#modalloadIfrmeId').remove();
+		//添加iframe 
+		$('#modalBoxId')
+				.append(
+						"<iframe id='modalloadIfrmeId' style='width: 100%; height: 800px; border: 0px;border-radius: 4px; margin: 0px; padding: 0px;' src='"
+								+ url + "'></iframe>");
+		$("#modalloadIfrmeId").on('load', function() {
+			//完成加载
+			$('#modalloadIfrmeId').height($(window).height() - 100);
+		});
+	}
+</script>
+	
+
+
+
+
+
+	<div class="super_contentfoot  hidden-xs"
+		style="margin: 0px;">
+		<div class="container ">
+			<div class="row">
+				<div class="col-sm-1">
+
+
+
+<style>
+/* tooltip */
+#tooltip {
+	position: absolute;
+	border: 1px solid #fff;
+	background: #fff;
+	padding: 3px 3px 3px 3px;
+	color: #333;
+	display: none;
+}
+</style>
+<div class="row">
+	<div class="col-sm-12  visible-lg visible-md"
+		style="text-align: center;">
+		<div>
+			<a class="towcodelink"> <img class="towcodeTooltipfalgOpposite"
+				style="background-color: #ffffff;" src="text/img/towcode24.png" />
+			</a>
+		</div>
+	</div>
+</div>
+<script>
+	$(function() {
+		var towcodelinkurl = location.href;
+		$('.towcodelink').attr('href', towcodelinkurl);
+		initTowCodeTooltip('.towcodeTooltipfalg',
+				'https://ixkb.iluvatar.com.cn:9443/home/PubQRCode.do', -170, 20);
+		initTowCodeTooltip('.towcodeTooltipfalgOpposite',
+				'https://ixkb.iluvatar.com.cn:9443/home/PubQRCode.do', 0, -175);
+	});
+	function initTowCodeTooltip(objKey, imgurl, x, y) {
+		$(objKey)
+				.on(
+						'mouseover',
+						function(e) {
+							this.imgTitle = this.title;
+							this.title = "";
+							var imgTitle = this.imgTitle ? "<br/>"
+									+ this.imgTitle : "";
+							var tooltip = "<div id='tooltip'><img style='max-width: 150px;' src='"+ imgurl +"' alt='预览图'/>"
+									+ imgTitle + "<\/div>"; //创建 div 元素
+							$("body").append(tooltip);
+							$("#tooltip").css({
+								"top" : (e.pageY + y) + "px",
+								"left" : (e.pageX + x) + "px"
+							}).show("fast"); //设置x坐标和y坐标，并且显示
+						});
+
+		$(objKey).on('mouseout', function(e) {
+			this.title = this.imgTitle;
+			$("#tooltip").remove();
+		});
+		$(objKey).on('mousemove', function(e) {
+			$("#tooltip").css({
+				"top" : (e.pageY + y) + "px",
+				"left" : (e.pageX + x) + "px"
+			});
+		});
+	}
+</script></div>
+				<div class="col-sm-11 putServerBox">
+					<ul id="recommendServiceList" class="footServerUl">
+						
+						
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+
+
+
+	
+
+
+
+
+
+	<div class="foot">
+		天数智芯知识库系统
+		-V
+		5.2.7
+		
+		-wcp
+	</div>
+
+	
+
+<script type="text/javascript">
+	$(function() {
+		$(window).resize(function() {
+			$('.containerbox').css('min-height', $(window).height() - 170);
+		});
+		$('.containerbox').css('min-height', $(window).height() - 170);
+	});
+</script>
+<!-- 处理禁用鼠标右键--------------开始 -->
+<script type="text/javascript">
+	function mouse_choose_disable() {
+		var mouse_choose_able = false;
+		[ 'webshare/showlink', 'webshare/showlink' ].forEach(function(item,
+				index) {
+			if (window.location.pathname.indexOf(item) >= 0) {
+				mouse_choose_able = true;
+			}
+		});
+		if (!mouse_choose_able) {
+			document.oncontextmenu = function(e) {
+				return false;
+			}; // 禁止右键
+			document.onselectstart = function(e) {
+				return false;
+			}; // 禁止选取
+		}
+	}
+</script>
+
+
+<!-- 处理禁用鼠标右键-------------结束 -->
+	
+
+
+
+
+<!-- includeTextEditorKindEdit.jsp, includeTextEditorUeditor.jsp-->
+ <!-- 避免在多地重复加载 -->
+	
+	<script type="text/javascript" charset="utf-8"
+		src="text/lib/syntax-highlighter/shCore.js"></script>
+	<link rel="stylesheet"
+		href="text/lib/syntax-highlighter/shCoreDefault.css" type="text/css">
+
+<script type="text/javascript">
+	$(function() {
+		SyntaxHighlighter.defaults['html-script'] = false; //是否开启html的混合形式 默认为false 为关闭  
+		SyntaxHighlighter.all();
+	});
+</script>
+	
+</body>
+</html>
