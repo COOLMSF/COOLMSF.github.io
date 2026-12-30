@@ -1,0 +1,2966 @@
+[
+ {
+  "name": "ncclComm",
+  "file": "src/include/comm.h",
+  "line": 585,
+  "end_line": 892,
+  "fields": [
+   {
+    "name": "startMagic",
+    "type": "uint64_t",
+    "line": 586,
+    "decl": "uint64_t startMagic"
+   },
+   {
+    "name": "memPermanent",
+    "type": "struct ncclMemoryStack",
+    "line": 587,
+    "decl": "struct ncclMemoryStack memPermanent, memScoped"
+   },
+   {
+    "name": "memScoped",
+    "type": "struct ncclMemoryStack",
+    "line": 587,
+    "decl": "memScoped"
+   },
+   {
+    "name": "destructorHead",
+    "type": "struct ncclDestructor*",
+    "line": 589,
+    "decl": "struct ncclDestructor* destructorHead"
+   },
+   {
+    "name": "context",
+    "type": "struct ncclCudaContext*",
+    "line": 591,
+    "decl": "struct ncclCudaContext* context"
+   },
+   {
+    "name": "sharedRes",
+    "type": "struct ncclSharedResources*",
+    "line": 592,
+    "decl": "struct ncclSharedResources* sharedRes"
+   },
+   {
+    "name": "topParentRanks",
+    "type": "int*",
+    "line": 593,
+    "decl": "/* map to top parent ranks. */ int* topParentRanks"
+   },
+   {
+    "name": "topParentLocalRanks",
+    "type": "int*",
+    "line": 595,
+    "decl": "int* topParentLocalRanks"
+   },
+   {
+    "name": "channels[MAXCHANNELS]",
+    "type": "struct ncclChannel",
+    "line": 596,
+    "decl": "struct ncclChannel channels[MAXCHANNELS]"
+   },
+   {
+    "name": "peerInfo",
+    "type": "struct ncclPeerInfo*",
+    "line": 597,
+    "decl": "struct ncclPeerInfo* peerInfo"
+   },
+   {
+    "name": "topo",
+    "type": "struct ncclTopoSystem*",
+    "line": 598,
+    "decl": "struct ncclTopoSystem* topo"
+   },
+   {
+    "name": "gproxyConn",
+    "type": "struct ncclProxyConnector*",
+    "line": 599,
+    "decl": "struct ncclProxyConnector* gproxyConn"
+   },
+   {
+    "name": "legacyRegCleanupQueue",
+    "type": "struct ncclIntruQueue<struct ncclCommCallback, &ncclCommCallback::next>",
+    "line": 600,
+    "decl": "struct ncclIntruQueue<struct ncclCommCallback, &ncclCommCallback::next> legacyRegCleanupQueue"
+   },
+   {
+    "name": "peerInfoValid",
+    "type": "bool",
+    "line": 601,
+    "decl": "bool peerInfoValid"
+   },
+   {
+    "name": "minNetCount",
+    "type": "int",
+    "line": 602,
+    "decl": "int minNetCount"
+   },
+   {
+    "name": "minLocalNetBw",
+    "type": "float",
+    "line": 603,
+    "decl": "float minLocalNetBw"
+   },
+   {
+    "name": "minNetBw",
+    "type": "float",
+    "line": 604,
+    "decl": "float minNetBw"
+   },
+   {
+    "name": "maxDevsPerNic",
+    "type": "int",
+    "line": 605,
+    "decl": "int maxDevsPerNic"
+   },
+   {
+    "name": "ncclNet",
+    "type": "ncclNet_t*",
+    "line": 607,
+    "decl": "ncclNet_t* ncclNet"
+   },
+   {
+    "name": "netContext",
+    "type": "void*",
+    "line": 608,
+    "decl": "void* netContext"
+   },
+   {
+    "name": "rmaContext",
+    "type": "void*",
+    "line": 609,
+    "decl": "void* rmaContext"
+   },
+   {
+    "name": "netPluginIndex",
+    "type": "int",
+    "line": 610,
+    "decl": "int netPluginIndex"
+   },
+   {
+    "name": "rmaPluginIndex",
+    "type": "int",
+    "line": 611,
+    "decl": "int rmaPluginIndex"
+   },
+   {
+    "name": "ncclNetVer",
+    "type": "int",
+    "line": 612,
+    "decl": "int ncclNetVer"
+   },
+   {
+    "name": "netDeviceType",
+    "type": "ncclNetDeviceType",
+    "line": 613,
+    "decl": "ncclNetDeviceType netDeviceType"
+   },
+   {
+    "name": "ncclCollNet",
+    "type": "ncclCollNet_t*",
+    "line": 614,
+    "decl": "ncclCollNet_t* ncclCollNet"
+   },
+   {
+    "name": "collNetContext",
+    "type": "void*",
+    "line": 615,
+    "decl": "void* collNetContext"
+   },
+   {
+    "name": "bootstrap",
+    "type": "void*",
+    "line": 616,
+    "decl": "void* bootstrap"
+   },
+   {
+    "name": "isGrow",
+    "type": "bool",
+    "line": 617,
+    "decl": "bool isGrow"
+   },
+   {
+    "name": "connectSend",
+    "type": "uint64_t*",
+    "line": 619,
+    "decl": "uint64_t* connectSend"
+   },
+   {
+    "name": "connectRecv",
+    "type": "uint64_t*",
+    "line": 620,
+    "decl": "uint64_t* connectRecv"
+   },
+   {
+    "name": "graphs[NCCL_NUM_ALGORITHMS]",
+    "type": "struct ncclTopoGraph",
+    "line": 621,
+    "decl": "struct ncclTopoGraph graphs[NCCL_NUM_ALGORITHMS]"
+   },
+   {
+    "name": "maxTreePattern",
+    "type": "int",
+    "line": 622,
+    "decl": "int maxTreePattern"
+   },
+   {
+    "name": "initAlgoChannels[NCCL_NUM_ALGORITHMS]",
+    "type": "bool",
+    "line": 623,
+    "decl": "bool initAlgoChannels[NCCL_NUM_ALGORITHMS]"
+   },
+   {
+    "name": "runtimeConn",
+    "type": "bool",
+    "line": 624,
+    "decl": "bool runtimeConn"
+   },
+   {
+    "name": "directMode",
+    "type": "bool",
+    "line": 625,
+    "decl": "bool directMode"
+   },
+   {
+    "name": "cuMemSupport",
+    "type": "int",
+    "line": 626,
+    "decl": "int cuMemSupport"
+   },
+   {
+    "name": "magic",
+    "type": "uint64_t",
+    "line": 628,
+    "decl": "uint64_t magic"
+   },
+   {
+    "name": "commHash",
+    "type": "uint64_t",
+    "line": 631,
+    "decl": "uint64_t commHash"
+   },
+   {
+    "name": "rank",
+    "type": "int",
+    "line": 632,
+    "decl": "int rank"
+   },
+   {
+    "name": "nRanks",
+    "type": "int",
+    "line": 633,
+    "decl": "int nRanks"
+   },
+   {
+    "name": "cudaDev",
+    "type": "int",
+    "line": 634,
+    "decl": "int cudaDev"
+   },
+   {
+    "name": "nvmlDev",
+    "type": "int",
+    "line": 635,
+    "decl": "int nvmlDev"
+   },
+   {
+    "name": "compCap",
+    "type": "int",
+    "line": 636,
+    "decl": "int compCap"
+   },
+   {
+    "name": "minCompCap",
+    "type": "int",
+    "line": 637,
+    "decl": "int minCompCap, maxCompCap"
+   },
+   {
+    "name": "maxCompCap",
+    "type": "int",
+    "line": 637,
+    "decl": "maxCompCap"
+   },
+   {
+    "name": "busId",
+    "type": "int64_t",
+    "line": 638,
+    "decl": "int64_t busId"
+   },
+   {
+    "name": "cpuAffinity",
+    "type": "ncclAffinity",
+    "line": 639,
+    "decl": "ncclAffinity cpuAffinity"
+   },
+   {
+    "name": "cudaArch",
+    "type": "int",
+    "line": 640,
+    "decl": "int cudaArch"
+   },
+   {
+    "name": "maxSharedMemOptin",
+    "type": "int",
+    "line": 641,
+    "decl": "int maxSharedMemOptin"
+   },
+   {
+    "name": "minDriverVersion",
+    "type": "int",
+    "line": 642,
+    "decl": "int minDriverVersion"
+   },
+   {
+    "name": "cuMemGdrSupport",
+    "type": "bool",
+    "line": 643,
+    "decl": "bool cuMemGdrSupport"
+   },
+   {
+    "name": "cpuArch",
+    "type": "int",
+    "line": 645,
+    "decl": "int cpuArch"
+   },
+   {
+    "name": "cpuVendor",
+    "type": "int",
+    "line": 646,
+    "decl": "int cpuVendor"
+   },
+   {
+    "name": "node",
+    "type": "int",
+    "line": 648,
+    "decl": "int node"
+   },
+   {
+    "name": "nNodes",
+    "type": "int",
+    "line": 649,
+    "decl": "int nNodes"
+   },
+   {
+    "name": "localRank",
+    "type": "int",
+    "line": 650,
+    "decl": "int localRank"
+   },
+   {
+    "name": "localRanks",
+    "type": "int",
+    "line": 651,
+    "decl": "int localRanks"
+   },
+   {
+    "name": "maxLocalRanks",
+    "type": "int",
+    "line": 652,
+    "decl": "int maxLocalRanks"
+   },
+   {
+    "name": "minLocalRanks",
+    "type": "int",
+    "line": 653,
+    "decl": "int minLocalRanks"
+   },
+   {
+    "name": "rankToNode",
+    "type": "int*",
+    "line": 654,
+    "decl": "int* rankToNode"
+   },
+   {
+    "name": "rankToLocalRank",
+    "type": "int*",
+    "line": 655,
+    "decl": "int* rankToLocalRank"
+   },
+   {
+    "name": "localRankToRank",
+    "type": "int*",
+    "line": 656,
+    "decl": "int* localRankToRank"
+   },
+   {
+    "name": "nodeRanks",
+    "type": "struct ncclNodeRanks*",
+    "line": 658,
+    "decl": "struct ncclNodeRanks* nodeRanks"
+   },
+   {
+    "name": "MNNVL",
+    "type": "int",
+    "line": 660,
+    "decl": "int MNNVL"
+   },
+   {
+    "name": "clique",
+    "type": "struct cliqueInfo",
+    "line": 661,
+    "decl": "struct cliqueInfo clique"
+   },
+   {
+    "name": "cliqueRank",
+    "type": "int",
+    "line": 662,
+    "decl": "int cliqueRank"
+   },
+   {
+    "name": "contiguousRanksPerHost",
+    "type": "int",
+    "line": 663,
+    "decl": "int contiguousRanksPerHost"
+   },
+   {
+    "name": "nvlDomainInfo",
+    "type": "ncclNvlDomainInfo_v5_t",
+    "line": 666,
+    "decl": "ncclNvlDomainInfo_v5_t nvlDomainInfo"
+   },
+   {
+    "name": "checkMode",
+    "type": "ncclCheckMode_t",
+    "line": 668,
+    "decl": "ncclCheckMode_t checkMode"
+   },
+   {
+    "name": "dmaBufSupport",
+    "type": "bool",
+    "line": 669,
+    "decl": "bool dmaBufSupport"
+   },
+   {
+    "name": "ccEnable",
+    "type": "bool",
+    "line": 670,
+    "decl": "bool ccEnable"
+   },
+   {
+    "name": "opCount",
+    "type": "uint64_t",
+    "line": 673,
+    "decl": "uint64_t opCount"
+   },
+   {
+    "name": "collOpCount",
+    "type": "uint64_t",
+    "line": 675,
+    "decl": "uint64_t collOpCount"
+   },
+   {
+    "name": "nChannels",
+    "type": "int",
+    "line": 678,
+    "decl": "int nChannels"
+   },
+   {
+    "name": "collChannels",
+    "type": "int",
+    "line": 679,
+    "decl": "int collChannels"
+   },
+   {
+    "name": "nvlsChannels",
+    "type": "int",
+    "line": 680,
+    "decl": "int nvlsChannels"
+   },
+   {
+    "name": "nvlsTreeMaxChunkSize",
+    "type": "int",
+    "line": 681,
+    "decl": "int nvlsTreeMaxChunkSize"
+   },
+   {
+    "name": "nvlsHeads[MAXCHANNELS]",
+    "type": "int",
+    "line": 684,
+    "decl": "int nvlsHeads[MAXCHANNELS]"
+   },
+   {
+    "name": "p2pnChannels",
+    "type": "int",
+    "line": 686,
+    "decl": "int p2pnChannels"
+   },
+   {
+    "name": "p2pnChannelsPerPeer",
+    "type": "int",
+    "line": 687,
+    "decl": "int p2pnChannelsPerPeer"
+   },
+   {
+    "name": "p2pSchedGroupSize",
+    "type": "int",
+    "line": 688,
+    "decl": "int p2pSchedGroupSize"
+   },
+   {
+    "name": "p2pMaxPeers",
+    "type": "int",
+    "line": 689,
+    "decl": "int p2pMaxPeers"
+   },
+   {
+    "name": "p2pA2aMinPeers",
+    "type": "int",
+    "line": 691,
+    "decl": "int p2pA2aMinPeers"
+   },
+   {
+    "name": "p2pA2aMaxPeers",
+    "type": "int",
+    "line": 692,
+    "decl": "int p2pA2aMaxPeers"
+   },
+   {
+    "name": "allocP2pNetLLBuffers",
+    "type": "bool",
+    "line": 695,
+    "decl": "bool allocP2pNetLLBuffers"
+   },
+   {
+    "name": "buffSizes[NCCL_NUM_PROTOCOLS]",
+    "type": "int",
+    "line": 698,
+    "decl": "int buffSizes[NCCL_NUM_PROTOCOLS]"
+   },
+   {
+    "name": "p2pChunkSize",
+    "type": "int",
+    "line": 699,
+    "decl": "int p2pChunkSize"
+   },
+   {
+    "name": "nvlsChunkSize",
+    "type": "int",
+    "line": 700,
+    "decl": "int nvlsChunkSize"
+   },
+   {
+    "name": "p2pCrossClique",
+    "type": "bool",
+    "line": 703,
+    "decl": "bool p2pCrossClique"
+   },
+   {
+    "name": "nvlDomainSize",
+    "type": "int",
+    "line": 705,
+    "decl": "int nvlDomainSize"
+   },
+   {
+    "name": "tuningContext",
+    "type": "struct ncclTuningContext_t",
+    "line": 708,
+    "decl": "struct ncclTuningContext_t tuningContext"
+   },
+   {
+    "name": "asyncResult",
+    "type": "ncclResult_t",
+    "line": 710,
+    "decl": "/* This attribute can indicate the states of communicators and return code of * asynchronous NCCL operations. */ ncclResult_t asyncResult"
+   },
+   {
+    "name": "abortFlag",
+    "type": "uint32_t*",
+    "line": 715,
+    "decl": "uint32_t* abortFlag"
+   },
+   {
+    "name": "abortFlagDev",
+    "type": "uint32_t*",
+    "line": 716,
+    "decl": "uint32_t* abortFlagDev"
+   },
+   {
+    "name": "abortFlagRefCount",
+    "type": "int*",
+    "line": 717,
+    "decl": "int* abortFlagRefCount"
+   },
+   {
+    "name": "childAbortFlag",
+    "type": "uint32_t*",
+    "line": 718,
+    "decl": "uint32_t* childAbortFlag"
+   },
+   {
+    "name": "childAbortFlagDev",
+    "type": "uint32_t*",
+    "line": 719,
+    "decl": "uint32_t* childAbortFlagDev"
+   },
+   {
+    "name": "destroyFlag",
+    "type": "uint32_t",
+    "line": 720,
+    "decl": "uint32_t destroyFlag"
+   },
+   {
+    "name": "revokedFlag",
+    "type": "uint32_t",
+    "line": 721,
+    "decl": "uint32_t revokedFlag"
+   },
+   {
+    "name": "devComm",
+    "type": "struct ncclKernelComm*",
+    "line": 724,
+    "decl": "struct ncclKernelComm* devComm"
+   },
+   {
+    "name": "workArgsBytes",
+    "type": "uint32_t",
+    "line": 726,
+    "decl": "uint32_t workArgsBytes"
+   },
+   {
+    "name": "workFifoBytes",
+    "type": "uint32_t",
+    "line": 727,
+    "decl": "uint32_t workFifoBytes"
+   },
+   {
+    "name": "workFifoBuf",
+    "type": "void*",
+    "line": 728,
+    "decl": "void* workFifoBuf"
+   },
+   {
+    "name": "workFifoBufDev",
+    "type": "void*",
+    "line": 729,
+    "decl": "void* workFifoBufDev"
+   },
+   {
+    "name": "workFifoBufGdrHandle",
+    "type": "void*",
+    "line": 730,
+    "decl": "void* workFifoBufGdrHandle"
+   },
+   {
+    "name": "workFifoProduced",
+    "type": "uint32_t",
+    "line": 733,
+    "decl": "uint32_t workFifoProduced"
+   },
+   {
+    "name": "workFifoProducedLastRecorded",
+    "type": "uint32_t",
+    "line": 734,
+    "decl": "uint32_t workFifoProducedLastRecorded"
+   },
+   {
+    "name": "workFifoConsumed",
+    "type": "uint32_t",
+    "line": 735,
+    "decl": "uint32_t workFifoConsumed"
+   },
+   {
+    "name": "intraComm0",
+    "type": "struct ncclComm*",
+    "line": 738,
+    "decl": "struct ncclComm* intraComm0"
+   },
+   {
+    "name": "intraNext",
+    "type": "struct ncclComm*",
+    "line": 739,
+    "decl": "struct ncclComm* intraNext"
+   },
+   {
+    "name": "intraRank",
+    "type": "int",
+    "line": 740,
+    "decl": "int intraRank"
+   },
+   {
+    "name": "intraRanks",
+    "type": "int",
+    "line": 741,
+    "decl": "int intraRanks"
+   },
+   {
+    "name": "intraBarrierPhase",
+    "type": "uint32_t",
+    "line": 742,
+    "decl": "uint32_t intraBarrierPhase"
+   },
+   {
+    "name": "intraPad1[64 - sizeof(uint64_t)]",
+    "type": "char",
+    "line": 743,
+    "decl": "char intraPad1[64 - sizeof(uint64_t)]"
+   },
+   {
+    "name": "intraBarrierCounter",
+    "type": "uint64_t",
+    "line": 744,
+    "decl": "uint64_t intraBarrierCounter"
+   },
+   {
+    "name": "intraPad2[64 - sizeof(uint64_t)]",
+    "type": "char",
+    "line": 745,
+    "decl": "char intraPad2[64 - sizeof(uint64_t)]"
+   },
+   {
+    "name": "intraBarrierGate",
+    "type": "uint64_t",
+    "line": 746,
+    "decl": "uint64_t intraBarrierGate"
+   },
+   {
+    "name": "proxyState",
+    "type": "struct ncclProxyState*",
+    "line": 748,
+    "decl": "struct ncclProxyState* proxyState"
+   },
+   {
+    "name": "proxyRefCountOld",
+    "type": "int",
+    "line": 749,
+    "decl": "int proxyRefCountOld"
+   },
+   {
+    "name": "isOneRPN",
+    "type": "bool",
+    "line": 749,
+    "decl": "/* store proxy post-atomic-sub refcount */ bool isOneRPN"
+   },
+   {
+    "name": "collNetSupportMatrix[4 ][ncclNumTypes]",
+    "type": "uint8_t",
+    "line": 752,
+    "decl": "uint8_t collNetSupportMatrix[4 /*sum,prod,max,min*/][ncclNumTypes]"
+   },
+   {
+    "name": "collNetHeads",
+    "type": "int*",
+    "line": 753,
+    "decl": "int* collNetHeads"
+   },
+   {
+    "name": "collNetHeadsNum",
+    "type": "int",
+    "line": 754,
+    "decl": "int collNetHeadsNum"
+   },
+   {
+    "name": "collNetChainSupport",
+    "type": "int",
+    "line": 755,
+    "decl": "int collNetChainSupport"
+   },
+   {
+    "name": "denseToUserRank",
+    "type": "int*",
+    "line": 757,
+    "decl": "int* denseToUserRank"
+   },
+   {
+    "name": "collNetSharedRes",
+    "type": "struct ncclCollNetSharedRes*",
+    "line": 758,
+    "decl": "/* sharable collNet proxy progress resource. */ struct ncclCollNetSharedRes* collNetSharedRes"
+   },
+   {
+    "name": "nvlsSupport",
+    "type": "int",
+    "line": 762,
+    "decl": "int nvlsSupport"
+   },
+   {
+    "name": "nvlsRegSupport",
+    "type": "int",
+    "line": 763,
+    "decl": "int nvlsRegSupport"
+   },
+   {
+    "name": "nvlsResources",
+    "type": "struct ncclNvlsSharedRes*",
+    "line": 764,
+    "decl": "/* sharable NVLS resource. */ struct ncclNvlsSharedRes* nvlsResources"
+   },
+   {
+    "name": "memPool_ncclTaskBcast",
+    "type": "struct ncclMemoryPool",
+    "line": 768,
+    "decl": "struct ncclMemoryPool memPool_ncclTaskBcast"
+   },
+   {
+    "name": "memPool_ncclTaskColl",
+    "type": "struct ncclMemoryPool",
+    "line": 769,
+    "decl": "struct ncclMemoryPool memPool_ncclTaskColl"
+   },
+   {
+    "name": "memPool_ncclTaskP2p",
+    "type": "struct ncclMemoryPool",
+    "line": 770,
+    "decl": "struct ncclMemoryPool memPool_ncclTaskP2p"
+   },
+   {
+    "name": "memPool_ncclTaskRma",
+    "type": "struct ncclMemoryPool",
+    "line": 771,
+    "decl": "struct ncclMemoryPool memPool_ncclTaskRma"
+   },
+   {
+    "name": "memPool_ncclRawTask",
+    "type": "struct ncclMemoryPool",
+    "line": 772,
+    "decl": "struct ncclMemoryPool memPool_ncclRawTask"
+   },
+   {
+    "name": "memPool_ncclProxyOp",
+    "type": "struct ncclMemoryPool",
+    "line": 773,
+    "decl": "struct ncclMemoryPool memPool_ncclProxyOp"
+   },
+   {
+    "name": "memPool_ncclKernelPlan",
+    "type": "struct ncclMemoryPool",
+    "line": 774,
+    "decl": "struct ncclMemoryPool memPool_ncclKernelPlan"
+   },
+   {
+    "name": "groupNext[ncclGroupTaskTypeNum]",
+    "type": "struct ncclComm*",
+    "line": 778,
+    "decl": "struct ncclComm* groupNext[ncclGroupTaskTypeNum]"
+   },
+   {
+    "name": "preconnectNext",
+    "type": "struct ncclComm*",
+    "line": 780,
+    "decl": "struct ncclComm* preconnectNext"
+   },
+   {
+    "name": "localPersistentRefs",
+    "type": "int",
+    "line": 781,
+    "decl": "int localPersistentRefs"
+   },
+   {
+    "name": "sendRank",
+    "type": "struct P2pSchedulePair { int",
+    "line": 782,
+    "decl": "struct P2pSchedulePair { int sendRank"
+   },
+   {
+    "name": "recvRank",
+    "type": "int",
+    "line": 784,
+    "decl": "int recvRank"
+   },
+   {
+    "name": "p2pSchedule",
+    "type": "}*",
+    "line": 785,
+    "decl": "}* p2pSchedule"
+   },
+   {
+    "name": "planner",
+    "type": "struct ncclKernelPlanner",
+    "line": 787,
+    "decl": "struct ncclKernelPlanner planner"
+   },
+   {
+    "name": "rawTaskQueue",
+    "type": "struct ncclRawTaskQueue",
+    "line": 788,
+    "decl": "struct ncclRawTaskQueue rawTaskQueue"
+   },
+   {
+    "name": "classifiedTaskQueues",
+    "type": "struct ncclClassifiedTaskQueues",
+    "line": 789,
+    "decl": "struct ncclClassifiedTaskQueues classifiedTaskQueues"
+   },
+   {
+    "name": "mgmtTaskQueue",
+    "type": "struct ncclIntruQueue<struct ncclAsyncJob, &ncclAsyncJob::next>",
+    "line": 792,
+    "decl": "struct ncclIntruQueue<struct ncclAsyncJob, &ncclAsyncJob::next> mgmtTaskQueue"
+   },
+   {
+    "name": "simulationMode",
+    "type": "bool",
+    "line": 793,
+    "decl": "bool simulationMode"
+   },
+   {
+    "name": "ringTasks",
+    "type": "void*",
+    "line": 794,
+    "decl": "void* ringTasks"
+   },
+   {
+    "name": "memPool",
+    "type": "cudaMemPool_t",
+    "line": 796,
+    "decl": "cudaMemPool_t memPool"
+   },
+   {
+    "name": "eventCallbackQueue",
+    "type": "struct ncclIntruQueue<struct ncclCommEventCallback, &ncclCommEventCallback::next>",
+    "line": 801,
+    "decl": "struct ncclIntruQueue<struct ncclCommEventCallback, &ncclCommEventCallback::next> eventCallbackQueue"
+   },
+   {
+    "name": "userRedOpCapacity",
+    "type": "int",
+    "line": 804,
+    "decl": "int userRedOpCapacity, userRedOpFreeHead"
+   },
+   {
+    "name": "userRedOpFreeHead",
+    "type": "int",
+    "line": 804,
+    "decl": "userRedOpFreeHead"
+   },
+   {
+    "name": "userRedOps",
+    "type": "ncclUserRedOp*",
+    "line": 805,
+    "decl": "ncclUserRedOp* userRedOps"
+   },
+   {
+    "name": "reclaimSteps",
+    "type": "int",
+    "line": 808,
+    "decl": "int reclaimSteps"
+   },
+   {
+    "name": "callbackQueue",
+    "type": "struct ncclIntruQueueMpsc<struct ncclCommCallback, &ncclCommCallback::next>",
+    "line": 809,
+    "decl": "struct ncclIntruQueueMpsc<struct ncclCommCallback, &ncclCommCallback::next> callbackQueue"
+   },
+   {
+    "name": "config",
+    "type": "ncclConfig_t",
+    "line": 811,
+    "decl": "ncclConfig_t config"
+   },
+   {
+    "name": "initState",
+    "type": "ncclResult_t",
+    "line": 813,
+    "decl": "ncclResult_t initState"
+   },
+   {
+    "name": "finalizeCalled",
+    "type": "bool",
+    "line": 815,
+    "decl": "bool finalizeCalled"
+   },
+   {
+    "name": "finalizeRankCnt",
+    "type": "int",
+    "line": 817,
+    "decl": "int finalizeRankCnt"
+   },
+   {
+    "name": "groupJob",
+    "type": "struct ncclGroupJob*",
+    "line": 819,
+    "decl": "struct ncclGroupJob* groupJob"
+   },
+   {
+    "name": "shareResources",
+    "type": "bool",
+    "line": 822,
+    "decl": "bool shareResources"
+   },
+   {
+    "name": "tunerPluginLoaded",
+    "type": "int",
+    "line": 825,
+    "decl": "int tunerPluginLoaded"
+   },
+   {
+    "name": "tuner",
+    "type": "ncclTuner_t*",
+    "line": 826,
+    "decl": "ncclTuner_t* tuner"
+   },
+   {
+    "name": "tunerContext",
+    "type": "void*",
+    "line": 827,
+    "decl": "void* tunerContext"
+   },
+   {
+    "name": "profilerContext",
+    "type": "void*",
+    "line": 830,
+    "decl": "void* profilerContext"
+   },
+   {
+    "name": "seqNumber[NCCL_NUM_FUNCTIONS]",
+    "type": "uint64_t",
+    "line": 833,
+    "decl": "uint64_t seqNumber[NCCL_NUM_FUNCTIONS]"
+   },
+   {
+    "name": "profiler",
+    "type": "struct ncclProfilerCommState",
+    "line": 834,
+    "decl": "struct ncclProfilerCommState profiler"
+   },
+   {
+    "name": "hostCountersBlock",
+    "type": "struct ncclProgressCountersBlock*",
+    "line": 838,
+    "decl": "struct ncclProgressCountersBlock* hostCountersBlock"
+   },
+   {
+    "name": "deviceCountersBlock",
+    "type": "struct ncclProgressCountersBlock*",
+    "line": 840,
+    "decl": "struct ncclProgressCountersBlock* deviceCountersBlock"
+   },
+   {
+    "name": "gpuTimerOffsetNs",
+    "type": "int64_t",
+    "line": 842,
+    "decl": "int64_t gpuTimerOffsetNs"
+   },
+   {
+    "name": "nextProgressRegistration",
+    "type": "struct ncclComm*",
+    "line": 844,
+    "decl": "struct ncclComm* nextProgressRegistration"
+   },
+   {
+    "name": "rmaState",
+    "type": "struct ncclRmaState",
+    "line": 847,
+    "decl": "struct ncclRmaState rmaState"
+   },
+   {
+    "name": "rmaCeInitTaskQueue",
+    "type": "struct ncclIntruQueue<struct ncclRmaCeInitTask, &ncclRmaCeInitTask::next>",
+    "line": 848,
+    "decl": "struct ncclIntruQueue<struct ncclRmaCeInitTask, &ncclRmaCeInitTask::next> rmaCeInitTaskQueue"
+   },
+   {
+    "name": "ginState",
+    "type": "struct ncclGinState",
+    "line": 851,
+    "decl": "struct ncclGinState ginState"
+   },
+   {
+    "name": "argsInfoQueue",
+    "type": "struct ncclIntruQueue<struct ncclArgsInfo, &ncclArgsInfo::next>",
+    "line": 854,
+    "decl": "struct ncclIntruQueue<struct ncclArgsInfo, &ncclArgsInfo::next> argsInfoQueue"
+   },
+   {
+    "name": "ceColl",
+    "type": "struct ncclCeColl",
+    "line": 857,
+    "decl": "struct ncclCeColl ceColl"
+   },
+   {
+    "name": "ceInitTaskQueue",
+    "type": "struct ncclIntruQueue<struct ncclCeInitTask, &ncclCeInitTask::next>",
+    "line": 858,
+    "decl": "struct ncclIntruQueue<struct ncclCeInitTask, &ncclCeInitTask::next> ceInitTaskQueue"
+   },
+   {
+    "name": "regCache",
+    "type": "struct ncclRegCache",
+    "line": 861,
+    "decl": "struct ncclRegCache regCache"
+   },
+   {
+    "name": "isAllNvlink",
+    "type": "int",
+    "line": 862,
+    "decl": "int isAllNvlink"
+   },
+   {
+    "name": "isAllDirectP2p",
+    "type": "bool",
+    "line": 863,
+    "decl": "bool isAllDirectP2p"
+   },
+   {
+    "name": "isAllCudaP2p",
+    "type": "bool",
+    "line": 864,
+    "decl": "bool isAllCudaP2p"
+   },
+   {
+    "name": "isAllDirectNvlink",
+    "type": "bool",
+    "line": 865,
+    "decl": "bool isAllDirectNvlink"
+   },
+   {
+    "name": "symmetricSupport",
+    "type": "int",
+    "line": 866,
+    "decl": "int symmetricSupport"
+   },
+   {
+    "name": "gpuCftSupport",
+    "type": "int",
+    "line": 867,
+    "decl": "int gpuCftSupport"
+   },
+   {
+    "name": "gpuCftMulticastSupport",
+    "type": "bool",
+    "line": 868,
+    "decl": "bool gpuCftMulticastSupport"
+   },
+   {
+    "name": "gpuCftCountedSupport",
+    "type": "bool",
+    "line": 869,
+    "decl": "bool gpuCftCountedSupport"
+   },
+   {
+    "name": "useNetPXN",
+    "type": "bool",
+    "line": 870,
+    "decl": "bool useNetPXN"
+   },
+   {
+    "name": "useGdr",
+    "type": "bool",
+    "line": 871,
+    "decl": "bool useGdr"
+   },
+   {
+    "name": "hasMloPart",
+    "type": "bool",
+    "line": 872,
+    "decl": "bool hasMloPart"
+   },
+   {
+    "name": "hasMultiRankNvml",
+    "type": "bool",
+    "line": 873,
+    "decl": "bool hasMultiRankNvml"
+   },
+   {
+    "name": "globalGinSupport",
+    "type": "ncclGinConnectionType_t",
+    "line": 874,
+    "decl": "ncclGinConnectionType_t globalGinSupport"
+   },
+   {
+    "name": "globalRmaProxySupport",
+    "type": "bool",
+    "line": 875,
+    "decl": "bool globalRmaProxySupport"
+   },
+   {
+    "name": "hostRmaSupport",
+    "type": "bool",
+    "line": 876,
+    "decl": "bool hostRmaSupport"
+   },
+   {
+    "name": "rmaBaseStride",
+    "type": "int",
+    "line": 878,
+    "decl": "int rmaBaseStride"
+   },
+   {
+    "name": "rmaBaseStride_rcp32",
+    "type": "uint32_t",
+    "line": 879,
+    "decl": "uint32_t rmaBaseStride_rcp32"
+   },
+   {
+    "name": "rmaUserCtxStride",
+    "type": "int",
+    "line": 880,
+    "decl": "int rmaUserCtxStride"
+   },
+   {
+    "name": "childCount",
+    "type": "int",
+    "line": 882,
+    "decl": "int childCount"
+   },
+   {
+    "name": "devrState",
+    "type": "struct ncclDevrState",
+    "line": 884,
+    "decl": "struct ncclDevrState devrState"
+   },
+   {
+    "name": "symkState",
+    "type": "struct ncclSymkState",
+    "line": 885,
+    "decl": "struct ncclSymkState symkState"
+   },
+   {
+    "name": "memManager",
+    "type": "struct ncclMemManager*",
+    "line": 887,
+    "decl": "struct ncclMemManager* memManager"
+   },
+   {
+    "name": "suspendTaskQueue",
+    "type": "struct ncclIntruQueue<struct ncclMemManagerTask, &ncclMemManagerTask::next>",
+    "line": 888,
+    "decl": "struct ncclIntruQueue<struct ncclMemManagerTask, &ncclMemManagerTask::next> suspendTaskQueue"
+   },
+   {
+    "name": "resumeTaskQueue",
+    "type": "struct ncclIntruQueue<struct ncclMemManagerTask, &ncclMemManagerTask::next>",
+    "line": 889,
+    "decl": "struct ncclIntruQueue<struct ncclMemManagerTask, &ncclMemManagerTask::next> resumeTaskQueue"
+   },
+   {
+    "name": "endMagic",
+    "type": "uint64_t",
+    "line": 891,
+    "decl": "uint64_t endMagic"
+   }
+  ]
+ },
+ {
+  "name": "ncclSharedResources",
+  "file": "src/include/comm.h",
+  "line": 138,
+  "end_line": 164,
+  "fields": [
+   {
+    "name": "refCount",
+    "type": "int",
+    "line": 139,
+    "decl": "int refCount"
+   },
+   {
+    "name": "owner",
+    "type": "struct ncclComm*",
+    "line": 140,
+    "decl": "struct ncclComm* owner"
+   },
+   {
+    "name": "peers[MAXCHANNELS]",
+    "type": "struct ncclChannelPeer*",
+    "line": 140,
+    "decl": "/* comm which creates this shared res. */ struct ncclChannelPeer* peers[MAXCHANNELS]"
+   },
+   {
+    "name": "devPeers[MAXCHANNELS]",
+    "type": "struct ncclDevChannelPeer*",
+    "line": 142,
+    "decl": "struct ncclDevChannelPeer* devPeers[MAXCHANNELS]"
+   },
+   {
+    "name": "p2pOpCount[MAXCHANNELS]",
+    "type": "uint64_t",
+    "line": 143,
+    "decl": "/* P2P operation counter, one per channel */ uint64_t p2pOpCount[MAXCHANNELS]"
+   },
+   {
+    "name": "collOpCount",
+    "type": "uint64_t",
+    "line": 145,
+    "decl": "/* Collective operation counter */ uint64_t collOpCount"
+   },
+   {
+    "name": "tpNRanks",
+    "type": "int",
+    "line": 147,
+    "decl": "int tpNRanks"
+   },
+   {
+    "name": "tpNLocalRanks",
+    "type": "int",
+    "line": 148,
+    "decl": "int tpNLocalRanks"
+   },
+   {
+    "name": "tpNChannels",
+    "type": "int",
+    "line": 149,
+    "decl": "int tpNChannels"
+   },
+   {
+    "name": "tpP2pNChannels",
+    "type": "int",
+    "line": 150,
+    "decl": "int tpP2pNChannels"
+   },
+   {
+    "name": "tpP2pChunkSize",
+    "type": "int",
+    "line": 151,
+    "decl": "int tpP2pChunkSize"
+   },
+   {
+    "name": "magic",
+    "type": "uint64_t",
+    "line": 152,
+    "decl": "uint64_t magic"
+   },
+   {
+    "name": "tpRankToLocalRank",
+    "type": "int*",
+    "line": 155,
+    "decl": "int* tpRankToLocalRank"
+   },
+   {
+    "name": "deviceStream",
+    "type": "struct ncclStrongStream",
+    "line": 157,
+    "decl": "struct ncclStrongStream deviceStream, hostStream"
+   },
+   {
+    "name": "hostStream",
+    "type": "struct ncclStrongStream",
+    "line": 157,
+    "decl": "hostStream"
+   },
+   {
+    "name": "persistentRefs",
+    "type": "int",
+    "line": 158,
+    "decl": "int persistentRefs"
+   },
+   {
+    "name": "launchEvent",
+    "type": "cudaEvent_t",
+    "line": 159,
+    "decl": "cudaEvent_t launchEvent, scratchEvent"
+   },
+   {
+    "name": "scratchEvent",
+    "type": "cudaEvent_t",
+    "line": 159,
+    "decl": "scratchEvent"
+   },
+   {
+    "name": "uncapturedStreamPool",
+    "type": "struct ncclUncapturedStreamPool",
+    "line": 160,
+    "decl": "struct ncclUncapturedStreamPool uncapturedStreamPool"
+   },
+   {
+    "name": "proxyState",
+    "type": "struct ncclProxyState*",
+    "line": 162,
+    "decl": "/* proxy related shared res */ struct ncclProxyState* proxyState"
+   }
+  ]
+ },
+ {
+  "name": "ncclChannel",
+  "file": "src/include/comm.h",
+  "line": 166,
+  "end_line": 188,
+  "fields": [
+   {
+    "name": "peers",
+    "type": "struct ncclChannelPeer**",
+    "line": 167,
+    "decl": "struct ncclChannelPeer** peers"
+   },
+   {
+    "name": "devPeers",
+    "type": "struct ncclDevChannelPeer**",
+    "line": 168,
+    "decl": "struct ncclDevChannelPeer** devPeers"
+   },
+   {
+    "name": "devPeersHostPtr",
+    "type": "struct ncclDevChannelPeer**",
+    "line": 169,
+    "decl": "/* devPeer pointer array used for host side access */ struct ncclDevChannelPeer** devPeersHostPtr"
+   },
+   {
+    "name": "ring",
+    "type": "struct ncclRing",
+    "line": 171,
+    "decl": "struct ncclRing ring"
+   },
+   {
+    "name": "devRingUserRanks",
+    "type": "int*",
+    "line": 172,
+    "decl": "int* devRingUserRanks"
+   },
+   {
+    "name": "tree",
+    "type": "struct ncclTree",
+    "line": 173,
+    "decl": "struct ncclTree tree"
+   },
+   {
+    "name": "collnetChain",
+    "type": "struct ncclTree",
+    "line": 175,
+    "decl": "struct ncclTree collnetChain"
+   },
+   {
+    "name": "collnetDirect",
+    "type": "struct ncclDirect",
+    "line": 176,
+    "decl": "struct ncclDirect collnetDirect"
+   },
+   {
+    "name": "nvls",
+    "type": "struct ncclNvls",
+    "line": 178,
+    "decl": "struct ncclNvls nvls"
+   },
+   {
+    "name": "id",
+    "type": "int",
+    "line": 180,
+    "decl": "int id"
+   },
+   {
+    "name": "workFifoProduced",
+    "type": "uint32_t",
+    "line": 181,
+    "decl": "uint32_t workFifoProduced"
+   },
+   {
+    "name": "collnetPeers",
+    "type": "struct ncclChannelPeer*",
+    "line": 183,
+    "decl": "/* comm split sharable resources */ struct ncclChannelPeer* collnetPeers"
+   },
+   {
+    "name": "collnetDevPeers",
+    "type": "struct ncclDevChannelPeer*",
+    "line": 185,
+    "decl": "struct ncclDevChannelPeer* collnetDevPeers"
+   },
+   {
+    "name": "nvlsPeers",
+    "type": "struct ncclChannelPeer*",
+    "line": 186,
+    "decl": "struct ncclChannelPeer* nvlsPeers"
+   },
+   {
+    "name": "nvlsDevPeers",
+    "type": "struct ncclDevChannelPeer*",
+    "line": 187,
+    "decl": "struct ncclDevChannelPeer* nvlsDevPeers"
+   }
+  ]
+ },
+ {
+  "name": "ncclTaskColl",
+  "file": "src/include/comm.h",
+  "line": 209,
+  "end_line": 271,
+  "fields": [
+   {
+    "name": "next",
+    "type": "struct ncclTaskColl*",
+    "line": 210,
+    "decl": "struct ncclTaskColl* next"
+   },
+   {
+    "name": "func",
+    "type": "ncclFunc_t",
+    "line": 211,
+    "decl": "ncclFunc_t func"
+   },
+   {
+    "name": "sendbuff",
+    "type": "void const*",
+    "line": 212,
+    "decl": "void const* sendbuff"
+   },
+   {
+    "name": "recvbuff",
+    "type": "void*",
+    "line": 213,
+    "decl": "void* recvbuff"
+   },
+   {
+    "name": "count",
+    "type": "size_t",
+    "line": 214,
+    "decl": "size_t count"
+   },
+   {
+    "name": "root",
+    "type": "int",
+    "line": 215,
+    "decl": "int root"
+   },
+   {
+    "name": "datatype",
+    "type": "ncclDataType_t",
+    "line": 216,
+    "decl": "ncclDataType_t datatype"
+   },
+   {
+    "name": "opHost",
+    "type": "ncclRedOp_t",
+    "line": 217,
+    "decl": "ncclRedOp_t opHost"
+   },
+   {
+    "name": "opDev",
+    "type": "struct ncclDevRedOpFull",
+    "line": 218,
+    "decl": "struct ncclDevRedOpFull opDev"
+   },
+   {
+    "name": "chunkSteps",
+    "type": "int",
+    "line": 219,
+    "decl": "int chunkSteps, sliceSteps"
+   },
+   {
+    "name": "sliceSteps",
+    "type": "int",
+    "line": 219,
+    "decl": "sliceSteps"
+   },
+   {
+    "name": "minChunkPayloadBytes",
+    "type": "int",
+    "line": 220,
+    "decl": "int minChunkPayloadBytes"
+   },
+   {
+    "name": "trafficBytes",
+    "type": "size_t",
+    "line": 222,
+    "decl": "size_t trafficBytes"
+   },
+   {
+    "name": "nMaxChannels",
+    "type": "int32_t",
+    "line": 223,
+    "decl": "int32_t nMaxChannels:8"
+   },
+   {
+    "name": "nWarps",
+    "type": "int32_t",
+    "line": 224,
+    "decl": "int32_t nWarps:8"
+   },
+   {
+    "name": "algorithm",
+    "type": "int32_t",
+    "line": 225,
+    "decl": "int32_t algorithm:8, protocol:8"
+   },
+   {
+    "name": "protocol",
+    "type": "int32_t",
+    "line": 225,
+    "decl": "protocol:8"
+   },
+   {
+    "name": "isCollnet",
+    "type": "uint32_t",
+    "line": 226,
+    "decl": "uint32_t isCollnet:1, isNvls:1, isSymLast:1"
+   },
+   {
+    "name": "isNvls",
+    "type": "uint32_t",
+    "line": 226,
+    "decl": "isNvls:1"
+   },
+   {
+    "name": "isSymLast",
+    "type": "uint32_t",
+    "line": 226,
+    "decl": "isSymLast:1"
+   },
+   {
+    "name": "devFuncId",
+    "type": "uint32_t",
+    "line": 227,
+    "decl": "uint32_t devFuncId:29"
+   },
+   {
+    "name": "regBufType",
+    "type": "int",
+    "line": 228,
+    "decl": "int regBufType"
+   },
+   {
+    "name": "launchCompletionEvent",
+    "type": "cudaEvent_t",
+    "line": 229,
+    "decl": "cudaEvent_t launchCompletionEvent"
+   },
+   {
+    "name": "nCleanupQueueElts",
+    "type": "int",
+    "line": 231,
+    "decl": "int nCleanupQueueElts"
+   },
+   {
+    "name": "sendWin",
+    "type": "struct ncclDevrWindow*",
+    "line": 233,
+    "decl": "struct ncclDevrWindow* sendWin"
+   },
+   {
+    "name": "recvWin",
+    "type": "struct ncclDevrWindow*",
+    "line": 234,
+    "decl": "struct ncclDevrWindow* recvWin"
+   },
+   {
+    "name": "winRegType",
+    "type": "ncclSymRegType_t",
+    "line": 235,
+    "decl": "ncclSymRegType_t winRegType"
+   },
+   {
+    "name": "sendMhandle",
+    "type": "void*",
+    "line": 236,
+    "decl": "void* sendMhandle"
+   },
+   {
+    "name": "recvMhandle",
+    "type": "void*",
+    "line": 237,
+    "decl": "void* recvMhandle"
+   },
+   {
+    "name": "sendNetHandles",
+    "type": "void**",
+    "line": 238,
+    "decl": "void** sendNetHandles"
+   },
+   {
+    "name": "recvNetHandles",
+    "type": "void**",
+    "line": 239,
+    "decl": "void** recvNetHandles"
+   },
+   {
+    "name": "srecvNetHandles",
+    "type": "void**",
+    "line": 240,
+    "decl": "void** srecvNetHandles"
+   },
+   {
+    "name": "sendbuffOffset",
+    "type": "uintptr_t",
+    "line": 242,
+    "decl": "uintptr_t sendbuffOffset"
+   },
+   {
+    "name": "recvbuffOffset",
+    "type": "uintptr_t",
+    "line": 243,
+    "decl": "uintptr_t recvbuffOffset"
+   },
+   {
+    "name": "sendbuffRmtAddrs",
+    "type": "uintptr_t*",
+    "line": 244,
+    "decl": "uintptr_t* sendbuffRmtAddrs"
+   },
+   {
+    "name": "recvbuffRmtAddrs",
+    "type": "uintptr_t*",
+    "line": 245,
+    "decl": "uintptr_t* recvbuffRmtAddrs"
+   },
+   {
+    "name": "eActivationMask",
+    "type": "int",
+    "line": 248,
+    "decl": "int eActivationMask"
+   },
+   {
+    "name": "groupApiEventHandle",
+    "type": "struct ncclProfilerEventRef",
+    "line": 249,
+    "decl": "struct ncclProfilerEventRef groupApiEventHandle"
+   },
+   {
+    "name": "collApiEventHandle",
+    "type": "struct ncclProfilerEventRef",
+    "line": 250,
+    "decl": "struct ncclProfilerEventRef collApiEventHandle"
+   },
+   {
+    "name": "eventHandle",
+    "type": "struct ncclProfilerEventRef",
+    "line": 251,
+    "decl": "struct ncclProfilerEventRef eventHandle"
+   },
+   {
+    "name": "nChannels",
+    "type": "uint8_t",
+    "line": 252,
+    "decl": "uint8_t nChannels"
+   },
+   {
+    "name": "channelLo",
+    "type": "uint8_t",
+    "line": 254,
+    "decl": "uint8_t channelLo"
+   },
+   {
+    "name": "channelHi",
+    "type": "uint8_t",
+    "line": 255,
+    "decl": "uint8_t channelHi"
+   },
+   {
+    "name": "aggIsolate",
+    "type": "bool",
+    "line": 258,
+    "decl": "bool aggIsolate"
+   },
+   {
+    "name": "minCTAs",
+    "type": "int",
+    "line": 260,
+    "decl": "int minCTAs"
+   },
+   {
+    "name": "maxCTAs",
+    "type": "int",
+    "line": 261,
+    "decl": "int maxCTAs"
+   },
+   {
+    "name": "nvlsCTAs",
+    "type": "int",
+    "line": 262,
+    "decl": "int nvlsCTAs"
+   },
+   {
+    "name": "cgaClusterSize",
+    "type": "int",
+    "line": 263,
+    "decl": "int cgaClusterSize"
+   },
+   {
+    "name": "algMask",
+    "type": "uint64_t",
+    "line": 265,
+    "decl": "uint64_t algMask"
+   },
+   {
+    "name": "forceAlgSelection",
+    "type": "int",
+    "line": 266,
+    "decl": "int forceAlgSelection"
+   },
+   {
+    "name": "CTAPolicy",
+    "type": "int",
+    "line": 267,
+    "decl": "int CTAPolicy"
+   },
+   {
+    "name": "profilerTag",
+    "type": "uint64_t",
+    "line": 270,
+    "decl": "uint64_t profilerTag"
+   }
+  ]
+ },
+ {
+  "name": "ncclKernelPlan",
+  "file": "src/include/comm.h",
+  "line": 357,
+  "end_line": 410,
+  "fields": [
+   {
+    "name": "reclaimer",
+    "type": "struct ncclCommCallback",
+    "line": 360,
+    "decl": "struct ncclCommCallback reclaimer"
+   },
+   {
+    "name": "comm",
+    "type": "struct ncclComm*",
+    "line": 362,
+    "decl": "struct ncclComm* comm"
+   },
+   {
+    "name": "next",
+    "type": "struct ncclKernelPlan*",
+    "line": 363,
+    "decl": "struct ncclKernelPlan* next"
+   },
+   {
+    "name": "persistent",
+    "type": "bool",
+    "line": 365,
+    "decl": "bool persistent"
+   },
+   {
+    "name": "isHostCbEnq",
+    "type": "bool",
+    "line": 366,
+    "decl": "bool isHostCbEnq"
+   },
+   {
+    "name": "isSymColl",
+    "type": "bool",
+    "line": 367,
+    "decl": "bool isSymColl"
+   },
+   {
+    "name": "isCeColl",
+    "type": "bool",
+    "line": 368,
+    "decl": "bool isCeColl"
+   },
+   {
+    "name": "isRma",
+    "type": "bool",
+    "line": 369,
+    "decl": "bool isRma"
+   },
+   {
+    "name": "workStorageType",
+    "type": "enum ncclDevWorkStorageType",
+    "line": 370,
+    "decl": "enum ncclDevWorkStorageType workStorageType"
+   },
+   {
+    "name": "kernelSpecialized",
+    "type": "bool",
+    "line": 371,
+    "decl": "bool kernelSpecialized"
+   },
+   {
+    "name": "kernelDynSmem",
+    "type": "int",
+    "line": 372,
+    "decl": "int kernelDynSmem"
+   },
+   {
+    "name": "kernelFn",
+    "type": "void*",
+    "line": 373,
+    "decl": "void* kernelFn"
+   },
+   {
+    "name": "kernelArgs",
+    "type": "union { struct ncclDevKernelArgs*",
+    "line": 374,
+    "decl": "union { struct ncclDevKernelArgs* kernelArgs"
+   },
+   {
+    "name": "kernelSymArgs",
+    "type": "void*",
+    "line": 376,
+    "decl": "void* kernelSymArgs"
+   },
+   {
+    "name": "ceCollArgs",
+    "type": "struct ncclCeCollArgs*",
+    "line": 377,
+    "decl": "struct ncclCeCollArgs* ceCollArgs"
+   },
+   {
+    "name": "rmaArgs",
+    "type": "struct ncclRmaArgs*",
+    "line": 378,
+    "decl": "struct ncclRmaArgs* rmaArgs"
+   },
+   {
+    "name": "}",
+    "type": "",
+    "line": 379,
+    "decl": "}"
+   },
+   {
+    "name": "kernelArgsSize",
+    "type": "size_t",
+    "line": 380,
+    "decl": "size_t kernelArgsSize"
+   },
+   {
+    "name": "channelMask",
+    "type": "uint64_t",
+    "line": 381,
+    "decl": "uint64_t channelMask"
+   },
+   {
+    "name": "hasProxyOps",
+    "type": "bool",
+    "line": 382,
+    "decl": "bool hasProxyOps"
+   },
+   {
+    "name": "hasProfilerOps",
+    "type": "bool",
+    "line": 384,
+    "decl": "bool hasProfilerOps"
+   },
+   {
+    "name": "p2pPairCounter",
+    "type": "uint16_t",
+    "line": 386,
+    "decl": "uint16_t p2pPairCounter"
+   },
+   {
+    "name": "threadPerBlock",
+    "type": "int",
+    "line": 387,
+    "decl": "int threadPerBlock"
+   },
+   {
+    "name": "cgaClusterSize",
+    "type": "int",
+    "line": 388,
+    "decl": "int cgaClusterSize"
+   },
+   {
+    "name": "launchCompletionEvent",
+    "type": "cudaEvent_t",
+    "line": 389,
+    "decl": "cudaEvent_t launchCompletionEvent"
+   },
+   {
+    "name": "collOpCount",
+    "type": "int",
+    "line": 391,
+    "decl": "int collOpCount"
+   },
+   {
+    "name": "nWorkBatches",
+    "type": "int",
+    "line": 392,
+    "decl": "int nWorkBatches"
+   },
+   {
+    "name": "nTasksBcast",
+    "type": "int",
+    "line": 393,
+    "decl": "int nTasksBcast"
+   },
+   {
+    "name": "workBytes",
+    "type": "size_t",
+    "line": 394,
+    "decl": "size_t workBytes"
+   },
+   {
+    "name": "workQueue",
+    "type": "struct ncclIntruQueue<struct ncclWorkList, &ncclWorkList::next>",
+    "line": 395,
+    "decl": "struct ncclIntruQueue<struct ncclWorkList, &ncclWorkList::next> workQueue"
+   },
+   {
+    "name": "cleanupQueue",
+    "type": "struct ncclIntruQueue<struct ncclCommCallback, &ncclCommCallback::next>",
+    "line": 396,
+    "decl": "struct ncclIntruQueue<struct ncclCommCallback, &ncclCommCallback::next> cleanupQueue"
+   },
+   {
+    "name": "workBufPersistent",
+    "type": "void*",
+    "line": 397,
+    "decl": "void* workBufPersistent"
+   },
+   {
+    "name": "p2pTaskQueue",
+    "type": "struct ncclIntruQueue<struct ncclTaskP2p, &ncclTaskP2p::next>",
+    "line": 399,
+    "decl": "struct ncclIntruQueue<struct ncclTaskP2p, &ncclTaskP2p::next> p2pTaskQueue"
+   },
+   {
+    "name": "bcastTaskQueue",
+    "type": "struct ncclIntruQueue<struct ncclTaskBcast, &ncclTaskBcast::next>",
+    "line": 400,
+    "decl": "struct ncclIntruQueue<struct ncclTaskBcast, &ncclTaskBcast::next> bcastTaskQueue"
+   },
+   {
+    "name": "rmaTaskQueueProxy",
+    "type": "struct ncclIntruQueue<struct ncclTaskRma, &ncclTaskRma::next>",
+    "line": 401,
+    "decl": "struct ncclIntruQueue<struct ncclTaskRma, &ncclTaskRma::next> rmaTaskQueueProxy"
+   },
+   {
+    "name": "rmaTaskQueueCe",
+    "type": "struct ncclIntruQueue<struct ncclTaskRma, &ncclTaskRma::next>",
+    "line": 402,
+    "decl": "struct ncclIntruQueue<struct ncclTaskRma, &ncclTaskRma::next> rmaTaskQueueCe"
+   },
+   {
+    "name": "collTaskQueue",
+    "type": "struct ncclIntruQueue<struct ncclTaskColl, &ncclTaskColl::next>",
+    "line": 403,
+    "decl": "struct ncclIntruQueue<struct ncclTaskColl, &ncclTaskColl::next> collTaskQueue"
+   },
+   {
+    "name": "proxyOpQueue",
+    "type": "struct ncclIntruQueue<struct ncclProxyOp, &ncclProxyOp::enqNext>",
+    "line": 404,
+    "decl": "struct ncclIntruQueue<struct ncclProxyOp, &ncclProxyOp::enqNext> proxyOpQueue"
+   },
+   {
+    "name": "groupApiEventHandle",
+    "type": "struct ncclProfilerEventRef",
+    "line": 407,
+    "decl": "struct ncclProfilerEventRef groupApiEventHandle"
+   },
+   {
+    "name": "kernelLaunchEventHandle",
+    "type": "struct ncclProfilerEventRef",
+    "line": 408,
+    "decl": "struct ncclProfilerEventRef kernelLaunchEventHandle"
+   },
+   {
+    "name": "groupEventHandle",
+    "type": "struct ncclProfilerEventRef",
+    "line": 409,
+    "decl": "struct ncclProfilerEventRef groupEventHandle"
+   }
+  ]
+ },
+ {
+  "name": "ncclProxyOp",
+  "file": "src/include/proxy.h",
+  "line": 73,
+  "end_line": 122,
+  "fields": [
+   {
+    "name": "connection",
+    "type": "struct ncclProxyConnection*",
+    "line": 74,
+    "decl": "struct ncclProxyConnection* connection"
+   },
+   {
+    "name": "nbytes",
+    "type": "ssize_t",
+    "line": 75,
+    "decl": "ssize_t nbytes"
+   },
+   {
+    "name": "opCount",
+    "type": "uint64_t",
+    "line": 76,
+    "decl": "uint64_t opCount"
+   },
+   {
+    "name": "root",
+    "type": "int",
+    "line": 77,
+    "decl": "int root"
+   },
+   {
+    "name": "next",
+    "type": "int",
+    "line": 78,
+    "decl": "int next"
+   },
+   {
+    "name": "nsteps",
+    "type": "int",
+    "line": 79,
+    "decl": "int nsteps"
+   },
+   {
+    "name": "chunkSize",
+    "type": "size_t",
+    "line": 80,
+    "decl": "size_t chunkSize"
+   },
+   {
+    "name": "sliceSize",
+    "type": "size_t",
+    "line": 81,
+    "decl": "size_t sliceSize"
+   },
+   {
+    "name": "loopSize",
+    "type": "size_t",
+    "line": 82,
+    "decl": "size_t loopSize"
+   },
+   {
+    "name": "loopOffset",
+    "type": "size_t",
+    "line": 83,
+    "decl": "size_t loopOffset"
+   },
+   {
+    "name": "channelSize",
+    "type": "size_t",
+    "line": 84,
+    "decl": "size_t channelSize"
+   },
+   {
+    "name": "sliceSteps",
+    "type": "uint8_t",
+    "line": 85,
+    "decl": "uint8_t sliceSteps"
+   },
+   {
+    "name": "chunkSteps",
+    "type": "uint8_t",
+    "line": 86,
+    "decl": "uint8_t chunkSteps"
+   },
+   {
+    "name": "channelId",
+    "type": "uint8_t",
+    "line": 87,
+    "decl": "uint8_t channelId"
+   },
+   {
+    "name": "dtype",
+    "type": "uint8_t",
+    "line": 88,
+    "decl": "uint8_t /*ncclDataType_t*/ dtype"
+   },
+   {
+    "name": "redOp",
+    "type": "uint8_t",
+    "line": 89,
+    "decl": "uint8_t /*ncclDevRedOp_t*/ redOp"
+   },
+   {
+    "name": "coll",
+    "type": "uint8_t",
+    "line": 90,
+    "decl": "uint8_t /*ncclFunc_t*/ coll"
+   },
+   {
+    "name": "collAPI",
+    "type": "uint8_t",
+    "line": 91,
+    "decl": "uint8_t /*ncclFunc_t*/ collAPI"
+   },
+   {
+    "name": "pattern",
+    "type": "uint8_t",
+    "line": 92,
+    "decl": "uint8_t /*ncclPattern_t*/ pattern"
+   },
+   {
+    "name": "protocol",
+    "type": "uint8_t",
+    "line": 93,
+    "decl": "uint8_t protocol"
+   },
+   {
+    "name": "algorithm",
+    "type": "uint8_t",
+    "line": 94,
+    "decl": "uint8_t algorithm"
+   },
+   {
+    "name": "reg",
+    "type": "uint8_t",
+    "line": 95,
+    "decl": "uint8_t reg"
+   },
+   {
+    "name": "sendMhandle",
+    "type": "void*",
+    "line": 97,
+    "decl": "void* sendMhandle"
+   },
+   {
+    "name": "recvMhandle",
+    "type": "void*",
+    "line": 98,
+    "decl": "void* recvMhandle"
+   },
+   {
+    "name": "sendbuff",
+    "type": "uint8_t*",
+    "line": 99,
+    "decl": "uint8_t* sendbuff"
+   },
+   {
+    "name": "recvbuff",
+    "type": "uint8_t*",
+    "line": 100,
+    "decl": "uint8_t* recvbuff"
+   },
+   {
+    "name": "isOneRPN",
+    "type": "int",
+    "line": 101,
+    "decl": "int isOneRPN"
+   },
+   {
+    "name": "ringAlgo",
+    "type": "RingAlgorithm*",
+    "line": 102,
+    "decl": "RingAlgorithm* ringAlgo"
+   },
+   {
+    "name": "specifics",
+    "type": "union ncclProxyOpSpecifics",
+    "line": 103,
+    "decl": "union ncclProxyOpSpecifics specifics"
+   },
+   {
+    "name": "nChannels",
+    "type": "int",
+    "line": 104,
+    "decl": "int nChannels"
+   },
+   {
+    "name": "nPeers",
+    "type": "int",
+    "line": 105,
+    "decl": "int nPeers"
+   },
+   {
+    "name": "minPeers",
+    "type": "int",
+    "line": 106,
+    "decl": "int minPeers"
+   },
+   {
+    "name": "coll",
+    "type": "union { struct ncclTaskColl*",
+    "line": 109,
+    "decl": "union { struct ncclTaskColl* coll"
+   },
+   {
+    "name": "p2p",
+    "type": "struct ncclTaskP2p*",
+    "line": 111,
+    "decl": "struct ncclTaskP2p* p2p"
+   },
+   {
+    "name": "task",
+    "type": "}",
+    "line": 112,
+    "decl": "} task"
+   },
+   {
+    "name": "eActivationMask",
+    "type": "int",
+    "line": 113,
+    "decl": "int eActivationMask"
+   },
+   {
+    "name": "taskEventHandle",
+    "type": "struct ncclProfilerEventRef",
+    "line": 114,
+    "decl": "struct ncclProfilerEventRef taskEventHandle"
+   },
+   {
+    "name": "rank",
+    "type": "int",
+    "line": 115,
+    "decl": "int rank"
+   },
+   {
+    "name": "peer",
+    "type": "int",
+    "line": 116,
+    "decl": "int peer"
+   },
+   {
+    "name": "pid",
+    "type": "ncclPid_t",
+    "line": 117,
+    "decl": "ncclPid_t pid"
+   },
+   {
+    "name": "profilerContext",
+    "type": "void*",
+    "line": 118,
+    "decl": "void* profilerContext"
+   },
+   {
+    "name": "workCounter",
+    "type": "uint64_t",
+    "line": 119,
+    "decl": "uint64_t workCounter"
+   },
+   {
+    "name": "enqNext",
+    "type": "struct ncclProxyOp*",
+    "line": 121,
+    "decl": "struct ncclProxyOp* enqNext"
+   }
+  ]
+ },
+ {
+  "name": "ncclProxyState",
+  "file": "src/include/proxy.h",
+  "line": 334,
+  "end_line": 383,
+  "fields": [
+   {
+    "name": "refCount",
+    "type": "int",
+    "line": 335,
+    "decl": "int refCount"
+   },
+   {
+    "name": "comm",
+    "type": "struct ncclComm*",
+    "line": 336,
+    "decl": "struct ncclComm* comm"
+   },
+   {
+    "name": "tpRank",
+    "type": "int",
+    "line": 337,
+    "decl": "int tpRank"
+   },
+   {
+    "name": "tpnRanks",
+    "type": "int",
+    "line": 338,
+    "decl": "int tpnRanks"
+   },
+   {
+    "name": "tpLocalnRanks",
+    "type": "int",
+    "line": 339,
+    "decl": "int tpLocalnRanks"
+   },
+   {
+    "name": "cudaDev",
+    "type": "int",
+    "line": 340,
+    "decl": "int cudaDev"
+   },
+   {
+    "name": "p2pnChannels",
+    "type": "int",
+    "line": 341,
+    "decl": "int p2pnChannels"
+   },
+   {
+    "name": "p2pChunkSize",
+    "type": "int",
+    "line": 342,
+    "decl": "int p2pChunkSize"
+   },
+   {
+    "name": "nChannels",
+    "type": "int",
+    "line": 343,
+    "decl": "int nChannels"
+   },
+   {
+    "name": "buffSizes[NCCL_NUM_PROTOCOLS]",
+    "type": "int",
+    "line": 344,
+    "decl": "int buffSizes[NCCL_NUM_PROTOCOLS]"
+   },
+   {
+    "name": "allocP2pNetLLBuffers",
+    "type": "bool",
+    "line": 345,
+    "decl": "bool allocP2pNetLLBuffers"
+   },
+   {
+    "name": "dmaBufSupport",
+    "type": "bool",
+    "line": 346,
+    "decl": "bool dmaBufSupport"
+   },
+   {
+    "name": "cuMemHostEnabled",
+    "type": "bool",
+    "line": 347,
+    "decl": "bool cuMemHostEnabled"
+   },
+   {
+    "name": "ncclNet",
+    "type": "ncclNet_t*",
+    "line": 348,
+    "decl": "ncclNet_t* ncclNet"
+   },
+   {
+    "name": "ncclCollNet",
+    "type": "ncclCollNet_t*",
+    "line": 349,
+    "decl": "ncclCollNet_t* ncclCollNet"
+   },
+   {
+    "name": "abortFlag",
+    "type": "uint32_t*",
+    "line": 350,
+    "decl": "uint32_t* abortFlag"
+   },
+   {
+    "name": "directMode",
+    "type": "bool",
+    "line": 351,
+    "decl": "bool directMode"
+   },
+   {
+    "name": "memManager",
+    "type": "struct ncclMemManager*",
+    "line": 352,
+    "decl": "struct ncclMemManager* memManager"
+   },
+   {
+    "name": "thread",
+    "type": "std::thread",
+    "line": 354,
+    "decl": "std::thread thread"
+   },
+   {
+    "name": "threadUDS",
+    "type": "std::thread",
+    "line": 355,
+    "decl": "std::thread threadUDS"
+   },
+   {
+    "name": "listenSock",
+    "type": "struct ncclSocket*",
+    "line": 356,
+    "decl": "struct ncclSocket* listenSock"
+   },
+   {
+    "name": "ipcSock",
+    "type": "struct ncclIpcSocket",
+    "line": 357,
+    "decl": "struct ncclIpcSocket ipcSock"
+   },
+   {
+    "name": "stop",
+    "type": "int",
+    "line": 358,
+    "decl": "int stop"
+   },
+   {
+    "name": "asyncResult",
+    "type": "ncclResult_t",
+    "line": 359,
+    "decl": "ncclResult_t asyncResult"
+   },
+   {
+    "name": "peerAddresses",
+    "type": "union ncclSocketAddress*",
+    "line": 362,
+    "decl": "union ncclSocketAddress* peerAddresses"
+   },
+   {
+    "name": "peerSocks",
+    "type": "struct ncclSocket*",
+    "line": 363,
+    "decl": "struct ncclSocket* peerSocks"
+   },
+   {
+    "name": "proxyOps",
+    "type": "struct ncclProxyOps*",
+    "line": 364,
+    "decl": "struct ncclProxyOps* proxyOps"
+   },
+   {
+    "name": "sharedDevMems",
+    "type": "void**",
+    "line": 365,
+    "decl": "void** sharedDevMems"
+   },
+   {
+    "name": "peerArraySize",
+    "type": "int",
+    "line": 366,
+    "decl": "int peerArraySize"
+   },
+   {
+    "name": "peerIpcSock",
+    "type": "struct ncclIpcSocket",
+    "line": 367,
+    "decl": "struct ncclIpcSocket peerIpcSock"
+   },
+   {
+    "name": "peerAddressesUDS",
+    "type": "uint64_t*",
+    "line": 368,
+    "decl": "uint64_t* peerAddressesUDS"
+   },
+   {
+    "name": "progressState",
+    "type": "struct ncclProxyProgressState",
+    "line": 371,
+    "decl": "struct ncclProxyProgressState progressState"
+   },
+   {
+    "name": "netContext",
+    "type": "void*",
+    "line": 374,
+    "decl": "void* netContext"
+   },
+   {
+    "name": "netAttr",
+    "type": "ncclNetAttr_t",
+    "line": 375,
+    "decl": "ncclNetAttr_t netAttr"
+   },
+   {
+    "name": "collNetContext",
+    "type": "void*",
+    "line": 376,
+    "decl": "void* collNetContext"
+   },
+   {
+    "name": "profilerContext",
+    "type": "void*",
+    "line": 379,
+    "decl": "void* profilerContext"
+   },
+   {
+    "name": "expectedResponses",
+    "type": "struct ncclExpectedProxyResponse*",
+    "line": 382,
+    "decl": "struct ncclExpectedProxyResponse* expectedResponses"
+   }
+  ]
+ },
+ {
+  "name": "ncclConnInfo",
+  "file": "src/include/device.h",
+  "line": 104,
+  "end_line": 122,
+  "fields": [
+   {
+    "name": "buffs[NCCL_NUM_PROTOCOLS]",
+    "type": "char*",
+    "line": 106,
+    "decl": "char* buffs[NCCL_NUM_PROTOCOLS]"
+   },
+   {
+    "name": "mhandles[NCCL_NUM_PROTOCOLS]",
+    "type": "void*",
+    "line": 107,
+    "decl": "void* mhandles[NCCL_NUM_PROTOCOLS]"
+   },
+   {
+    "name": "tail",
+    "type": "uint64_t*",
+    "line": 108,
+    "decl": "uint64_t* tail"
+   },
+   {
+    "name": "head",
+    "type": "uint64_t*",
+    "line": 109,
+    "decl": "uint64_t* head"
+   },
+   {
+    "name": "flags",
+    "type": "int",
+    "line": 111,
+    "decl": "int flags"
+   },
+   {
+    "name": "shared",
+    "type": "int",
+    "line": 112,
+    "decl": "int shared"
+   },
+   {
+    "name": "stepSize",
+    "type": "uint32_t",
+    "line": 113,
+    "decl": "uint32_t stepSize"
+   },
+   {
+    "name": "ptrExchange",
+    "type": "void**",
+    "line": 114,
+    "decl": "void** ptrExchange"
+   },
+   {
+    "name": "redOpArgExchange",
+    "type": "uint64_t*",
+    "line": 115,
+    "decl": "uint64_t* redOpArgExchange"
+   },
+   {
+    "name": "connFifo",
+    "type": "struct ncclConnFifo*",
+    "line": 117,
+    "decl": "struct ncclConnFifo* connFifo"
+   },
+   {
+    "name": "step",
+    "type": "uint64_t",
+    "line": 119,
+    "decl": "uint64_t step"
+   },
+   {
+    "name": "llLastCleaning",
+    "type": "uint64_t",
+    "line": 120,
+    "decl": "uint64_t llLastCleaning"
+   },
+   {
+    "name": "netDeviceHandle",
+    "type": "ncclNetDeviceHandle_t",
+    "line": 121,
+    "decl": "ncclNetDeviceHandle_t netDeviceHandle"
+   }
+  ]
+ },
+ {
+  "name": "ncclRing",
+  "file": "src/include/device.h",
+  "line": 146,
+  "end_line": 158,
+  "fields": [
+   {
+    "name": "prev",
+    "type": "int",
+    "line": 148,
+    "decl": "int prev"
+   },
+   {
+    "name": "next",
+    "type": "int",
+    "line": 149,
+    "decl": "int next"
+   },
+   {
+    "name": "userRanks",
+    "type": "int*",
+    "line": 154,
+    "decl": "int* userRanks"
+   },
+   {
+    "name": "rankToIndex",
+    "type": "int*",
+    "line": 156,
+    "decl": "int* rankToIndex"
+   },
+   {
+    "name": "index",
+    "type": "int",
+    "line": 157,
+    "decl": "int index"
+   }
+  ]
+ },
+ {
+  "name": "ncclTree",
+  "file": "src/include/device.h",
+  "line": 170,
+  "end_line": 176,
+  "fields": [
+   {
+    "name": "depth",
+    "type": "int",
+    "line": 171,
+    "decl": "int depth"
+   },
+   {
+    "name": "up",
+    "type": "int",
+    "line": 172,
+    "decl": "int up"
+   },
+   {
+    "name": "down[NCCL_MAX_TREE_ARITY]",
+    "type": "int",
+    "line": 173,
+    "decl": "int down[NCCL_MAX_TREE_ARITY]"
+   },
+   {
+    "name": "upIndex",
+    "type": "int",
+    "line": 174,
+    "decl": "int upIndex"
+   },
+   {
+    "name": "downIndices[NCCL_MAX_TREE_ARITY]",
+    "type": "int",
+    "line": 175,
+    "decl": "int downIndices[NCCL_MAX_TREE_ARITY]"
+   }
+  ]
+ },
+ {
+  "name": "ncclPeerInfo",
+  "file": "src/include/transport.h",
+  "line": 46,
+  "end_line": 78,
+  "fields": [
+   {
+    "name": "rank",
+    "type": "int",
+    "line": 47,
+    "decl": "int rank"
+   },
+   {
+    "name": "cudaDev",
+    "type": "int",
+    "line": 48,
+    "decl": "int cudaDev"
+   },
+   {
+    "name": "nvmlDev",
+    "type": "int",
+    "line": 49,
+    "decl": "int nvmlDev"
+   },
+   {
+    "name": "gdrSupport",
+    "type": "int",
+    "line": 50,
+    "decl": "int gdrSupport"
+   },
+   {
+    "name": "hostHash",
+    "type": "uint64_t",
+    "line": 51,
+    "decl": "uint64_t hostHash"
+   },
+   {
+    "name": "pidHash",
+    "type": "uint64_t",
+    "line": 52,
+    "decl": "uint64_t pidHash"
+   },
+   {
+    "name": "shmDev",
+    "type": "dev_t",
+    "line": 53,
+    "decl": "dev_t shmDev"
+   },
+   {
+    "name": "busId",
+    "type": "int64_t",
+    "line": 54,
+    "decl": "int64_t busId"
+   },
+   {
+    "name": "gpuUuid",
+    "type": "cudaUUID_t",
+    "line": 55,
+    "decl": "cudaUUID_t gpuUuid"
+   },
+   {
+    "name": "comm",
+    "type": "struct ncclComm*",
+    "line": 56,
+    "decl": "struct ncclComm* comm"
+   },
+   {
+    "name": "cudaCompCap",
+    "type": "int",
+    "line": 57,
+    "decl": "int cudaCompCap"
+   },
+   {
+    "name": "gpuCftSupport",
+    "type": "int",
+    "line": 58,
+    "decl": "int gpuCftSupport"
+   },
+   {
+    "name": "totalGlobalMem",
+    "type": "size_t",
+    "line": 59,
+    "decl": "size_t totalGlobalMem"
+   },
+   {
+    "name": "fabricInfo",
+    "type": "nvmlGpuFabricInfoV_t",
+    "line": 61,
+    "decl": "nvmlGpuFabricInfoV_t fabricInfo"
+   },
+   {
+    "name": "fabricHandleSupport",
+    "type": "int",
+    "line": 62,
+    "decl": "int fabricHandleSupport"
+   },
+   {
+    "name": "cuMemSupport",
+    "type": "int",
+    "line": 63,
+    "decl": "int cuMemSupport"
+   },
+   {
+    "name": "version",
+    "type": "int",
+    "line": 64,
+    "decl": "int version"
+   },
+   {
+    "name": "supportedGinTypeBitMask",
+    "type": "uint64_t",
+    "line": 65,
+    "decl": "uint64_t supportedGinTypeBitMask"
+   },
+   {
+    "name": "crossNicSupport",
+    "type": "bool",
+    "line": 66,
+    "decl": "bool crossNicSupport"
+   },
+   {
+    "name": "rmaPluginAvailable",
+    "type": "bool",
+    "line": 67,
+    "decl": "bool rmaPluginAvailable"
+   },
+   {
+    "name": "rmaRankStride",
+    "type": "int",
+    "line": 68,
+    "decl": "int rmaRankStride"
+   },
+   {
+    "name": "cuMemGdrSupport",
+    "type": "bool",
+    "line": 69,
+    "decl": "bool cuMemGdrSupport"
+   },
+   {
+    "name": "mloPart",
+    "type": "int",
+    "line": 70,
+    "decl": "int mloPart"
+   },
+   {
+    "name": "cudaDriverVersion",
+    "type": "int",
+    "line": 71,
+    "decl": "int cudaDriverVersion"
+   },
+   {
+    "name": "gpuCftMulticastSupport",
+    "type": "bool",
+    "line": 72,
+    "decl": "bool gpuCftMulticastSupport"
+   },
+   {
+    "name": "gpuCftCountedSupport",
+    "type": "bool",
+    "line": 73,
+    "decl": "bool gpuCftCountedSupport"
+   },
+   {
+    "name": "gitVersionHash",
+    "type": "uint32_t",
+    "line": 74,
+    "decl": "uint32_t gitVersionHash"
+   },
+   {
+    "name": "cuMemHostSupport",
+    "type": "bool",
+    "line": 75,
+    "decl": "bool cuMemHostSupport"
+   },
+   {
+    "name": "cftUnicastCliqueId",
+    "type": "uint32_t",
+    "line": 76,
+    "decl": "uint32_t cftUnicastCliqueId"
+   },
+   {
+    "name": "cftMulticastCliqueId",
+    "type": "uint32_t",
+    "line": 77,
+    "decl": "uint32_t cftMulticastCliqueId"
+   }
+  ]
+ },
+ {
+  "name": "ncclTuningResult_t",
+  "file": "src/include/tuning.h",
+  "line": 54,
+  "end_line": 68,
+  "fields": [
+   {
+    "name": "id",
+    "type": "int",
+    "line": 55,
+    "decl": "int id"
+   },
+   {
+    "name": "valid",
+    "type": "int",
+    "line": 56,
+    "decl": "int valid"
+   },
+   {
+    "name": "timeUs",
+    "type": "float",
+    "line": 57,
+    "decl": "float timeUs"
+   },
+   {
+    "name": "selectionTimeUs",
+    "type": "float",
+    "line": 58,
+    "decl": "float selectionTimeUs"
+   },
+   {
+    "name": "algo",
+    "type": "int",
+    "line": 59,
+    "decl": "int algo"
+   },
+   {
+    "name": "proto",
+    "type": "int",
+    "line": 60,
+    "decl": "int proto"
+   },
+   {
+    "name": "symKernelId",
+    "type": "int",
+    "line": 61,
+    "decl": "int symKernelId"
+   },
+   {
+    "name": "ceMethodId",
+    "type": "int",
+    "line": 62,
+    "decl": "int ceMethodId"
+   },
+   {
+    "name": "nChannels",
+    "type": "int",
+    "line": 63,
+    "decl": "int nChannels"
+   },
+   {
+    "name": "maxChannels",
+    "type": "int",
+    "line": 64,
+    "decl": "int maxChannels"
+   },
+   {
+    "name": "nWarps",
+    "type": "int",
+    "line": 65,
+    "decl": "int nWarps"
+   },
+   {
+    "name": "minChunkPayloadBytes",
+    "type": "int",
+    "line": 66,
+    "decl": "int minChunkPayloadBytes"
+   },
+   {
+    "name": "forced",
+    "type": "int",
+    "line": 67,
+    "decl": "int forced"
+   }
+  ]
+ }
+]

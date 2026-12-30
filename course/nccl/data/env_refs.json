@@ -1,0 +1,166 @@
+{
+ "NCCL_COMM_ID": [
+  "src/bootstrap.cc:112",
+  "src/bootstrap.cc:436",
+  "src/init.cc:3036",
+  "src/misc/socket.cc:230"
+ ],
+ "NCCL_OOB_NET_IFNAME": [
+  "src/bootstrap.cc:570"
+ ],
+ "NCCL_GIN_CONNECTION_RAIL": [
+  "src/dev_runtime.cc:1554"
+ ],
+ "NCCL_COMM_PROPERTIES_INITIALIZER": [
+  "src/dev_runtime.cc:2047"
+ ],
+ "NCCL_DEV_COMM_REQUIREMENTS_INITIALIZER": [
+  "src/dev_runtime.cc:2181"
+ ],
+ "NCCL_CTA_POLICY": [
+  "src/init.cc:97"
+ ],
+ "NCCL_TOPO_DUMP_FILE": [
+  "src/init.cc:1445"
+ ],
+ "NCCL_LAUNCH_MODE": [
+  "src/init.cc:1973"
+ ],
+ "NCCL_NET": [
+  "src/init.cc:2550"
+ ],
+ "NCCL_COLLNET_ENABLE": [
+  "src/init.cc:2581"
+ ],
+ "NCCL_CHECK_MODE": [
+  "src/init.cc:2664"
+ ],
+ "NCCL_PROXY_CPUSET": [
+  "src/proxy.cc:933"
+ ],
+ "NCCL_IBVERBS_LIB": [
+  "src/misc/ibvsymbols.cc:79"
+ ],
+ "NCCL_CONF_FILE": [
+  "src/misc/param.cc:54"
+ ],
+ "NCCL_SOCKET_MAGIC": [
+  "src/misc/socket.cc:30",
+  "src/misc/socket.cc:43"
+ ],
+ "NCCL_SOCKET_FAMILY": [
+  "src/misc/socket.cc:201"
+ ],
+ "NCCL_SOCKET_IFNAME": [
+  "src/misc/socket.cc:217"
+ ],
+ "NCCL_HOSTID": [
+  "src/misc/utils.cc:125"
+ ],
+ "NCCL_NVLS_CHUNKSIZE": [
+  "src/transport/nvls.cc:218"
+ ],
+ "NCCL_IB_ADDR_FAMILY": [
+  "src/transport/net_ib/connect.cc:145"
+ ],
+ "NCCL_IB_ADDR_RANGE": [
+  "src/transport/net_ib/connect.cc:167"
+ ],
+ "NCCL_IB_RAIL_POLICY": [
+  "src/transport/net_ib/init.cc:349"
+ ],
+ "NCCL_IB_HCA": [
+  "src/transport/net_ib/init.cc:464",
+  "src/transport/net_nd/init.cc:396"
+ ],
+ "NCCL_SYM_CE_THRESHOLD": [
+  "src/enqueue/enqueue.cc:48"
+ ],
+ "NCCL_P2P_DISABLE": [
+  "src/graph/paths.cc:310"
+ ],
+ "NCCL_P2P_LEVEL": [
+  "src/graph/paths.cc:310"
+ ],
+ "NCCL_NET_GDR_LEVEL": [
+  "src/graph/paths.cc:542"
+ ],
+ "NCCL_GRAPH_FILE": [
+  "src/graph/search.cc:1293"
+ ],
+ "NCCL_GRAPH_DUMP_FILE": [
+  "src/graph/search.cc:1531"
+ ],
+ "NCCL_NET_FORCE_MERGE": [
+  "src/graph/topo.cc:1907"
+ ],
+ "NCCL_NET_MERGE_LEVEL": [
+  "src/graph/topo.cc:1908"
+ ],
+ "NCCL_NET_MERGE_POLICY": [
+  "src/graph/topo.cc:1919"
+ ],
+ "NCCL_TOPO_FILE": [
+  "src/graph/topo.cc:2006"
+ ],
+ "NCCL_NETDEVS_POLICY": [
+  "src/graph/topo.cc:2253"
+ ],
+ "NCCL_ENV_PLUGIN": [
+  "src/plugin/env.cc:43"
+ ],
+ "NCCL_GIN_PLUGIN": [
+  "src/plugin/gin.cc:209"
+ ],
+ "NCCL_NET_PLUGIN": [
+  "src/plugin/net.cc:116",
+  "src/plugin/net.cc:297"
+ ],
+ "NCCL_PROFILER_PLUGIN": [
+  "src/plugin/profiler.cc:477"
+ ],
+ "NCCL_RMA_PLUGIN": [
+  "src/plugin/rma.cc:179"
+ ],
+ "NCCL_TUNER_PLUGIN": [
+  "src/plugin/tuner.cc:60"
+ ],
+ "NCCL_RAS_ADDR": [
+  "src/ras/client_support.cc:172"
+ ],
+ "NCCL_RAS_TIMEOUT_FACTOR": [
+  "src/ras/ras_param.cc:28"
+ ],
+ "NCCL_PARAM_DUMP_ALL": [
+  "src/param/ncclparam.cc:31"
+ ],
+ "NCCL_NO_CACHE": [
+  "src/param/param.cc:25"
+ ],
+ "NCCL_PROTO": [
+  "src/tuning/cost_model.cc:365",
+  "src/tuning/tuning.cc:247",
+  "src/tuning/tuning.cc:329"
+ ],
+ "NCCL_ALGO": [
+  "src/tuning/cost_model.cc:366",
+  "src/tuning/tuning.cc:247",
+  "src/tuning/tuning.cc:325"
+ ],
+ "NCCL_SYM_KERNEL": [
+  "src/tuning/cost_model.cc:367",
+  "src/tuning/tuning.cc:321",
+  "src/tuning/sym_model/lsa.cc:58"
+ ],
+ "NCCL_NTHREADS": [
+  "src/tuning/tuning_general.cc:97",
+  "src/tuning/tuning_general.cc:99",
+  "src/tuning/tuning_general.cc:107"
+ ],
+ "NCCL_LL128_NTHREADS": [
+  "src/tuning/tuning_general.cc:111"
+ ],
+ "NCCL_THREAD_THRESHOLDS": [
+  "src/tuning/tuning_general.cc:125"
+ ]
+}

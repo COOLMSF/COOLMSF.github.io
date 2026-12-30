@@ -1,0 +1,632 @@
+{
+ "NCCL_SOCKET_IFNAME": {
+  "doc_line": 26,
+  "doc_summary": "The ``NCCL_SOCKET_IFNAME`` variable specifies which IP interfaces to use for communication.",
+  "doc_len": 91
+ },
+ "NCCL_SOCKET_FAMILY": {
+  "doc_line": 55,
+  "doc_summary": "The ``NCCL_SOCKET_FAMILY`` variable allows users to force NCCL to use only IPv4 or IPv6 interfaces.",
+  "doc_len": 99
+ },
+ "NCCL_SOCKET_MAGIC": {
+  "doc_line": 67,
+  "doc_summary": "The ``NCCL_SOCKET_MAGIC`` variable overrides the 64-bit magic value used in NCCL's internal TCP socket handshake for transports that rely on it (for example the Socket network plugin and InfiniBand connection bootstrap sockets). It does **not** change bootstrap communicators that use ``NCCL_COMM_ID`` or :c:func:`ncclGetUniqueId`; those use a separate per-communicator magic.",
+  "doc_len": 570
+ },
+ "NCCL_SOCKET_RETRY_CNT": {
+  "doc_line": 81,
+  "doc_summary": "The ``NCCL_SOCKET_RETRY_CNT`` variable specifies the number of times NCCL retries to establish a socket connection after an ``ETIMEDOUT``, ``ECONNREFUSED``, or ``EHOSTUNREACH`` error.",
+  "doc_len": 197
+ },
+ "NCCL_SOCKET_RETRY_SLEEP_MSEC": {
+  "doc_line": 91,
+  "doc_summary": "The ``NCCL_SOCKET_RETRY_SLEEP_MSEC`` variable specifies the number of milliseconds NCCL waits before retrying to establish a socket connection after the first ``ETIMEDOUT``, ``ECONNREFUSED``, or ``EHOSTUNREACH`` error. For subsequent errors, the waiting time scales linearly with the error count. The total time will therefore be (N+1) * N/2 * ``NCCL_SOCKET_RETRY_SLEEP_MSEC``, where N is given by ``NCCL_SOCKET_RETRY_CN",
+  "doc_len": 578
+ },
+ "NCCL_SOCKET_POLL_TIMEOUT_MSEC": {
+  "doc_line": 103,
+  "doc_summary": "The ``NCCL_SOCKET_POLL_TIMEOUT_MSEC`` variable specifies a timeout in milliseconds for a poll which can reduce the CPU usage during bootstrap. Normally NCCL will retry the operation until it completes. Polling in between attempts should reduce load on the CPU so that it can engage in activities that might make the operation able to complete sooner.",
+  "doc_len": 364
+ },
+ "NCCL_SOCKET_NTHREADS": {
+  "doc_line": 121,
+  "doc_summary": "The ``NCCL_SOCKET_NTHREADS`` variable specifies the number of CPU helper threads used per network connection for socket transport. Increasing this value may increase the socket transport performance, at the cost of a higher CPU usage.",
+  "doc_len": 249
+ },
+ "NCCL_NSOCKS_PERTHREAD": {
+  "doc_line": 133,
+  "doc_summary": "The ``NCCL_NSOCKS_PERTHREAD`` variable specifies the number of sockets opened by each helper thread of the socket transport. In environments where per-socket speed is limited, setting this variable larger than 1 may improve the network performance.",
+  "doc_len": 263
+ },
+ "NCCL_CROSS_NIC": {
+  "doc_line": 147,
+  "doc_summary": "The ``NCCL_CROSS_NIC`` variable controls whether NCCL should allow rings/trees to use different NICs, causing inter-node communication to use different NICs on different nodes.",
+  "doc_len": 680
+ },
+ "NCCL_IB_HCA": {
+  "doc_line": 174,
+  "doc_summary": "The ``NCCL_IB_HCA`` variable specifies which Host Channel Adapter (RDMA) interfaces to use for communication. On Windows, NetworkDirect reuses it to select adapters by Windows interface alias.",
+  "doc_len": 192
+ },
+ "NCCL_IB_RAIL_POLICY": {
+  "doc_line": 212,
+  "doc_summary": "Controls automatic rail and plane assignment for supported ConnectX SuperNIC devices. This can be used with ``NCCL_NET_MERGE_POLICY=RAIL`` to fuse only ports that belong to the same auto-detected rail. The automatic rail and plane assignment will not overwrite the rails or planes given by the user (see ``NCCL_IB_HCA``).",
+  "doc_len": 337
+ },
+ "NCCL_IB_TIMEOUT": {
+  "doc_line": 235,
+  "doc_summary": "The ``NCCL_IB_TIMEOUT`` variable controls the InfiniBand Verbs Timeout.",
+  "doc_len": 2923
+ },
+ "NCCL_IB_RETRY_CNT": {
+  "doc_line": 289,
+  "doc_summary": "The ``NCCL_IB_RETRY_CNT`` variable controls the InfiniBand retry count. Total time spent retrying is determined by the product of the retry count and the timeout. For example, the default values of ``NCCL_IB_TIMEOUT=20`` and ``NCCL_IB_RETRY_CNT=7`` result in approximately 30 seconds of waiting (7 retries, each lasting 4.3 seconds) before a network error is raised by NCCL.",
+  "doc_len": 475
+ },
+ "NCCL_IB_GID_INDEX": {
+  "doc_line": 306,
+  "doc_summary": "The ``NCCL_IB_GID_INDEX`` variable defines the Global ID index used in RoCE mode. See the InfiniBand *show_gids* command in order to set this value.",
+  "doc_len": 253
+ },
+ "NCCL_IB_ADDR_FAMILY": {
+  "doc_line": 322,
+  "doc_summary": "The ``NCCL_IB_ADDR_FAMILY`` variable defines the IP address family associated to the infiniband GID dynamically selected by NCCL when ``NCCL_IB_GID_INDEX`` is left unset.",
+  "doc_len": 184
+ },
+ "NCCL_IB_ADDR_RANGE": {
+  "doc_line": 334,
+  "doc_summary": "The ``NCCL_IB_ADDR_RANGE`` variable defines the range of valid GIDs dynamically selected by NCCL when ``NCCL_IB_GID_INDEX`` is left unset.",
+  "doc_len": 152
+ },
+ "NCCL_IB_ROCE_VERSION_NUM": {
+  "doc_line": 348,
+  "doc_summary": "The ``NCCL_IB_ROCE_VERSION_NUM`` variable defines the RoCE version associated to the infiniband GID dynamically selected by NCCL when ``NCCL_IB_GID_INDEX`` is left unset.",
+  "doc_len": 184
+ },
+ "NCCL_IB_PKEY": {
+  "doc_line": 361,
+  "doc_summary": "The ``NCCL_IB_PKEY`` variable selects the InfiniBand partition key (PKey) used by NCCL's queue pairs by its **index** into the local port's PKey table.",
+  "doc_len": 516
+ },
+ "NCCL_IB_PKEY_VALUE": {
+  "doc_line": 381,
+  "doc_summary": "The ``NCCL_IB_PKEY_VALUE`` variable selects the InfiniBand partition key (PKey) by its **value** (for example ``0x8111``) rather than by its table index. At connection setup NCCL scans the local port's PKey table with ``ibv_query_pkey()`` and resolves the value to the matching index, so the same setting is portable across hosts even when the subnet manager places the PKey at different indices. The membership bit (``0",
+  "doc_len": 744
+ },
+ "NCCL_IB_SL": {
+  "doc_line": 401,
+  "doc_summary": "Defines the InfiniBand Service Level.",
+  "doc_len": 142
+ },
+ "NCCL_IB_TC": {
+  "doc_line": 418,
+  "doc_summary": "Defines the InfiniBand traffic class field.",
+  "doc_len": 149
+ },
+ "NCCL_IB_FIFO_TC": {
+  "doc_line": 435,
+  "doc_summary": "Defines the InfiniBand traffic class for control messages. Control messages are short RDMA write operations which control credit return, contrary to other RDMA operations transmitting large segments of data. This setting allows those messages to use a high priority, low-latency traffic class and avoid being delayed by the rest of the traffic.",
+  "doc_len": 360
+ },
+ "NCCL_IB_RETURN_ASYNC_EVENTS": {
+  "doc_line": 453,
+  "doc_summary": "IB events are reported to the user as warnings. If enabled, NCCL will also stop IB communications upon fatal IB asynchronous events.",
+  "doc_len": 146
+ },
+ "NCCL_IB_EVENT_BASED_LB": {
+  "doc_line": 464,
+  "doc_summary": "Enables event-based load balancing across the physical devices of a fused (virtual) IB device (see ``NCCL_IB_MERGE_NICS``). By default, NCCL splits each message equally across the devices of a fused device. When this variable is enabled, NCCL instead splits messages proportionally to the current link speed of each device. The current link speed of a device is queried with the ``ibv_query_port_speed`` API whenever tha",
+  "doc_len": 1179
+ },
+ "NCCL_OOB_NET_ENABLE": {
+  "doc_line": 486,
+  "doc_summary": "The variable ``NCCL_OOB_NET_ENABLE`` enables the use of NCCL net for out-of-band communications. Enabling the usage of NCCL net will change the implementation of the allgather performed during the communicator initialization.",
+  "doc_len": 238
+ },
+ "NCCL_OOB_NET_IFNAME": {
+  "doc_line": 496,
+  "doc_summary": "If NCCL net is enabled for out-of-band communication (see ``NCCL_OOB_NET_ENABLE``), the ``NCCL_OOB_NET_IFNAME`` variable specifies which network interfaces to use.",
+  "doc_len": 176
+ },
+ "NCCL_UID_STAGGER_THRESHOLD": {
+  "doc_line": 519,
+  "doc_summary": "The ``NCCL_UID_STAGGER_THRESHOLD`` variable is used to trigger staggering of communications between NCCL ranks and the ``ncclUniqueId`` in order to avoid overflowing the ``ncclUniqueId``. If the number of NCCL ranks communicating exceeds the specified threshold, the communications are staggered using the rank value (see NCCL_UID_STAGGER_RATE below). If the number of NCCL ranks per ``ncclUniqueId`` is smaller or equal",
+  "doc_len": 695
+ },
+ "NCCL_UID_STAGGER_RATE": {
+  "doc_line": 534,
+  "doc_summary": "The ``NCCL_UID_STAGGER_RATE`` variable is used to define the message rate targeted when staggering the communications between NCCL ranks and the ``ncclUniqueId``. If staggering is used (see NCCL_UID_STAGGER_THRESHOLD above), the message rate is used to compute the time a given NCCL rank has to wait.",
+  "doc_len": 314
+ },
+ "NCCL_NET": {
+  "doc_line": 546,
+  "doc_summary": "Forces NCCL to use a specific network, for example to make sure NCCL uses an external plugin and doesn't automatically fall back on the internal IB or Socket implementation. Setting this environment variable will override the ``netName`` configuration in all communicators (see :ref:`ncclconfig`); if not set (undefined), the network module will be determined by the configuration; if not passing configuration, NCCL wil",
+  "doc_len": 481
+ },
+ "NCCL_NET_PLUGIN": {
+  "doc_line": 556,
+  "doc_summary": "Set it to either a suffix string or to a library name to choose among multiple NCCL net plugins. This setting will cause NCCL to look for the net plugin library using the following strategy: - If NCCL_NET_PLUGIN is set, attempt loading the library with name specified by NCCL_NET_PLUGIN; - If NCCL_NET_PLUGIN is set and previous failed, attempt loading libnccl-net-<NCCL_NET_PLUGIN>.so; - If NCCL_NET_PLUGIN is not set, ",
+  "doc_len": 741
+ },
+ "NCCL_GIN_PLUGIN": {
+  "doc_line": 575,
+  "doc_summary": "Set it to either a suffix string or to a library name to choose among multiple NCCL GIN (GPU-Initiated Networking) plugins; GIN is used by the device API. It also accepts a comma-separated list which are all considered. This setting will cause NCCL to look for the GIN plugin library using the following strategy, applied to each entry of the list: - If NCCL_GIN_PLUGIN is set, attempt loading the library with name spec",
+  "doc_len": 1214
+ },
+ "NCCL_RMA_PLUGIN": {
+  "doc_line": 598,
+  "doc_summary": "Set it to either a suffix string or to a library name to choose among multiple NCCL RMA plugins. The RMA plugin implements host-driven, one-sided network operations; it is used by the host RMA API and by the GIN proxy implementation. It also accepts a comma-separated list, which are tried in order. This setting will cause NCCL to look for the RMA plugin library using the following strategy: - If NCCL_RMA_PLUGIN is se",
+  "doc_len": 1250
+ },
+ "NCCL_TUNER_PLUGIN": {
+  "doc_line": 618,
+  "doc_summary": "Set it to either a suffix string or to a library name to choose among multiple NCCL tuner plugins. This setting will cause NCCL to look for the tuner plugin library using the following strategy: - If NCCL_TUNER_PLUGIN is set, attempt loading the library with name specified by NCCL_TUNER_PLUGIN; - If NCCL_TUNER_PLUGIN is set and previous failed, attempt loading libnccl-net-<NCCL_TUNER_PLUGIN>.so; - If NCCL_TUNER_PLUGI",
+  "doc_len": 869
+ },
+ "NCCL_PROFILER_PLUGIN": {
+  "doc_line": 635,
+  "doc_summary": "Set it to a comma-separated list of up to two suffix strings or library names. NCCL loads the entries in list order and sends each event to the plugins that enabled that event type. Empty, missing, unsupported, and duplicate entries are skipped without preventing later entries from loading. Whitespace around commas is ignored. This setting causes NCCL to look for each profiler plugin library using the following strat",
+  "doc_len": 1111
+ },
+ "NCCL_ENV_PLUGIN": {
+  "doc_line": 660,
+  "doc_summary": "The ``NCCL_ENV_PLUGIN`` variable can be used to let NCCL load an external environment plugin. Set it to either a library name or a suffix string to choose among multiple NCCL environment plugins. This setting will cause NCCL to look for the environment plugin library using the following strategy: - If ``NCCL_ENV_PLUGIN`` is set to a library name, attempt loading that library (e.g. ``NCCL_ENV_PLUGIN=/path/to/library/l",
+  "doc_len": 1103
+ },
+ "NCCL_IGNORE_CPU_AFFINITY": {
+  "doc_line": 681,
+  "doc_summary": "The ``NCCL_IGNORE_CPU_AFFINITY`` variable controls whether NCCL honors the CPU affinity inherited from the launcher or parent process. By default, NCCL uses the intersection of the inherited CPU affinity and the CPU affinity associated with the GPU. If the intersection is empty, NCCL leaves the inherited CPU affinity unchanged. Setting this variable to 1 makes NCCL ignore the inherited affinity and use the GPU affini",
+  "doc_len": 647
+ },
+ "NCCL_CONF_FILE": {
+  "doc_line": 698,
+  "doc_summary": "The ``NCCL_CONF_FILE`` variable allows the user to specify a file with the static configuration. This does not accept the ``~`` character as part of the path; please convert to a relative or absolute path first.",
+  "doc_len": 225
+ },
+ "NCCL_DEBUG": {
+  "doc_line": 711,
+  "doc_summary": "The ``NCCL_DEBUG`` variable controls the debug information that is displayed from NCCL. This variable is commonly used for debugging.",
+  "doc_len": 133
+ },
+ "NCCL_DEBUG_LEVELS": {
+  "doc_line": 730,
+  "doc_summary": "The ``NCCL_DEBUG_LEVELS`` variable adds individual levels to the inclusive selection made by ``NCCL_DEBUG``. The effective selection is the logical union of the levels selected by both variables. The value is a comma-separated list of ``VERSION``, ``WARN``, ``ATTN``, ``INFO``, ``ABORT``, ``TRACE``, or ``ALL``.",
+  "doc_len": 1134
+ },
+ "NCCL_DEBUG_FILE": {
+  "doc_line": 758,
+  "doc_summary": "The ``NCCL_DEBUG_FILE`` variable directs the NCCL debug logging output to a file. The filename format can be set to *filename.%h.%p* where *%h* is replaced with the hostname and *%p* is replaced with the process PID. This does not accept the ``~`` character as part of the path, please convert to a relative or absolute path first.",
+  "doc_len": 347
+ },
+ "NCCL_DEBUG_SUBSYS": {
+  "doc_line": 778,
+  "doc_summary": "The ``NCCL_DEBUG_SUBSYS`` variable allows the user to filter the ``NCCL_DEBUG=INFO`` output based on subsystems. The value should be a comma separated list of the subsystems to include in the NCCL debug log traces.",
+  "doc_len": 313
+ },
+ "NCCL_DEBUG_TIMESTAMP_FORMAT": {
+  "doc_line": 803,
+  "doc_summary": "The ``NCCL_DEBUG_TIMESTAMP_FORMAT`` variable allows the user to change the format used when printing debug log messages.",
+  "doc_len": 689
+ },
+ "NCCL_DEBUG_TIMESTAMP_LEVELS": {
+  "doc_line": 841,
+  "doc_summary": "The ``NCCL_DEBUG_TIMESTAMP_LEVELS`` variable allows the user to set which log lines get a timestamp depending upon the level of the log.",
+  "doc_len": 150
+ },
+ "NCCL_COLLNET_ENABLE": {
+  "doc_line": 865,
+  "doc_summary": "Enable the use of the CollNet plugin.",
+  "doc_len": 50
+ },
+ "NCCL_COLLNET_NODE_THRESHOLD": {
+  "doc_line": 875,
+  "doc_summary": "A threshold for the number of nodes below which CollNet will not be enabled.",
+  "doc_len": 91
+ },
+ "NCCL_CTA_POLICY": {
+  "doc_line": 885,
+  "doc_summary": "The ``NCCL_CTA_POLICY`` variable allows the user to set the policy for the NCCL communicator.",
+  "doc_len": 133
+ },
+ "NCCL_NETDEVS_POLICY": {
+  "doc_line": 901,
+  "doc_summary": "The ``NCCL_NETDEVS_POLICY`` variable allows the user to set the policy for the assignment of network devices to the GPUs. For each GPU, NCCL detects automatically available network devices, taking into account their network bandwidth and the node topology.",
+  "doc_len": 270
+ },
+ "NCCL_MULTI_RANK_GPU_ENABLE": {
+  "doc_line": 918,
+  "doc_summary": "(since 2.30) (experimental)",
+  "doc_len": 1533
+ },
+ "NCCL_TOPO_FILE": {
+  "doc_line": 950,
+  "doc_summary": "Path to an XML file to load before detecting the topology. By default, NCCL will load ``/var/run/nvidia-topologyd/virtualTopology.xml`` if present.",
+  "doc_len": 160
+ },
+ "NCCL_TOPO_DUMP_FILE": {
+  "doc_line": 969,
+  "doc_summary": "Path to a file to dump the XML topology to after detection.",
+  "doc_len": 72
+ },
+ "NCCL_SET_THREAD_NAME": {
+  "doc_line": 985,
+  "doc_summary": "Give more meaningful names to NCCL CPU threads to ease debugging and analysis.",
+  "doc_len": 92
+ },
+ "NCCL_P2P_DISABLE": {
+  "doc_line": 1006,
+  "doc_summary": "The ``NCCL_P2P_DISABLE`` variable disables the peer to peer (P2P) transport, which uses CUDA direct access between GPUs, using NVLink or PCI.",
+  "doc_len": 141
+ },
+ "NCCL_P2P_LEVEL": {
+  "doc_line": 1017,
+  "doc_summary": "The ``NCCL_P2P_LEVEL`` variable allows the user to finely control when to use the peer to peer (P2P) transport between GPUs. The level defines the maximum distance between GPUs where NCCL will use the P2P transport. A short string representing the path type should be used to specify the topographical cutoff for using the P2P transport.",
+  "doc_len": 479
+ },
+ "NCCL_P2P_DIRECT_DISABLE": {
+  "doc_line": 1050,
+  "doc_summary": "The ``NCCL_P2P_DIRECT_DISABLE`` variable forbids NCCL to directly access user buffers through P2P between GPUs of the same process. This is useful when user buffers are allocated with APIs which do not automatically make them accessible to other GPUs managed by the same process and with P2P access.",
+  "doc_len": 299
+ },
+ "NCCL_SHM_DISABLE": {
+  "doc_line": 1058,
+  "doc_summary": "The ``NCCL_SHM_DISABLE`` variable disables the Shared Memory (SHM) transports. SHM is used between devices when peer-to-peer cannot happen, therefore, host memory is used. NCCL will use the network (i.e. InfiniBand or IP sockets) to communicate between the CPU sockets when SHM is disabled.",
+  "doc_len": 290
+ },
+ "NCCL_BUFFSIZE": {
+  "doc_line": 1066,
+  "doc_summary": "The ``NCCL_BUFFSIZE`` variable controls the size of the buffer used by NCCL when communicating data between pairs of GPUs.",
+  "doc_len": 268
+ },
+ "NCCL_NTHREADS": {
+  "doc_line": 1079,
+  "doc_summary": "The ``NCCL_NTHREADS`` variable sets the number of CUDA threads per CUDA block. NCCL will launch one CUDA block per communication channel.",
+  "doc_len": 335
+ },
+ "NCCL_MAX_NCHANNELS": {
+  "doc_line": 1093,
+  "doc_summary": "(NCCL_MAX_NRINGS since 2.0.5, NCCL_MAX_NCHANNELS since 2.5.0, deprecated in 2.17)",
+  "doc_len": 685
+ },
+ "NCCL_MIN_NCHANNELS": {
+  "doc_line": 1110,
+  "doc_summary": "(NCCL_MIN_NRINGS since 2.2.0, NCCL_MIN_NCHANNELS since 2.5.0, deprecated in 2.17)",
+  "doc_len": 969
+ },
+ "NCCL_CHECKS_DISABLE": {
+  "doc_line": 1133,
+  "doc_summary": "The ``NCCL_CHECKS_DISABLE`` variable can be used to disable argument checks on each collective call. Checks are useful during development but can increase the latency. They can be disabled to improve performance in production.",
+  "doc_len": 263
+ },
+ "NCCL_CHECK_POINTERS": {
+  "doc_line": 1145,
+  "doc_summary": "The ``NCCL_CHECK_POINTERS`` variable enables checking of the CUDA memory pointers on each collective call. Checks are useful during development but can increase the latency. Replaced by ``NCCL_CHECK_MODE=DEBUG_LOCAL`` and may be removed in future versions.",
+  "doc_len": 294
+ },
+ "NCCL_CHECK_MODE": {
+  "doc_line": 1159,
+  "doc_summary": "The ``NCCL_CHECK_MODE`` variable controls the mode of checking the input arguments.",
+  "doc_len": 99
+ },
+ "NCCL_LAUNCH_MODE": {
+  "doc_line": 1173,
+  "doc_summary": "The ``NCCL_LAUNCH_MODE`` variable controls how NCCL launches CUDA kernels.",
+  "doc_len": 89
+ },
+ "NCCL_IB_DISABLE": {
+  "doc_line": 1186,
+  "doc_summary": "The ``NCCL_IB_DISABLE`` variable prevents the IB/RoCE transport from being used by NCCL. On Windows, the same variable also disables the NetworkDirect transport. NCCL will instead fall back to another available transport such as IP sockets.",
+  "doc_len": 240
+ },
+ "NCCL_IB_AR_THRESHOLD": {
+  "doc_line": 1197,
+  "doc_summary": "Threshold above which we send InfiniBand data in a separate message which can leverage adaptive routing.",
+  "doc_len": 117
+ },
+ "NCCL_IB_OOO_RQ": {
+  "doc_line": 1210,
+  "doc_summary": "Allowing Receive WRs on the receiver side of the QP to be consumed out-of-order.",
+  "doc_len": 94
+ },
+ "NCCL_IB_QPS_PER_CONNECTION": {
+  "doc_line": 1221,
+  "doc_summary": "Number of IB queue pairs to use for each connection between two ranks. This can be useful on multi-level fabrics which need multiple queue pairs to have good routing entropy. See ``NCCL_IB_SPLIT_DATA_ON_QPS`` for different ways to split data on multiple QPs, as it can affect performance. NetworkDirect reuses this variable as the QP count per physical adapter in a connection.",
+  "doc_len": 391
+ },
+ "NCCL_IB_SPLIT_DATA_ON_QPS": {
+  "doc_line": 1234,
+  "doc_summary": "This parameter controls how we use the queue pairs when we create more than one. Set to 1 (split mode), each message will be split evenly on each queue pair. This may cause a visible latency degradation if many QPs are used. Set to 0 (round-robin mode), queue pairs will be used in round-robin mode for each message we send. Operations which do not send multiple messages will not use all QPs.",
+  "doc_len": 407
+ },
+ "NCCL_IB_CUDA_SUPPORT": {
+  "doc_line": 1246,
+  "doc_summary": "(removed in 2.4.0, see NCCL_NET_GDR_LEVEL)",
+  "doc_len": 300
+ },
+ "NCCL_IB_PCI_RELAXED_ORDERING": {
+  "doc_line": 1260,
+  "doc_summary": "Enable the use of Relaxed Ordering for the IB Verbs transport. Relaxed Ordering can greatly help the performance of InfiniBand networks in virtualized environments.",
+  "doc_len": 178
+ },
+ "NCCL_IB_ADAPTIVE_ROUTING": {
+  "doc_line": 1270,
+  "doc_summary": "Enable the use of Adaptive Routing capable data transfers for the IB Verbs transport. Adaptive routing can improve the performance of communications at scale. A system defined Adaptive Routing enabled SL has to be selected accordingly (cf. ``NCCL_IB_SL``).",
+  "doc_len": 270
+ },
+ "NCCL_IB_ECE_ENABLE": {
+  "doc_line": 1280,
+  "doc_summary": "Enable the use of Enhanced Connection Establishment (ECE) on IB/RoCE Verbs networks. ECE can be used to enable advanced networking features such as Congestion Control, Adaptive Routing and Selective Repeat. Note: These parameters are not interpreted or controlled by NCCL and are passed through directly to the HCAs via the ECE mechanism.",
+  "doc_len": 352
+ },
+ "NCCL_MEM_SYNC_DOMAIN": {
+  "doc_line": 1295,
+  "doc_summary": "Sets the default Memory Sync Domain for NCCL kernels (CUDA 12.0 & sm90 and later). Memory Sync Domains can help eliminate interference between the NCCL kernels and the application compute kernels, when they use different domains.",
+  "doc_len": 243
+ },
+ "NCCL_CUMEM_ENABLE": {
+  "doc_line": 1307,
+  "doc_summary": "Use CUDA ``cuMem*`` functions to allocate memory in NCCL.",
+  "doc_len": 71
+ },
+ "NCCL_CUMEM_HOST_ENABLE": {
+  "doc_line": 1317,
+  "doc_summary": "Use CUDA ``cuMem*`` functions to allocate host memory in NCCL. See :ref:`cuMem_host_allocations` for more information.",
+  "doc_len": 132
+ },
+ "NCCL_NET_GDR_C2C": {
+  "doc_line": 1360,
+  "doc_summary": "The ``NCCL_NET_GDR_C2C`` variable enables GPU Direct RDMA when sending data via a NIC attached to a CPU (i.e. distance PHB) where the CPU is connected to the GPU via a C2C interconnect. This effectively overrides the ``NCCL_NET_GDR_LEVEL`` setting for this particular NIC.",
+  "doc_len": 286
+ },
+ "NCCL_NET_GDR_READ": {
+  "doc_line": 1372,
+  "doc_summary": "The ``NCCL_NET_GDR_READ`` variable enables GPU Direct RDMA when sending data as long as the GPU-NIC distance is within the distance specified by ``NCCL_NET_GDR_LEVEL``. Before 2.4.2, GDR read is disabled by default, i.e. when sending data, the data is first stored in CPU memory, then goes to the InfiniBand card. Since 2.4.2, GDR read is enabled by default for NVLink-based platforms.",
+  "doc_len": 537
+ },
+ "NCCL_GDRCOPY_ENABLE": {
+  "doc_line": 1384,
+  "doc_summary": "The ``NCCL_GDRCOPY_ENABLE`` variable enables GDRCopy support for CPU-accessible CUDA memory used by NCCL internal control structures.",
+  "doc_len": 344
+ },
+ "NCCL_GDRCOPY_FIFO_ENABLE": {
+  "doc_line": 1394,
+  "doc_summary": "The ``NCCL_GDRCOPY_FIFO_ENABLE`` variable controls whether the communicator work FIFO is allocated in GDRCopy-mapped CUDA memory when GDRCopy support is enabled.",
+  "doc_len": 235
+ },
+ "NCCL_GDRCOPY_SYNC_ENABLE": {
+  "doc_line": 1404,
+  "doc_summary": "The ``NCCL_GDRCOPY_SYNC_ENABLE`` variable controls whether NCCL uses GDRCopy-mapped CUDA memory for network proxy synchronization words such as connection head and tail pointers.",
+  "doc_len": 511
+ },
+ "NCCL_GDRCOPY_FLUSH_ENABLE": {
+  "doc_line": 1414,
+  "doc_summary": "The ``NCCL_GDRCOPY_FLUSH_ENABLE`` variable controls whether NCCL uses a GDRCopy-mapped CUDA memory read as the receive-side GDRDMA visibility flush.",
+  "doc_len": 357
+ },
+ "NCCL_NET_SHARED_BUFFERS": {
+  "doc_line": 1424,
+  "doc_summary": "Allows the usage of shared buffers for inter-node point-to-point communication. This will use a single large pool for all remote peers, having a constant memory usage instead of increasing linearly with the number of remote peers.",
+  "doc_len": 243
+ },
+ "NCCL_NET_SHARED_COMMS": {
+  "doc_line": 1437,
+  "doc_summary": "Reuse the same connections in the context of PXN. This allows for message aggregation but can also decrease the entropy of network packets.",
+  "doc_len": 153
+ },
+ "NCCL_IGNORE_NET_MISMATCH": {
+  "doc_line": 1449,
+  "doc_summary": "The ``NCCL_IGNORE_NET_MISMATCH`` variable controls whether NCCL should fail initialization when it detects mismatched Net (network) device counts across ranks. By default, NCCL will ignore Net device count mismatches, but setting this to 0 will cause NCCL to fail initialization if some ranks have access to fewer Net devices than others.",
+  "doc_len": 352
+ },
+ "NCCL_IGNORE_COLLNET_MISMATCH": {
+  "doc_line": 1459,
+  "doc_summary": "The ``NCCL_IGNORE_COLLNET_MISMATCH`` variable controls whether NCCL should fail initialization when it detects mismatched CollNet (collective network) device counts across ranks. By default, NCCL will fail with a system error if some ranks have access to fewer CollNet devices than others, as this typically indicates a misconfiguration that can lead to failures.",
+  "doc_len": 377
+ },
+ "NCCL_SINGLE_RING_THRESHOLD": {
+  "doc_line": 1469,
+  "doc_summary": "The ``NCCL_SINGLE_RING_THRESHOLD`` variable sets the limit under which NCCL will only use one ring. This will limit bandwidth but improve latency.",
+  "doc_len": 175
+ },
+ "NCCL_LL_THRESHOLD": {
+  "doc_line": 1482,
+  "doc_summary": "The ``NCCL_LL_THRESHOLD`` variable sets the size limit under which NCCL uses low-latency algorithms.",
+  "doc_len": 129
+ },
+ "NCCL_TREE_THRESHOLD": {
+  "doc_line": 1494,
+  "doc_summary": "The ``NCCL_TREE_THRESHOLD`` variable sets the size limit under which NCCL uses tree algorithms instead of rings.",
+  "doc_len": 141
+ },
+ "NCCL_ALGO": {
+  "doc_line": 1508,
+  "doc_summary": "The ``NCCL_ALGO`` variable defines which algorithms NCCL will use.",
+  "doc_len": 79
+ },
+ "NCCL_PROTO": {
+  "doc_line": 1574,
+  "doc_summary": "The ``NCCL_PROTO`` variable defines which protocol(s) NCCL will be allowed to use.",
+  "doc_len": 328
+ },
+ "NCCL_NVB_DISABLE": {
+  "doc_line": 1600,
+  "doc_summary": "Disable intra-node communication through NVLink via an intermediate GPU.",
+  "doc_len": 86
+ },
+ "NCCL_PXN_DISABLE": {
+  "doc_line": 1610,
+  "doc_summary": "Disable inter-node communication using a non-local NIC, using NVLink and an intermediate GPU.",
+  "doc_len": 107
+ },
+ "NCCL_P2P_PXN_LEVEL": {
+  "doc_line": 1621,
+  "doc_summary": "Control in which cases PXN is used for send/receive operations.",
+  "doc_len": 77
+ },
+ "NCCL_PXN_C2C": {
+  "doc_line": 1635,
+  "doc_summary": "Allow NCCL to use the PXN mechanism if the peer GPU is connected through C2C + PCIe to the targeted NIC.",
+  "doc_len": 118
+ },
+ "NCCL_RUNTIME_CONNECT": {
+  "doc_line": 1645,
+  "doc_summary": "Dynamically connect peers during runtime (e.g., calling :c:func:`ncclAllReduce`) instead of init stage.",
+  "doc_len": 117
+ },
+ "NCCL_GRAPH_REGISTER": {
+  "doc_line": 1657,
+  "doc_summary": "Enable user buffer registration when NCCL calls are captured by CUDA Graphs.",
+  "doc_len": 638
+ },
+ "NCCL_LOCAL_REGISTER": {
+  "doc_line": 1678,
+  "doc_summary": "Enable user local buffer registration when users explicitly call :c:func:`ncclCommRegister`.",
+  "doc_len": 106
+ },
+ "NCCL_LEGACY_CUDA_REGISTER": {
+  "doc_line": 1688,
+  "doc_summary": "Cuda buffers allocated through ``cudaMalloc`` (and related memory allocators) are legacy buffers. Registering legacy buffer can cause implicit synchronization, which is unsafe and can possibly cause a hang for NCCL. NCCL disables legacy buffer registration by default, and users should move to ``cuMem``-based memory allocators for buffer registration.",
+  "doc_len": 366
+ },
+ "NCCL_WIN_ENABLE": {
+  "doc_line": 1701,
+  "doc_summary": "Enable window memory registration.",
+  "doc_len": 48
+ },
+ "NCCL_SET_STACK_SIZE": {
+  "doc_line": 1711,
+  "doc_summary": "Set CUDA kernel stack size to the maximum stack size amongst all NCCL kernels.",
+  "doc_len": 212
+ },
+ "NCCL_GRAPH_MIXING_SUPPORT": {
+  "doc_line": 1725,
+  "doc_summary": "Enable/disable support for multiple outstanding NCCL calls from parallel CUDA graphs or a CUDA graph and non-captured NCCL calls. NCCL calls are considered outstanding starting from their host-side launch (e.g., a call to :c:func:`ncclAllReduce` for non-captured calls or ``cudaGraphLaunch()`` for captured calls) and ending when the device kernel execution completes. With graph mixing support disabled, the following u",
+  "doc_len": 1022
+ },
+ "NCCL_GRAPH_STREAM_ORDERING": {
+  "doc_line": 1743,
+  "doc_summary": "Allow applications to disable NCCL's internal serialization of communication kernels during CUDA graph capture, as a performance optimization for capture-heavy workloads (for example, frameworks that re-capture graphs frequently or that wrap each collective in its own CUDA subgraph). This setting has no effect outside of CUDA graph capture.",
+  "doc_len": 3169
+ },
+ "NCCL_RMA_EAGER_INIT": {
+  "doc_line": 1810,
+  "doc_summary": "Controls when the collective one-sided RMA signal setup is initialized. When set to 0 (default), it is initialized at the first :c:func:`ncclCommWindowRegister`. Set to 1 to initialize it at communicator-init time instead; this is required if the communicator issues :c:func:`ncclSignal` or :c:func:`ncclWaitSignal` without first registering a window, which otherwise returns ``ncclInvalidUsage``.",
+  "doc_len": 592
+ },
+ "NCCL_DMABUF_ENABLE": {
+  "doc_line": 1827,
+  "doc_summary": "Enable GPU Direct RDMA buffer registration using the Linux dma-buf subsystem.",
+  "doc_len": 221
+ },
+ "NCCL_P2P_NET_CHUNKSIZE": {
+  "doc_line": 1839,
+  "doc_summary": "The ``NCCL_P2P_NET_CHUNKSIZE`` controls the size of messages sent through the network for :c:func:`ncclSend`/:c:func:`ncclRecv` operations.",
+  "doc_len": 153
+ },
+ "NCCL_P2P_LL_THRESHOLD": {
+  "doc_line": 1851,
+  "doc_summary": "The ``NCCL_P2P_LL_THRESHOLD`` is the per-channel message size threshold that NCCL uses when selecting the LL protocol for P2P operations. The effective cutoff depends on the number of P2P channels considered by the protocol selector. The cutoff selects LL for eligible transfers at or below it, but it is not a strict upper bound: larger transfers may still use LL when they fit in one LL data step across the selected P",
+  "doc_len": 615
+ },
+ "NCCL_ALLOC_P2P_NET_LL_BUFFERS": {
+  "doc_line": 1866,
+  "doc_summary": "``NCCL_ALLOC_P2P_NET_LL_BUFFERS`` instructs communicators to allocate dedicated LL buffers for all P2P network connections. This enables all ranks to use the LL protocol for latency-bound send and receive operations below ``NCCL_P2P_LL_THRESHOLD`` sizes. Intranode P2P transfers always have dedicated LL buffers allocated. If running all-to-all workloads with high numbers of ranks, this will result in a high scaling me",
+  "doc_len": 448
+ },
+ "NCCL_COMM_BLOCKING": {
+  "doc_line": 1877,
+  "doc_summary": "The ``NCCL_COMM_BLOCKING`` variable controls whether NCCL calls are allowed to block or not. This includes all calls to NCCL, including init/finalize functions, as well as communication functions which may also block due to the lazy initialization of connections for send/receive calls. Setting this environment variable will override the ``blocking`` configuration in all communicators (see :ref:`ncclconfig`); if not s",
+  "doc_len": 570
+ },
+ "NCCL_CGA_CLUSTER_SIZE": {
+  "doc_line": 1889,
+  "doc_summary": "Set CUDA Cooperative Group Array (CGA) cluster size. On sm90 and later we have an extra level of hierarchy where we can group together several blocks within the Grid, called Thread Block Clusters. Setting this to non-zero will cause NCCL to launch the communication kernels with the Cluster Dimension attribute set accordingly. Setting this environment variable will override the ``cgaClusterSize`` configuration in all ",
+  "doc_len": 631
+ },
+ "NCCL_MAX_CTAS": {
+  "doc_line": 1906,
+  "doc_summary": "Set the maximum number of CTAs that NCCL should use. Setting this environment variable will override the ``maxCTAs`` configuration in all communicators (see the configuration; if not passing configuration, NCCL will automatically choose the best value.",
+  "doc_len": 1039
+ },
+ "NCCL_MIN_CTAS": {
+  "doc_line": 1936,
+  "doc_summary": "Set the minimum number of CTAs that NCCL should use. Setting this environment variable will override the ``minCTAs`` configuration in all communicators (see the configuration; if not passing configuration, NCCL will automatically choose the best value.",
+  "doc_len": 1125
+ },
+ "NCCL_NVLS_ENABLE": {
+  "doc_line": 1967,
+  "doc_summary": "Enable the use of NVLink SHARP (NVLS). NVLink SHARP is available in third-generation NVSwitch systems (NVLink4) with Hopper and later GPU architectures, allowing collectives such as ``ncclAllReduce`` to be offloaded to the NVSwitch domain. The default value is 2.",
+  "doc_len": 277
+ },
+ "NCCL_IB_MERGE_NICS": {
+  "doc_line": 1983,
+  "doc_summary": "Enable NCCL to combine dual-port IB NICs into a single logical network device. This allows NCCL to more easily aggregate dual-port NIC bandwidth.",
+  "doc_len": 159
+ },
+ "NCCL_NET_MERGE_POLICY": {
+  "doc_line": 1993,
+  "doc_summary": "Controls how NCCL merges physical HCAs into a virtual HCA. The policy works on top of the existing topological distance-based fusion (see NCCL_NET_MERGE_LEVEL); it does not replace the existing distance logic, but can further constrain which candidates are eligible to be merged.",
+  "doc_len": 528
+ },
+ "NCCL_MNNVL_ENABLE": {
+  "doc_line": 2007,
+  "doc_summary": "Enable NCCL to use Multi-Node NVLink (MNNVL) when available. If the system or driver are not Multi-Node NVLink capable then MNNVL will automatically be disabled. This feature also requires NCCL CUMEM support (``NCCL_CUMEM_ENABLE``) to be enabled. MNNVL requires a fully configured and operational IMEX domain for all the nodes that form the NVLink domain. See the CUDA documentation for more details on IMEX domains.",
+  "doc_len": 430
+ },
+ "NCCL_MNNVL_UUID": {
+  "doc_line": 2022,
+  "doc_summary": "Can be used to set the Multi-Node NVLink (MNNVL) UUID to a user defined value. The supplied value will be assigned to both the upper and lower 64-bit words of the 128-bit UUID. Normally the MNNVL UUID is assigned by the Fabric Manager, and it should not need to be overridden.",
+  "doc_len": 289
+ },
+ "NCCL_MNNVL_CLIQUE_ID": {
+  "doc_line": 2031,
+  "doc_summary": "Can be used to set the Multi-Node NVLink (MNNVL) Clique Id to a user defined value. Normally the Clique Id is assigned by the Fabric Manager, but this environment variable can be used to \"soft\" partition MNNVL jobs. i.e. NCCL will only treat ranks with the same <UUID,CLIQUE_ID> as being part of the same NVLink domain.",
+  "doc_len": 332
+ },
+ "NCCL_RAS_ENABLE": {
+  "doc_line": 2042,
+  "doc_summary": "Enable NCCL's reliability, availability, and serviceability (RAS) subsystem, which can be used to query the health of NCCL jobs during execution (see :doc:`troubleshooting/ras`).",
+  "doc_len": 192
+ },
+ "NCCL_RAS_ADDR": {
+  "doc_line": 2055,
+  "doc_summary": "Specify the IP address and port number of a socket that the RAS subsystem will listen on for client connections. RAS can share this socket between multiple processes but that would not be desirable if multiple independent NCCL jobs share a single node (and if those jobs belong to different users, the OS will not allow the socket to be shared). In such cases, each job should be started with a different value (e.g., ``",
+  "doc_len": 845
+ },
+ "NCCL_RAS_TIMEOUT_FACTOR": {
+  "doc_line": 2074,
+  "doc_summary": "Specify the multiplier factor to apply to all the timeouts of the RAS subsystem. RAS relies on multiple timeouts, ranging from 5 to 60 seconds, to determine the state of the application and to maintain its internal communication, with complex interdependencies between different timeouts. This variable can be used to scale all these timeouts in a safe, consistent manner. Values greater than 1 increase the timeouts; e.",
+  "doc_len": 719
+ },
+ "NCCL_RUN_RAS_DIAGNOSTICS": {
+  "doc_line": 2092,
+  "doc_summary": "Run the passive RAS diagnostics automatically at each communicator initialization. The diagnostics collect and compare system information across ranks without exercising NCCL data paths, and print a report whose lines are prefixed with ``NCCL DIAG`` (see :ref:`ras_diagnostics`). This variable only controls the automatic init-time trigger; RAS diagnostics can still be requested on demand through the ``ncclras`` client",
+  "doc_len": 633
+ },
+ "NCCL_RUN_DIAGNOSTICS": {
+  "doc_line": 2109,
+  "doc_summary": "Run the active diagnostics synchronously during communicator initialization, before the application can issue operations on the communicator. Active diagnostics exercise the actual communication paths between GPUs (e.g., the P2P check and, across hosts, the network bandwidth check) and report the results in ``NCCL DIAG`` lines on the standard output of the process hosting rank 0 of the communicator (see :doc:`trouble",
+  "doc_len": 660
+ },
+ "NCCL_LAUNCH_ORDER_IMPLICIT": {
+  "doc_line": 2126,
+  "doc_summary": "Implicitly order NCCL operations from different communicators on the same device using the host program order. This ensures the operations will not deadlock. When the CUDA runtime and driver are 12.3+, overlapped execution is permitted. On older CUDA versions the operations will be serialized.",
+  "doc_len": 552
+ },
+ "NCCL_LAUNCH_RACE_FATAL": {
+  "doc_line": 2141,
+  "doc_summary": "Attempt to catch host threads racing to launch to the same device and if so return a fatal error. Such a race would violate the determinacy of the program order relied upon by NCCL_LAUNCH_ORDER_IMPLICIT.",
+  "doc_len": 217
+ },
+ "NCCL_IPC_USE_ABSTRACT_SOCKET": {
+  "doc_line": 2152,
+  "doc_summary": "Use the Linux Abstract Socket mechanism when creating Unix Domain Sockets (UDS) for intra-node CUDA IPC handle exchange. This is enabled by default, but having it enabled can prevent intra-node GPU communication when using multiple containers in certain situations (e.g. different network namespaces).",
+  "doc_len": 315
+ },
+ "NCCL_SYM_GIN_KERNELS_ENABLE": {
+  "doc_line": 2165,
+  "doc_summary": "Enable use of symmetric kernels that use GIN for network communication.",
+  "doc_len": 87
+ }
+}

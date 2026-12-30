@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCCL 全景源码课 · 一次 AllReduce 从 API 到 GPU 的 18 步</title>
+<meta name="description" content="面向初学者的 NCCL（v2.32.7）集合通信源码导读：全景架构图、一次 AllReduce 从 ncclAllReduce 到 GPU 环上的 18 步动画（含小消息快路径）、初始化与配置系统、拓扑与调优、计划与入队、传输层与 proxy、设备端执行引擎与 LL/LL128/SIMPLE 协议、NVLS/SHARP/对称内核/CE 高性能路径、资源控制与可观测性、参数手册与自检清单。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🔗</text></svg>">
+</head>
+<body>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <a class="home" href="/" title="返回站点首页">← COOLMSF</a>
+      <div class="kicker">course / nccl</div>
+      <h1>NCCL 全景源码课</h1>
+      <div class="ver">v2.32.7 · 2026-11-23</div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="btn menu-btn" id="menuBtn" aria-label="打开目录">☰</button>
+      <div class="crumb" id="crumb"><b>全景与读法</b></div>
+      <button class="btn" id="themeBtn" title="切换深浅色">◐ 深色</button>
+    </div>
+
+    <div class="wrap">
+      <section class="page active" id="p0"></section>
+      <section class="page" id="m1"></section>
+      <section class="page" id="m2"></section>
+      <section class="page" id="m3"></section>
+      <section class="page" id="m4"></section>
+      <section class="page" id="m5"></section>
+      <section class="page" id="m6"></section>
+      <section class="page" id="m7"></section>
+      <section class="page" id="m8"></section>
+      <section class="page" id="m9"></section>
+      <section class="page" id="m10"></section>
+      <section class="page" id="p11"></section>
+      <section class="page" id="p12"></section>
+      <section class="page" id="p13"></section>
+      <section class="page" id="p14"></section>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
