@@ -125,8 +125,8 @@
     s += node(246, 42, 190, 46, "compile() → 编译后的图", "CompiledStateGraph（Pregel 子类）", "m1");
     s += node(24, 112, 190, 46, "Pregel.stream 循环", "while loop.tick(): runner.tick()", "m2");
     s += node(246, 112, 190, 46, "PregelLoop.tick / after_tick", "计划 → 归并写入 → 存档", "m2");
-    s += node(24, 184, 190, 46, "Channels 通道", "LastValue / reducer / Delta", "m5");
-    s += node(246, 184, 190, 46, "PregelRunner + Executor", "线程池 / asyncio + Semaphore", "m5");
+    s += node(24, 184, 190, 46, "Channels 通道", "LastValue · reducer · Delta", "m5");
+    s += node(246, 184, 190, 46, "PregelRunner + Executor", "线程池 / asyncio 信号量", "m5");
     s += `<path class="arrow" d="M214 65 H244" marker-end="url(#ah)"/><path class="arrow" d="M214 135 H244" marker-end="url(#ah)"/><path class="arrow" d="M214 207 H244" marker-end="url(#ah)"/>`;
     s += `<path class="arrow" d="M119 88 V110" marker-end="url(#ah)"/><path class="arrow" d="M341 158 V182" marker-end="url(#ah)"/>`;
     // 区域 2：桥与 MCP 客户端
