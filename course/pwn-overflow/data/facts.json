@@ -1,0 +1,2107 @@
+{
+ "generatedAt": "2026-12-31T01:58:00+00:00",
+ "sources": {
+  "glibc-2.35": {
+   "url": "https://github.com/bminor/glibc",
+   "ref": "glibc-2.35",
+   "kind": "tag tarball (codeload.github.com/bminor/glibc)",
+   "date": "2022-02-03"
+  },
+  "glibc-2.31": {
+   "url": "https://github.com/bminor/glibc",
+   "ref": "glibc-2.31",
+   "kind": "tag tarball (codeload.github.com/bminor/glibc)",
+   "date": "2020-02-01"
+  },
+  "how2heap": {
+   "url": "https://github.com/shellphish/how2heap",
+   "commit": "0205b88e1da730f582de259f59638b10da4956e7",
+   "date": "2026-11-15T21:05:10-07:00",
+   "ref": "master snapshot"
+  },
+  "course": {
+   "url": "https://coolmsf.github.io/course/pwn-overflow/",
+   "ref": "本课程 labs/"
+  }
+ },
+ "structs": {
+  "glibc-2.35:malloc_chunk": {
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "name": "malloc_chunk",
+   "loc": "glibc-2.35/malloc/malloc.c:1153",
+   "declLine": 1153,
+   "startLine": 1153,
+   "endLine": 1164,
+   "fields": [
+    {
+     "name": "mchunk_prev_size",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1155,
+     "comment": "Size of previous chunk (if free).",
+     "cond": "",
+     "offset": 0,
+     "size": 8
+    },
+    {
+     "name": "mchunk_size",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1156,
+     "comment": "Size in bytes, including overhead.",
+     "cond": "",
+     "offset": 8,
+     "size": 8
+    },
+    {
+     "name": "fd",
+     "type": "struct malloc_chunk*",
+     "array": "",
+     "line": 1158,
+     "comment": "double links -- used only if free.",
+     "cond": "",
+     "offset": 16,
+     "size": 8
+    },
+    {
+     "name": "bk",
+     "type": "struct malloc_chunk*",
+     "array": "",
+     "line": 1159,
+     "comment": "",
+     "cond": "",
+     "offset": 24,
+     "size": 8
+    },
+    {
+     "name": "fd_nextsize",
+     "type": "struct malloc_chunk*",
+     "array": "",
+     "line": 1162,
+     "comment": "double links -- used only if free.",
+     "cond": "",
+     "offset": 32,
+     "size": 8
+    },
+    {
+     "name": "bk_nextsize",
+     "type": "struct malloc_chunk*",
+     "array": "",
+     "line": 1163,
+     "comment": "",
+     "cond": "",
+     "offset": 40,
+     "size": 8
+    }
+   ],
+   "size": 48,
+   "layoutBasis": "x86-64 LP64：指针与 INTERNAL_SIZE_T 为 8 字节，int 4 字节，uint16_t 2 字节；按字段顺序对齐计算"
+  },
+  "glibc-2.35:malloc_state": {
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "name": "malloc_state",
+   "loc": "glibc-2.35/malloc/malloc.c:1830",
+   "declLine": 1830,
+   "startLine": 1831,
+   "endLine": 1872,
+   "fields": [
+    {
+     "name": "mutex",
+     "type": "__libc_lock_define (, mutex)",
+     "array": "",
+     "line": 1833,
+     "comment": "",
+     "cond": "",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "flags",
+     "type": "int",
+     "array": "",
+     "line": 1836,
+     "comment": "",
+     "cond": "",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "have_fastchunks",
+     "type": "int",
+     "array": "",
+     "line": 1840,
+     "comment": "",
+     "cond": "",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "fastbinsY",
+     "type": "mfastbinptr",
+     "array": "[NFASTBINS]",
+     "line": 1843,
+     "comment": "",
+     "cond": "",
+     "offset": 16,
+     "size": 80
+    },
+    {
+     "name": "top",
+     "type": "mchunkptr",
+     "array": "",
+     "line": 1846,
+     "comment": "",
+     "cond": "",
+     "offset": 96,
+     "size": 8
+    },
+    {
+     "name": "last_remainder",
+     "type": "mchunkptr",
+     "array": "",
+     "line": 1849,
+     "comment": "",
+     "cond": "",
+     "offset": 104,
+     "size": 8
+    },
+    {
+     "name": "bins",
+     "type": "mchunkptr",
+     "array": "[NBINS * 2 - 2]",
+     "line": 1852,
+     "comment": "",
+     "cond": "",
+     "offset": 112,
+     "size": 2032
+    },
+    {
+     "name": "binmap",
+     "type": "unsigned int",
+     "array": "[BINMAPSIZE]",
+     "line": 1855,
+     "comment": "",
+     "cond": "",
+     "offset": 2144,
+     "size": 16
+    },
+    {
+     "name": "next",
+     "type": "struct malloc_state *",
+     "array": "",
+     "line": 1858,
+     "comment": "",
+     "cond": "",
+     "offset": 2160,
+     "size": 8
+    },
+    {
+     "name": "next_free",
+     "type": "struct malloc_state *",
+     "array": "",
+     "line": 1862,
+     "comment": "",
+     "cond": "",
+     "offset": 2168,
+     "size": 8
+    },
+    {
+     "name": "attached_threads",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1867,
+     "comment": "",
+     "cond": "",
+     "offset": 2176,
+     "size": 8
+    },
+    {
+     "name": "system_mem",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1870,
+     "comment": "",
+     "cond": "",
+     "offset": 2184,
+     "size": 8
+    },
+    {
+     "name": "max_system_mem",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1871,
+     "comment": "",
+     "cond": "",
+     "offset": 2192,
+     "size": 8
+    }
+   ],
+   "size": 2200,
+   "layoutBasis": "x86-64 LP64：指针与 INTERNAL_SIZE_T 为 8 字节，int 4 字节，uint16_t 2 字节；按字段顺序对齐计算"
+  },
+  "glibc-2.35:malloc_par": {
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "name": "malloc_par",
+   "loc": "glibc-2.35/malloc/malloc.c:1874",
+   "declLine": 1874,
+   "startLine": 1875,
+   "endLine": 1918,
+   "fields": [
+    {
+     "name": "trim_threshold",
+     "type": "unsigned long",
+     "array": "",
+     "line": 1877,
+     "comment": "",
+     "cond": "",
+     "offset": 0,
+     "size": 8
+    },
+    {
+     "name": "top_pad",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1878,
+     "comment": "",
+     "cond": "",
+     "offset": 8,
+     "size": 8
+    },
+    {
+     "name": "mmap_threshold",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1879,
+     "comment": "",
+     "cond": "",
+     "offset": 16,
+     "size": 8
+    },
+    {
+     "name": "arena_test",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1880,
+     "comment": "",
+     "cond": "",
+     "offset": 24,
+     "size": 8
+    },
+    {
+     "name": "arena_max",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1881,
+     "comment": "",
+     "cond": "",
+     "offset": 32,
+     "size": 8
+    },
+    {
+     "name": "thp_pagesize",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1885,
+     "comment": "",
+     "cond": "if HAVE_TUNABLES",
+     "offset": 40,
+     "size": 8
+    },
+    {
+     "name": "hp_pagesize",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1888,
+     "comment": "",
+     "cond": "if HAVE_TUNABLES",
+     "offset": 48,
+     "size": 8
+    },
+    {
+     "name": "hp_flags",
+     "type": "int",
+     "array": "",
+     "line": 1889,
+     "comment": "",
+     "cond": "if HAVE_TUNABLES",
+     "offset": 56,
+     "size": 4
+    },
+    {
+     "name": "n_mmaps",
+     "type": "int",
+     "array": "",
+     "line": 1893,
+     "comment": "",
+     "cond": "",
+     "offset": 60,
+     "size": 4
+    },
+    {
+     "name": "n_mmaps_max",
+     "type": "int",
+     "array": "",
+     "line": 1894,
+     "comment": "",
+     "cond": "",
+     "offset": 64,
+     "size": 4
+    },
+    {
+     "name": "max_n_mmaps",
+     "type": "int",
+     "array": "",
+     "line": 1895,
+     "comment": "",
+     "cond": "",
+     "offset": 68,
+     "size": 4
+    },
+    {
+     "name": "no_dyn_threshold",
+     "type": "int",
+     "array": "",
+     "line": 1899,
+     "comment": "",
+     "cond": "",
+     "offset": 72,
+     "size": 4
+    },
+    {
+     "name": "mmapped_mem",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1902,
+     "comment": "",
+     "cond": "",
+     "offset": 80,
+     "size": 8
+    },
+    {
+     "name": "max_mmapped_mem",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1903,
+     "comment": "",
+     "cond": "",
+     "offset": 88,
+     "size": 8
+    },
+    {
+     "name": "sbrk_base",
+     "type": "char *",
+     "array": "",
+     "line": 1906,
+     "comment": "",
+     "cond": "",
+     "offset": 96,
+     "size": 8
+    },
+    {
+     "name": "tcache_bins",
+     "type": "size_t",
+     "array": "",
+     "line": 1910,
+     "comment": "",
+     "cond": "if USE_TCACHE",
+     "offset": 104,
+     "size": 8
+    },
+    {
+     "name": "tcache_max_bytes",
+     "type": "size_t",
+     "array": "",
+     "line": 1911,
+     "comment": "",
+     "cond": "if USE_TCACHE",
+     "offset": 112,
+     "size": 8
+    },
+    {
+     "name": "tcache_count",
+     "type": "size_t",
+     "array": "",
+     "line": 1913,
+     "comment": "",
+     "cond": "if USE_TCACHE",
+     "offset": 120,
+     "size": 8
+    },
+    {
+     "name": "tcache_unsorted_limit",
+     "type": "size_t",
+     "array": "",
+     "line": 1916,
+     "comment": "",
+     "cond": "if USE_TCACHE",
+     "offset": 128,
+     "size": 8
+    }
+   ],
+   "size": 136,
+   "layoutBasis": "x86-64 LP64：指针与 INTERNAL_SIZE_T 为 8 字节，int 4 字节，uint16_t 2 字节；按字段顺序对齐计算"
+  },
+  "glibc-2.35:tcache_entry": {
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "name": "tcache_entry",
+   "loc": "glibc-2.35/malloc/malloc.c:3126",
+   "declLine": 3126,
+   "startLine": 3127,
+   "endLine": 3131,
+   "fields": [
+    {
+     "name": "next",
+     "type": "struct tcache_entry *",
+     "array": "",
+     "line": 3128,
+     "comment": "",
+     "cond": "",
+     "offset": 0,
+     "size": 8
+    },
+    {
+     "name": "key",
+     "type": "uintptr_t",
+     "array": "",
+     "line": 3130,
+     "comment": "",
+     "cond": "",
+     "offset": 8,
+     "size": 8
+    }
+   ],
+   "size": 16,
+   "layoutBasis": "x86-64 LP64：指针与 INTERNAL_SIZE_T 为 8 字节，int 4 字节，uint16_t 2 字节；按字段顺序对齐计算"
+  },
+  "glibc-2.35:tcache_perthread_struct": {
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "name": "tcache_perthread_struct",
+   "loc": "glibc-2.35/malloc/malloc.c:3138",
+   "declLine": 3138,
+   "startLine": 3139,
+   "endLine": 3142,
+   "fields": [
+    {
+     "name": "counts",
+     "type": "uint16_t",
+     "array": "[TCACHE_MAX_BINS]",
+     "line": 3140,
+     "comment": "",
+     "cond": "",
+     "offset": 0,
+     "size": 128
+    },
+    {
+     "name": "entries",
+     "type": "tcache_entry *",
+     "array": "[TCACHE_MAX_BINS]",
+     "line": 3141,
+     "comment": "",
+     "cond": "",
+     "offset": 128,
+     "size": 512
+    }
+   ],
+   "size": 640,
+   "layoutBasis": "x86-64 LP64：指针与 INTERNAL_SIZE_T 为 8 字节，int 4 字节，uint16_t 2 字节；按字段顺序对齐计算"
+  },
+  "glibc-2.31:malloc_chunk": {
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "name": "malloc_chunk",
+   "loc": "glibc-2.31/malloc/malloc.c:1048",
+   "declLine": 1048,
+   "startLine": 1048,
+   "endLine": 1059,
+   "fields": [
+    {
+     "name": "mchunk_prev_size",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1050,
+     "comment": "Size of previous chunk (if free).",
+     "cond": "",
+     "offset": 0,
+     "size": 8
+    },
+    {
+     "name": "mchunk_size",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1051,
+     "comment": "Size in bytes, including overhead.",
+     "cond": "",
+     "offset": 8,
+     "size": 8
+    },
+    {
+     "name": "fd",
+     "type": "struct malloc_chunk*",
+     "array": "",
+     "line": 1053,
+     "comment": "double links -- used only if free.",
+     "cond": "",
+     "offset": 16,
+     "size": 8
+    },
+    {
+     "name": "bk",
+     "type": "struct malloc_chunk*",
+     "array": "",
+     "line": 1054,
+     "comment": "",
+     "cond": "",
+     "offset": 24,
+     "size": 8
+    },
+    {
+     "name": "fd_nextsize",
+     "type": "struct malloc_chunk*",
+     "array": "",
+     "line": 1057,
+     "comment": "double links -- used only if free.",
+     "cond": "",
+     "offset": 32,
+     "size": 8
+    },
+    {
+     "name": "bk_nextsize",
+     "type": "struct malloc_chunk*",
+     "array": "",
+     "line": 1058,
+     "comment": "",
+     "cond": "",
+     "offset": 40,
+     "size": 8
+    }
+   ],
+   "size": 48,
+   "layoutBasis": "x86-64 LP64：指针与 INTERNAL_SIZE_T 为 8 字节，int 4 字节，uint16_t 2 字节；按字段顺序对齐计算"
+  },
+  "glibc-2.31:malloc_state": {
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "name": "malloc_state",
+   "loc": "glibc-2.31/malloc/malloc.c:1655",
+   "declLine": 1655,
+   "startLine": 1656,
+   "endLine": 1697,
+   "fields": [
+    {
+     "name": "mutex",
+     "type": "__libc_lock_define (, mutex)",
+     "array": "",
+     "line": 1658,
+     "comment": "",
+     "cond": "",
+     "offset": 0,
+     "size": 4
+    },
+    {
+     "name": "flags",
+     "type": "int",
+     "array": "",
+     "line": 1661,
+     "comment": "",
+     "cond": "",
+     "offset": 4,
+     "size": 4
+    },
+    {
+     "name": "have_fastchunks",
+     "type": "int",
+     "array": "",
+     "line": 1665,
+     "comment": "",
+     "cond": "",
+     "offset": 8,
+     "size": 4
+    },
+    {
+     "name": "fastbinsY",
+     "type": "mfastbinptr",
+     "array": "[NFASTBINS]",
+     "line": 1668,
+     "comment": "",
+     "cond": "",
+     "offset": 16,
+     "size": 80
+    },
+    {
+     "name": "top",
+     "type": "mchunkptr",
+     "array": "",
+     "line": 1671,
+     "comment": "",
+     "cond": "",
+     "offset": 96,
+     "size": 8
+    },
+    {
+     "name": "last_remainder",
+     "type": "mchunkptr",
+     "array": "",
+     "line": 1674,
+     "comment": "",
+     "cond": "",
+     "offset": 104,
+     "size": 8
+    },
+    {
+     "name": "bins",
+     "type": "mchunkptr",
+     "array": "[NBINS * 2 - 2]",
+     "line": 1677,
+     "comment": "",
+     "cond": "",
+     "offset": 112,
+     "size": 2032
+    },
+    {
+     "name": "binmap",
+     "type": "unsigned int",
+     "array": "[BINMAPSIZE]",
+     "line": 1680,
+     "comment": "",
+     "cond": "",
+     "offset": 2144,
+     "size": 16
+    },
+    {
+     "name": "next",
+     "type": "struct malloc_state *",
+     "array": "",
+     "line": 1683,
+     "comment": "",
+     "cond": "",
+     "offset": 2160,
+     "size": 8
+    },
+    {
+     "name": "next_free",
+     "type": "struct malloc_state *",
+     "array": "",
+     "line": 1687,
+     "comment": "",
+     "cond": "",
+     "offset": 2168,
+     "size": 8
+    },
+    {
+     "name": "attached_threads",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1692,
+     "comment": "",
+     "cond": "",
+     "offset": 2176,
+     "size": 8
+    },
+    {
+     "name": "system_mem",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1695,
+     "comment": "",
+     "cond": "",
+     "offset": 2184,
+     "size": 8
+    },
+    {
+     "name": "max_system_mem",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1696,
+     "comment": "",
+     "cond": "",
+     "offset": 2192,
+     "size": 8
+    }
+   ],
+   "size": 2200,
+   "layoutBasis": "x86-64 LP64：指针与 INTERNAL_SIZE_T 为 8 字节，int 4 字节，uint16_t 2 字节；按字段顺序对齐计算"
+  },
+  "glibc-2.31:malloc_par": {
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "name": "malloc_par",
+   "loc": "glibc-2.31/malloc/malloc.c:1699",
+   "declLine": 1699,
+   "startLine": 1700,
+   "endLine": 1734,
+   "fields": [
+    {
+     "name": "trim_threshold",
+     "type": "unsigned long",
+     "array": "",
+     "line": 1702,
+     "comment": "",
+     "cond": "",
+     "offset": 0,
+     "size": 8
+    },
+    {
+     "name": "top_pad",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1703,
+     "comment": "",
+     "cond": "",
+     "offset": 8,
+     "size": 8
+    },
+    {
+     "name": "mmap_threshold",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1704,
+     "comment": "",
+     "cond": "",
+     "offset": 16,
+     "size": 8
+    },
+    {
+     "name": "arena_test",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1705,
+     "comment": "",
+     "cond": "",
+     "offset": 24,
+     "size": 8
+    },
+    {
+     "name": "arena_max",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1706,
+     "comment": "",
+     "cond": "",
+     "offset": 32,
+     "size": 8
+    },
+    {
+     "name": "n_mmaps",
+     "type": "int",
+     "array": "",
+     "line": 1709,
+     "comment": "",
+     "cond": "",
+     "offset": 40,
+     "size": 4
+    },
+    {
+     "name": "n_mmaps_max",
+     "type": "int",
+     "array": "",
+     "line": 1710,
+     "comment": "",
+     "cond": "",
+     "offset": 44,
+     "size": 4
+    },
+    {
+     "name": "max_n_mmaps",
+     "type": "int",
+     "array": "",
+     "line": 1711,
+     "comment": "",
+     "cond": "",
+     "offset": 48,
+     "size": 4
+    },
+    {
+     "name": "no_dyn_threshold",
+     "type": "int",
+     "array": "",
+     "line": 1715,
+     "comment": "",
+     "cond": "",
+     "offset": 52,
+     "size": 4
+    },
+    {
+     "name": "mmapped_mem",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1718,
+     "comment": "",
+     "cond": "",
+     "offset": 56,
+     "size": 8
+    },
+    {
+     "name": "max_mmapped_mem",
+     "type": "INTERNAL_SIZE_T",
+     "array": "",
+     "line": 1719,
+     "comment": "",
+     "cond": "",
+     "offset": 64,
+     "size": 8
+    },
+    {
+     "name": "sbrk_base",
+     "type": "char *",
+     "array": "",
+     "line": 1722,
+     "comment": "",
+     "cond": "",
+     "offset": 72,
+     "size": 8
+    },
+    {
+     "name": "tcache_bins",
+     "type": "size_t",
+     "array": "",
+     "line": 1726,
+     "comment": "",
+     "cond": "if USE_TCACHE",
+     "offset": 80,
+     "size": 8
+    },
+    {
+     "name": "tcache_max_bytes",
+     "type": "size_t",
+     "array": "",
+     "line": 1727,
+     "comment": "",
+     "cond": "if USE_TCACHE",
+     "offset": 88,
+     "size": 8
+    },
+    {
+     "name": "tcache_count",
+     "type": "size_t",
+     "array": "",
+     "line": 1729,
+     "comment": "",
+     "cond": "if USE_TCACHE",
+     "offset": 96,
+     "size": 8
+    },
+    {
+     "name": "tcache_unsorted_limit",
+     "type": "size_t",
+     "array": "",
+     "line": 1732,
+     "comment": "",
+     "cond": "if USE_TCACHE",
+     "offset": 104,
+     "size": 8
+    }
+   ],
+   "size": 112,
+   "layoutBasis": "x86-64 LP64：指针与 INTERNAL_SIZE_T 为 8 字节，int 4 字节，uint16_t 2 字节；按字段顺序对齐计算"
+  },
+  "glibc-2.31:tcache_entry": {
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "name": "tcache_entry",
+   "loc": "glibc-2.31/malloc/malloc.c:2894",
+   "declLine": 2894,
+   "startLine": 2895,
+   "endLine": 2899,
+   "fields": [
+    {
+     "name": "next",
+     "type": "struct tcache_entry *",
+     "array": "",
+     "line": 2896,
+     "comment": "",
+     "cond": "",
+     "offset": 0,
+     "size": 8
+    },
+    {
+     "name": "key",
+     "type": "struct tcache_perthread_struct *",
+     "array": "",
+     "line": 2898,
+     "comment": "",
+     "cond": "",
+     "offset": 8,
+     "size": 8
+    }
+   ],
+   "size": 16,
+   "layoutBasis": "x86-64 LP64：指针与 INTERNAL_SIZE_T 为 8 字节，int 4 字节，uint16_t 2 字节；按字段顺序对齐计算"
+  },
+  "glibc-2.31:tcache_perthread_struct": {
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "name": "tcache_perthread_struct",
+   "loc": "glibc-2.31/malloc/malloc.c:2906",
+   "declLine": 2906,
+   "startLine": 2907,
+   "endLine": 2910,
+   "fields": [
+    {
+     "name": "counts",
+     "type": "uint16_t",
+     "array": "[TCACHE_MAX_BINS]",
+     "line": 2908,
+     "comment": "",
+     "cond": "",
+     "offset": 0,
+     "size": 128
+    },
+    {
+     "name": "entries",
+     "type": "tcache_entry *",
+     "array": "[TCACHE_MAX_BINS]",
+     "line": 2909,
+     "comment": "",
+     "cond": "",
+     "offset": 128,
+     "size": 512
+    }
+   ],
+   "size": 640,
+   "layoutBasis": "x86-64 LP64：指针与 INTERNAL_SIZE_T 为 8 字节，int 4 字节，uint16_t 2 字节；按字段顺序对齐计算"
+  }
+ },
+ "constants": [
+  {
+   "name": "DEFAULT_MXFAST",
+   "raw": "(64 * SIZE_SZ / 4)",
+   "line": 857,
+   "endLine": 857,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:857",
+   "value": 128
+  },
+  {
+   "name": "MAX_FAST_SIZE",
+   "raw": "(80 * SIZE_SZ / 4)",
+   "line": 1752,
+   "endLine": 1752,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1752",
+   "value": 160
+  },
+  {
+   "name": "DEFAULT_TRIM_THRESHOLD",
+   "raw": "(128 * 1024)",
+   "line": 924,
+   "endLine": 924,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:924",
+   "value": 131072
+  },
+  {
+   "name": "DEFAULT_TOP_PAD",
+   "raw": "(0)",
+   "line": 957,
+   "endLine": 957,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:957",
+   "value": 0
+  },
+  {
+   "name": "DEFAULT_MMAP_THRESHOLD_MIN",
+   "raw": "(128 * 1024)",
+   "line": 966,
+   "endLine": 966,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:966",
+   "value": 131072
+  },
+  {
+   "name": "DEFAULT_MMAP_THRESHOLD",
+   "raw": "DEFAULT_MMAP_THRESHOLD_MIN",
+   "line": 1076,
+   "endLine": 1076,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1076",
+   "value": 131072
+  },
+  {
+   "name": "DEFAULT_MMAP_MAX",
+   "raw": "(65536)",
+   "line": 1093,
+   "endLine": 1093,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1093",
+   "value": 65536
+  },
+  {
+   "name": "FASTBIN_CONSOLIDATION_THRESHOLD",
+   "raw": "(65536UL)",
+   "line": 1767,
+   "endLine": 1767,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1767",
+   "value": 65536
+  },
+  {
+   "name": "TCACHE_MAX_BINS",
+   "raw": "64",
+   "line": 314,
+   "endLine": 314,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:314",
+   "value": 64
+  },
+  {
+   "name": "TCACHE_FILL_COUNT",
+   "raw": "7",
+   "line": 333,
+   "endLine": 333,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:333",
+   "value": 7
+  },
+  {
+   "name": "MAX_TCACHE_COUNT",
+   "raw": "UINT16_MAX",
+   "line": 337,
+   "endLine": 337,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:337",
+   "value": 65535
+  },
+  {
+   "name": "CHUNK_HDR_SZ",
+   "raw": "(2 * SIZE_SZ)",
+   "line": 1300,
+   "endLine": 1300,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1300",
+   "value": 16
+  },
+  {
+   "name": "MINSIZE",
+   "raw": "(unsigned long)(((MIN_CHUNK_SIZE+MALLOC_ALIGN_MASK) & ~MALLOC_ALIGN_MASK))",
+   "line": 1317,
+   "endLine": 1318,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1317",
+   "value": 32,
+   "note": "((MIN_CHUNK_SIZE + MALLOC_ALIGN_MASK) & ~MALLOC_ALIGN_MASK) = 0x20"
+  },
+  {
+   "name": "MIN_CHUNK_SIZE",
+   "raw": "(offsetof(struct malloc_chunk, fd_nextsize))",
+   "line": 1313,
+   "endLine": 1313,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1313",
+   "value": 32,
+   "note": "offsetof(struct malloc_chunk, fd_nextsize) = 0x20"
+  },
+  {
+   "name": "NBINS",
+   "raw": "128",
+   "line": 1576,
+   "endLine": 1576,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1576",
+   "value": 128
+  },
+  {
+   "name": "NSMALLBINS",
+   "raw": "64",
+   "line": 1577,
+   "endLine": 1577,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1577",
+   "value": 64
+  },
+  {
+   "name": "NFASTBINS",
+   "raw": "(fastbin_index (request2size (MAX_FAST_SIZE)) + 1)",
+   "line": 1754,
+   "endLine": 1754,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1754",
+   "value": 10,
+   "note": "宏依赖 fastbin_index/request2size；x86-64 默认展开为 10"
+  },
+  {
+   "name": "SMALLBIN_WIDTH",
+   "raw": "MALLOC_ALIGNMENT",
+   "line": 1578,
+   "endLine": 1578,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1578",
+   "value": 16
+  },
+  {
+   "name": "MIN_LARGE_SIZE",
+   "raw": "((NSMALLBINS - SMALLBIN_CORRECTION) * SMALLBIN_WIDTH)",
+   "line": 1580,
+   "endLine": 1580,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1580",
+   "value": 1024
+  },
+  {
+   "name": "BINMAPSIZE",
+   "raw": "(NBINS / BITSPERMAP)",
+   "line": 1717,
+   "endLine": 1717,
+   "repo": "glibc-2.35",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.35/malloc/malloc.c:1717",
+   "value": 4
+  },
+  {
+   "name": "SIZE_SZ",
+   "raw": "(sizeof (INTERNAL_SIZE_T))",
+   "line": 57,
+   "endLine": 57,
+   "repo": "glibc-2.35",
+   "path": "sysdeps/generic/malloc-size.h",
+   "loc": "glibc-2.35/sysdeps/generic/malloc-size.h:57",
+   "value": 8
+  },
+  {
+   "name": "MALLOC_ALIGNMENT",
+   "raw": "(2 * SIZE_SZ < __alignof__ (long double) ? __alignof__ (long double) : 2 * SIZE_SZ)",
+   "line": 27,
+   "endLine": 28,
+   "repo": "glibc-2.35",
+   "path": "sysdeps/generic/malloc-alignment.h",
+   "loc": "glibc-2.35/sysdeps/generic/malloc-alignment.h:27",
+   "value": 16
+  },
+  {
+   "name": "SIZE_SZ",
+   "raw": "(sizeof (INTERNAL_SIZE_T))",
+   "line": 59,
+   "endLine": 59,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc-internal.h",
+   "loc": "glibc-2.31/malloc/malloc-internal.h:59",
+   "value": 8
+  },
+  {
+   "name": "MALLOC_ALIGNMENT",
+   "raw": "(2 * SIZE_SZ < __alignof__ (long double) ? __alignof__ (long double) : 2 * SIZE_SZ)",
+   "line": 27,
+   "endLine": 28,
+   "repo": "glibc-2.31",
+   "path": "sysdeps/generic/malloc-alignment.h",
+   "loc": "glibc-2.31/sysdeps/generic/malloc-alignment.h:27",
+   "value": 16
+  },
+  {
+   "name": "DEFAULT_MXFAST",
+   "raw": "(64 * SIZE_SZ / 4)",
+   "line": 745,
+   "endLine": 745,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:745",
+   "value": 128
+  },
+  {
+   "name": "MAX_FAST_SIZE",
+   "raw": "(80 * SIZE_SZ / 4)",
+   "line": 1577,
+   "endLine": 1577,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:1577",
+   "value": 160
+  },
+  {
+   "name": "DEFAULT_TRIM_THRESHOLD",
+   "raw": "(128 * 1024)",
+   "line": 812,
+   "endLine": 812,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:812",
+   "value": 131072
+  },
+  {
+   "name": "DEFAULT_TOP_PAD",
+   "raw": "(0)",
+   "line": 845,
+   "endLine": 845,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:845",
+   "value": 0
+  },
+  {
+   "name": "DEFAULT_MMAP_THRESHOLD_MIN",
+   "raw": "(128 * 1024)",
+   "line": 854,
+   "endLine": 854,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:854",
+   "value": 131072
+  },
+  {
+   "name": "DEFAULT_MMAP_THRESHOLD",
+   "raw": "DEFAULT_MMAP_THRESHOLD_MIN",
+   "line": 964,
+   "endLine": 964,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:964",
+   "value": 131072
+  },
+  {
+   "name": "DEFAULT_MMAP_MAX",
+   "raw": "(65536)",
+   "line": 981,
+   "endLine": 981,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:981",
+   "value": 65536
+  },
+  {
+   "name": "FASTBIN_CONSOLIDATION_THRESHOLD",
+   "raw": "(65536UL)",
+   "line": 1592,
+   "endLine": 1592,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:1592",
+   "value": 65536
+  },
+  {
+   "name": "TCACHE_MAX_BINS",
+   "raw": "64",
+   "line": 304,
+   "endLine": 304,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:304",
+   "value": 64
+  },
+  {
+   "name": "TCACHE_FILL_COUNT",
+   "raw": "7",
+   "line": 323,
+   "endLine": 323,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:323",
+   "value": 7
+  },
+  {
+   "name": "MINSIZE",
+   "raw": "(unsigned long)(((MIN_CHUNK_SIZE+MALLOC_ALIGN_MASK) & ~MALLOC_ALIGN_MASK))",
+   "line": 1183,
+   "endLine": 1184,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:1183",
+   "value": 32,
+   "note": "((MIN_CHUNK_SIZE + MALLOC_ALIGN_MASK) & ~MALLOC_ALIGN_MASK) = 0x20"
+  },
+  {
+   "name": "MIN_CHUNK_SIZE",
+   "raw": "(offsetof(struct malloc_chunk, fd_nextsize))",
+   "line": 1179,
+   "endLine": 1179,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:1179",
+   "value": 32,
+   "note": "offsetof(struct malloc_chunk, fd_nextsize) = 0x20"
+  },
+  {
+   "name": "NBINS",
+   "raw": "128",
+   "line": 1401,
+   "endLine": 1401,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:1401",
+   "value": 128
+  },
+  {
+   "name": "NSMALLBINS",
+   "raw": "64",
+   "line": 1402,
+   "endLine": 1402,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:1402",
+   "value": 64
+  },
+  {
+   "name": "NFASTBINS",
+   "raw": "(fastbin_index (request2size (MAX_FAST_SIZE)) + 1)",
+   "line": 1579,
+   "endLine": 1579,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:1579",
+   "value": 10,
+   "note": "宏依赖 fastbin_index/request2size；x86-64 默认展开为 10"
+  },
+  {
+   "name": "SMALLBIN_WIDTH",
+   "raw": "MALLOC_ALIGNMENT",
+   "line": 1403,
+   "endLine": 1403,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:1403",
+   "value": 16
+  },
+  {
+   "name": "MIN_LARGE_SIZE",
+   "raw": "((NSMALLBINS - SMALLBIN_CORRECTION) * SMALLBIN_WIDTH)",
+   "line": 1405,
+   "endLine": 1405,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:1405",
+   "value": 1024
+  },
+  {
+   "name": "BINMAPSIZE",
+   "raw": "(NBINS / BITSPERMAP)",
+   "line": 1542,
+   "endLine": 1542,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc.c",
+   "loc": "glibc-2.31/malloc/malloc.c:1542",
+   "value": 4
+  },
+  {
+   "name": "SIZE_SZ",
+   "raw": "(sizeof (INTERNAL_SIZE_T))",
+   "line": 57,
+   "endLine": 57,
+   "repo": "glibc-2.35",
+   "path": "sysdeps/generic/malloc-size.h",
+   "loc": "glibc-2.35/sysdeps/generic/malloc-size.h:57",
+   "value": 8
+  },
+  {
+   "name": "MALLOC_ALIGNMENT",
+   "raw": "(2 * SIZE_SZ < __alignof__ (long double) ? __alignof__ (long double) : 2 * SIZE_SZ)",
+   "line": 27,
+   "endLine": 28,
+   "repo": "glibc-2.35",
+   "path": "sysdeps/generic/malloc-alignment.h",
+   "loc": "glibc-2.35/sysdeps/generic/malloc-alignment.h:27",
+   "value": 16
+  },
+  {
+   "name": "SIZE_SZ",
+   "raw": "(sizeof (INTERNAL_SIZE_T))",
+   "line": 59,
+   "endLine": 59,
+   "repo": "glibc-2.31",
+   "path": "malloc/malloc-internal.h",
+   "loc": "glibc-2.31/malloc/malloc-internal.h:59",
+   "value": 8
+  },
+  {
+   "name": "MALLOC_ALIGNMENT",
+   "raw": "(2 * SIZE_SZ < __alignof__ (long double) ? __alignof__ (long double) : 2 * SIZE_SZ)",
+   "line": 27,
+   "endLine": 28,
+   "repo": "glibc-2.31",
+   "path": "sysdeps/generic/malloc-alignment.h",
+   "loc": "glibc-2.31/sysdeps/generic/malloc-alignment.h:27",
+   "value": 16
+  }
+ ],
+ "functions": {
+  "glibc-2.35": [
+   {
+    "name": "__libc_malloc",
+    "line": 3286,
+    "loc": "glibc-2.35/malloc/malloc.c:3286",
+    "code": "__libc_malloc (size_t bytes)"
+   },
+   {
+    "name": "__libc_free",
+    "line": 3351,
+    "loc": "glibc-2.35/malloc/malloc.c:3351",
+    "code": "__libc_free (void *mem)"
+   },
+   {
+    "name": "_int_malloc",
+    "line": 3770,
+    "loc": "glibc-2.35/malloc/malloc.c:3770",
+    "code": "_int_malloc (mstate av, size_t bytes)"
+   },
+   {
+    "name": "_int_free",
+    "line": 4420,
+    "loc": "glibc-2.35/malloc/malloc.c:4420",
+    "code": "_int_free (mstate av, mchunkptr p, int have_lock)"
+   },
+   {
+    "name": "unlink_chunk",
+    "line": 1626,
+    "loc": "glibc-2.35/malloc/malloc.c:1626",
+    "code": "unlink_chunk (mstate av, mchunkptr p)"
+   },
+   {
+    "name": "sysmalloc",
+    "line": 2547,
+    "loc": "glibc-2.35/malloc/malloc.c:2547",
+    "code": "sysmalloc (INTERNAL_SIZE_T nb, mstate av)"
+   },
+   {
+    "name": "malloc_consolidate",
+    "line": 4714,
+    "loc": "glibc-2.35/malloc/malloc.c:4714",
+    "code": "static void malloc_consolidate(mstate av)"
+   },
+   {
+    "name": "tcache_put",
+    "line": 3175,
+    "loc": "glibc-2.35/malloc/malloc.c:3175",
+    "code": "tcache_put (mchunkptr chunk, size_t tc_idx)"
+   },
+   {
+    "name": "tcache_get",
+    "line": 3191,
+    "loc": "glibc-2.35/malloc/malloc.c:3191",
+    "code": "tcache_get (size_t tc_idx)"
+   },
+   {
+    "name": "tcache_init",
+    "line": 3235,
+    "loc": "glibc-2.35/malloc/malloc.c:3235",
+    "code": "tcache_init(void)"
+   }
+  ],
+  "glibc-2.31": [
+   {
+    "name": "__libc_malloc",
+    "line": 3022,
+    "loc": "glibc-2.31/malloc/malloc.c:3022",
+    "code": "__libc_malloc (size_t bytes)"
+   },
+   {
+    "name": "__libc_free",
+    "line": 3086,
+    "loc": "glibc-2.31/malloc/malloc.c:3086",
+    "code": "__libc_free (void *mem)"
+   },
+   {
+    "name": "_int_malloc",
+    "line": 3512,
+    "loc": "glibc-2.31/malloc/malloc.c:3512",
+    "code": "_int_malloc (mstate av, size_t bytes)"
+   },
+   {
+    "name": "_int_free",
+    "line": 4154,
+    "loc": "glibc-2.31/malloc/malloc.c:4154",
+    "code": "_int_free (mstate av, mchunkptr p, int have_lock)"
+   },
+   {
+    "name": "unlink_chunk",
+    "line": 1451,
+    "loc": "glibc-2.31/malloc/malloc.c:1451",
+    "code": "unlink_chunk (mstate av, mchunkptr p)"
+   },
+   {
+    "name": "sysmalloc",
+    "line": 2254,
+    "loc": "glibc-2.31/malloc/malloc.c:2254",
+    "code": "sysmalloc (INTERNAL_SIZE_T nb, mstate av)"
+   },
+   {
+    "name": "tcache_put",
+    "line": 2918,
+    "loc": "glibc-2.31/malloc/malloc.c:2918",
+    "code": "tcache_put (mchunkptr chunk, size_t tc_idx)"
+   },
+   {
+    "name": "tcache_get",
+    "line": 2934,
+    "loc": "glibc-2.31/malloc/malloc.c:2934",
+    "code": "tcache_get (size_t tc_idx)"
+   },
+   {
+    "name": "tcache_init",
+    "line": 2972,
+    "loc": "glibc-2.31/malloc/malloc.c:2972",
+    "code": "tcache_init(void)"
+   }
+  ]
+ },
+ "asm": {
+  "noCanary": {
+   "repo": "course",
+   "path": "labs/build/stack_demo.s",
+   "file": "stack_demo.s",
+   "func": "vuln",
+   "funcStart": 20,
+   "funcEnd": 38,
+   "functions": {
+    "win": {
+     "start": 6,
+     "end": 14
+    },
+    "vuln": {
+     "start": 20,
+     "end": 38
+    },
+    "main": {
+     "start": 44,
+     "end": 63
+    }
+   },
+   "layout": {
+    "bufAtRbpMinus": 32,
+    "savedRbpFromBuf": 32,
+    "retFromBuf": 40,
+    "frameSub": 48,
+    "canary": {
+     "present": false
+    },
+    "retLine": 37,
+    "readCallLine": 28,
+    "printfCallLine": 34,
+    "prologue": {
+     "pushRbpLine": 22,
+     "movRspRbpLine": 23,
+     "subLine": 24,
+     "bufLeaqLine": 25
+    }
+   },
+   "lineCount": 90,
+   "generatedBy": "tools/gen_labs_asm.py（clang --target=x86_64-unknown-linux-gnu -O0 -S）"
+  },
+  "canary": {
+   "repo": "course",
+   "path": "labs/build/stack_demo_canary.s",
+   "file": "stack_demo_canary.s",
+   "func": "vuln",
+   "funcStart": 31,
+   "funcEnd": 62,
+   "functions": {
+    "win": {
+     "start": 6,
+     "end": 25
+    },
+    "vuln": {
+     "start": 31,
+     "end": 62
+    },
+    "main": {
+     "start": 68,
+     "end": 96
+    }
+   },
+   "layout": {
+    "bufAtRbpMinus": 48,
+    "savedRbpFromBuf": 48,
+    "retFromBuf": 56,
+    "frameSub": 80,
+    "canary": {
+     "present": true,
+     "tcbOffset": 40,
+     "rbpOffset": 8,
+     "bufToCanary": 40,
+     "loadLine": 36,
+     "storeLine": 37,
+     "compareLine": 54,
+     "jneLine": 55,
+     "failCallLine": 61,
+     "epilogueReloadLine": 52,
+     "epilogueCompareLine": 53
+    },
+    "retLine": 59,
+    "readCallLine": 43,
+    "printfCallLine": 51,
+    "prologue": {
+     "pushRbpLine": 33,
+     "movRspRbpLine": 34,
+     "subLine": 35,
+     "bufLeaqLine": 40
+    }
+   },
+   "lineCount": 124,
+   "generatedBy": "tools/gen_labs_asm.py（clang --target=x86_64-unknown-linux-gnu -O0 -S）"
+  }
+ },
+ "how2heap": {
+  "commit": "0205b88e1da730f582de259f59638b10da4956e7",
+  "readme": [
+   {
+    "name": "first_fit.c",
+    "path": "first_fit.c",
+    "line": 11,
+    "desc": "Demonstrating glibc malloc's first-fit behavior.",
+    "versions": "",
+    "challenge": ""
+   },
+   {
+    "name": "calc_tcache_idx.c",
+    "path": "calc_tcache_idx.c",
+    "line": 12,
+    "desc": "Demonstrating glibc's tcache index calculation.",
+    "versions": "",
+    "challenge": ""
+   },
+   {
+    "name": "fastbin_dup.c",
+    "path": "glibc_2.35/fastbin_dup.c",
+    "line": 13,
+    "desc": "Tricking malloc into returning an already-allocated heap pointer by abusing the fastbin freelist.",
+    "versions": "< 2.43",
+    "challenge": ""
+   },
+   {
+    "name": "fastbin_dup_into_stack.c",
+    "path": "glibc_2.35/fastbin_dup_into_stack.c",
+    "line": 14,
+    "desc": "Tricking malloc into returning a nearly-arbitrary pointer by abusing the fastbin freelist.",
+    "versions": "< 2.43",
+    "challenge": "[9447-search-engine](https://github.com/ctfs/write-ups-2015/tree/master/9447-ctf-2015/exploitation/search-engine), [0ctf 2017-babyheap](https://web.archive.org/web/20181104155842/http://uaf.io/exploitation/2017/03/19/0ctf-Quals-2017-BabyHeap2017.html)"
+   },
+   {
+    "name": "fastbin_dup_consolidate.c",
+    "path": "glibc_2.35/fastbin_dup_consolidate.c",
+    "line": 15,
+    "desc": "Tricking malloc into returning an already-allocated heap pointer by putting a pointer on both fastbin freelist and the top chunk.",
+    "versions": "< 2.43",
+    "challenge": "[Hitcon 2016 SleepyHolder](https://github.com/mehQQ/public_writeup/tree/master/hitcon2016/SleepyHolder)"
+   },
+   {
+    "name": "unsafe_unlink.c",
+    "path": "glibc_2.35/unsafe_unlink.c",
+    "line": 16,
+    "desc": "Exploiting free on a corrupted chunk to get arbitrary write.",
+    "versions": "latest",
+    "challenge": "[HITCON CTF 2014-stkof](http://acez.re/ctf-writeup-hitcon-ctf-2014-stkof-or-modern-heap-overflow/), [Insomni'hack 2017-Wheel of Robots](https://gist.github.com/niklasb/074428333b817d2ecb63f7926074427a)"
+   },
+   {
+    "name": "house_of_spirit.c",
+    "path": "glibc_2.35/house_of_spirit.c",
+    "line": 17,
+    "desc": "Frees a fake fastbin chunk to get malloc to return a nearly-arbitrary pointer.",
+    "versions": "latest",
+    "challenge": "[hack.lu CTF 2014-OREO](https://github.com/ctfs/write-ups-2014/tree/master/hack-lu-ctf-2014/oreo)"
+   },
+   {
+    "name": "poison_null_byte.c",
+    "path": "glibc_2.35/poison_null_byte.c",
+    "line": 18,
+    "desc": "Exploiting a single null byte overflow.",
+    "versions": "latest",
+    "challenge": "[PlaidCTF 2015-plaiddb](https://github.com/ctfs/write-ups-2015/tree/master/plaidctf-2015/pwnable/plaiddb), [BalsnCTF 2019-PlainNote](https://gist.github.com/st424204/6b5c007cfa2b62ed3fd2ef30f6533e94?fbclid=IwAR3n0h1WeL21MY6cQ_C51wbXimdts53G3FklVIHw2iQSgtgGo0kR3Lt-1Ek)"
+   },
+   {
+    "name": "house_of_lore.c",
+    "path": "glibc_2.35/house_of_lore.c",
+    "line": 19,
+    "desc": "Tricking malloc into returning a nearly-arbitrary pointer by abusing the smallbin freelist.",
+    "versions": "latest",
+    "challenge": ""
+   },
+   {
+    "name": "overlapping_chunks.c",
+    "path": "glibc_2.27/overlapping_chunks.c",
+    "line": 20,
+    "desc": "Exploit the overwrite of a freed chunk size in the unsorted bin in order to make a new allocation overlap with an existing chunk",
+    "versions": "< 2.29",
+    "challenge": "[hack.lu CTF 2015-bookstore](https://github.com/ctfs/write-ups-2015/tree/master/hack-lu-ctf-2015/exploiting/bookstore), [Nuit du Hack 2016-night-deamonic-heap](https://github.com/ctfs/write-ups-2016/tree/master/nuitduhack-quals-2016/exploit-me/night-deamonic-heap-400)"
+   },
+   {
+    "name": "overlapping_chunks_2.c",
+    "path": "glibc_2.23/overlapping_chunks_2.c",
+    "line": 21,
+    "desc": "Exploit the overwrite of an in use chunk size in order to make a new allocation overlap with an existing chunk",
+    "versions": "< 2.29",
+    "challenge": ""
+   },
+   {
+    "name": "mmap_overlapping_chunks.c",
+    "path": "glibc_2.35/mmap_overlapping_chunks.c",
+    "line": 22,
+    "desc": "Exploit an in use mmap chunk in order to make a new allocation overlap with a current mmap chunk",
+    "versions": "latest",
+    "challenge": ""
+   },
+   {
+    "name": "house_of_force.c",
+    "path": "glibc_2.27/house_of_force.c",
+    "line": 23,
+    "desc": "Exploiting the Top Chunk (Wilderness) header in order to get malloc to return a nearly-arbitrary pointer",
+    "versions": "< 2.29",
+    "challenge": "[Boston Key Party 2016-cookbook](https://github.com/ctfs/write-ups-2016/tree/master/boston-key-party-2016/pwn/cookbook-6), [BCTF 2016-bcloud](https://github.com/ctfs/write-ups-2016/tree/master/bctf-2016/exploit/bcloud-200)"
+   },
+   {
+    "name": "unsorted_bin_into_stack.c",
+    "path": "glibc_2.27/unsorted_bin_into_stack.c",
+    "line": 24,
+    "desc": "Exploiting the overwrite of a freed chunk on unsorted bin freelist to return a nearly-arbitrary pointer.",
+    "versions": "< 2.29",
+    "challenge": ""
+   },
+   {
+    "name": "unsorted_bin_attack.c",
+    "path": "glibc_2.27/unsorted_bin_attack.c",
+    "line": 25,
+    "desc": "Exploiting the overwrite of a freed chunk on unsorted bin freelist to write a large value into arbitrary address",
+    "versions": "< 2.29",
+    "challenge": "[0ctf 2016-zerostorage](https://github.com/ctfs/write-ups-2016/tree/master/0ctf-2016/exploit/zerostorage-6)"
+   },
+   {
+    "name": "large_bin_attack.c",
+    "path": "glibc_2.35/large_bin_attack.c",
+    "line": 26,
+    "desc": "Exploiting the overwrite of a freed chunk on large bin freelist to write a large value into arbitrary address",
+    "versions": "< 2.42",
+    "challenge": "[0ctf 2018-heapstorm2](https://dangokyo.me/2018/04/07/0ctf-2018-pwn-heapstorm2-write-up/)"
+   },
+   {
+    "name": "house_of_einherjar.c",
+    "path": "glibc_2.35/house_of_einherjar.c",
+    "line": 27,
+    "desc": "Exploiting a single null byte overflow to trick malloc into returning a controlled pointer",
+    "versions": "latest",
+    "challenge": "[Seccon 2016-tinypad](https://gist.github.com/hhc0null/4424a2a19a60c7f44e543e32190aaabf)"
+   },
+   {
+    "name": "house_of_water.c",
+    "path": "glibc_2.36/house_of_water.c",
+    "line": 28,
+    "desc": "Exploit a UAF or double free to gain leakless control of the t-cache metadata and a leakless way to link libc in t-cache",
+    "versions": "latest",
+    "challenge": "[37c3 Potluck - Tamagoyaki](https://github.com/UDPctf/CTF-challenges/tree/main/Potluck-CTF-2023/Tamagoyaki)"
+   },
+   {
+    "name": "sysmalloc_int_free.c",
+    "path": "glibc_2.39/sysmalloc_int_free.c",
+    "line": 29,
+    "desc": "Demonstrating freeing the nearly arbitrary sized Top Chunk (Wilderness) using malloc (sysmalloc  `_int_free()` )",
+    "versions": "latest",
+    "challenge": ""
+   },
+   {
+    "name": "house_of_orange.c",
+    "path": "glibc_2.23/house_of_orange.c",
+    "line": 30,
+    "desc": "Exploiting the Top Chunk (Wilderness) in order to gain arbitrary code execution",
+    "versions": "< 2.26",
+    "challenge": "[Hitcon 2016 houseoforange](https://github.com/ctfs/write-ups-2016/tree/master/hitcon-ctf-2016/pwn/house-of-orange-500)"
+   },
+   {
+    "name": "house_of_tangerine.c",
+    "path": "glibc_2.39/house_of_tangerine.c",
+    "line": 31,
+    "desc": "Exploiting the Top Chunk (Wilderness) in order to trick malloc into returning a completely arbitrary pointer by abusing the tcache freelist",
+    "versions": ">= 2.26",
+    "challenge": "[PicoCTF 2024- high frequency troubles](https://learn.cylabacademy.org/library/441?page=1&search=high+frequency+troubles)"
+   },
+   {
+    "name": "house_of_roman.c",
+    "path": "glibc_2.23/house_of_roman.c",
+    "line": 32,
+    "desc": "Leakless technique in order to gain remote code execution via fake fastbins, the unsorted\\_bin attack and relative overwrites.",
+    "versions": "< 2.29",
+    "challenge": ""
+   },
+   {
+    "name": "tcache_poisoning.c",
+    "path": "glibc_2.35/tcache_poisoning.c",
+    "line": 33,
+    "desc": "Tricking malloc into returning a completely arbitrary pointer by abusing the tcache freelist. (requires heap leak on and after 2.32)",
+    "versions": "> 2.25",
+    "challenge": ""
+   },
+   {
+    "name": "tcache_house_of_spirit.c",
+    "path": "glibc_2.35/tcache_house_of_spirit.c",
+    "line": 34,
+    "desc": "Frees a fake chunk to get malloc to return a nearly-arbitrary pointer.",
+    "versions": "> 2.25",
+    "challenge": ""
+   },
+   {
+    "name": "house_of_botcake.c",
+    "path": "glibc_2.35/house_of_botcake.c",
+    "line": 35,
+    "desc": "Bypass double free restriction on tcache. Make `tcache_dup` great again.",
+    "versions": "> 2.25",
+    "challenge": ""
+   },
+   {
+    "name": "tcache_stashing_unlink_attack.c",
+    "path": "glibc_2.35/tcache_stashing_unlink_attack.c",
+    "line": 36,
+    "desc": "Exploiting the overwrite of a freed chunk on small bin freelist to trick malloc into returning an arbitrary pointer and write a large value into arbitraty address with the help of calloc.",
+    "versions": "> 2.25",
+    "challenge": "[Hitcon 2019 one punch man](https://github.com/xmzyshypnc/xz_files/tree/master/hitcon2019_one_punch_man)"
+   },
+   {
+    "name": "fastbin_reverse_into_tcache.c",
+    "path": "glibc_2.35/fastbin_reverse_into_tcache.c",
+    "line": 37,
+    "desc": "Exploiting the overwrite of a freed chunk in the fastbin to write a large value into an arbitrary address.",
+    "versions": "2.26 - 2.42",
+    "challenge": ""
+   },
+   {
+    "name": "house_of_mind_fastbin.c",
+    "path": "glibc_2.35/house_of_mind_fastbin.c",
+    "line": 38,
+    "desc": "Exploiting a single byte overwrite with arena handling to write a large value (heap pointer) to an arbitrary address",
+    "versions": "< 2.43",
+    "challenge": ""
+   },
+   {
+    "name": "house_of_storm.c",
+    "path": "glibc_2.27/house_of_storm.c",
+    "line": 39,
+    "desc": "Exploiting a use after free on both a large and unsorted bin chunk to return an arbitrary chunk from malloc",
+    "versions": "< 2.29",
+    "challenge": ""
+   },
+   {
+    "name": "house_of_gods.c",
+    "path": "glibc_2.24/house_of_gods.c",
+    "line": 40,
+    "desc": "A technique to hijack a thread's arena within 8 allocations",
+    "versions": "< 2.27",
+    "challenge": ""
+   },
+   {
+    "name": "decrypt_safe_linking.c",
+    "path": "glibc_2.35/decrypt_safe_linking.c",
+    "line": 41,
+    "desc": "Decrypt the poisoned value in linked list to recover the actual pointer",
+    "versions": ">= 2.32",
+    "challenge": ""
+   },
+   {
+    "name": "safe_link_double_protect.c",
+    "path": "glibc_2.36/safe_link_double_protect.c",
+    "line": 42,
+    "desc": "Leakless bypass for PROTECT_PTR by protecting a pointer twice, allowing for arbitrary pointer linking in t-cache",
+    "versions": ">= 2.32",
+    "challenge": "[37c3 Potluck - Tamagoyaki](https://github.com/UDPctf/CTF-challenges/tree/main/Potluck-CTF-2023/Tamagoyaki)"
+   },
+   {
+    "name": "tcache_dup.c",
+    "path": "obsolete/glibc_2.27/tcache_dup.c",
+    "line": 43,
+    "desc": "Tricking malloc into returning an already-allocated heap pointer by abusing the tcache freelist.",
+    "versions": "2.26 - 2.28",
+    "challenge": ""
+   },
+   {
+    "name": "tcache_metadata_poisoning.c",
+    "path": "glibc_2.27/tcache_metadata_poisoning.c",
+    "line": 44,
+    "desc": "Trick the tcache into providing arbitrary pointers by manipulating the tcache metadata struct",
+    "versions": ">= 2.26",
+    "challenge": ""
+   },
+   {
+    "name": "house_of_io.c",
+    "path": "glibc_2.31/house_of_io.c",
+    "line": 45,
+    "desc": "Tricking malloc into return a pointer to arbitrary memory by manipulating the tcache management struct by UAF in a free'd tcache chunk.",
+    "versions": "2.31 - 2.33",
+    "challenge": ""
+   },
+   {
+    "name": "tcache_relative_write.c",
+    "path": "glibc_2.41/tcache_relative_write.c",
+    "line": 46,
+    "desc": "Arbitrary decimal value and chunk pointer writing in heap by out-of-bounds tcache metadata writing",
+    "versions": "2.30-2.41",
+    "challenge": ""
+   },
+   {
+    "name": "tcache_metadata_hijacking",
+    "path": "glibc_2.42/tcache_metadata_hijacking.c",
+    "line": 47,
+    "desc": "Arbitrary allocation by overflow into tcache metadata",
+    "versions": ">= 2.42",
+    "challenge": ""
+   }
+  ],
+  "files": [
+   {
+    "path": "first_fit.c",
+    "lines": 37,
+    "size": 1551,
+    "vulnLines": [],
+    "loc": "how2heap/first_fit.c"
+   },
+   {
+    "path": "glibc_2.23/house_of_force.c",
+    "lines": 100,
+    "size": 4991,
+    "vulnLines": [
+     45
+    ],
+    "loc": "how2heap/glibc_2.23/house_of_force.c"
+   },
+   {
+    "path": "glibc_2.23/unsorted_bin_attack.c",
+    "lines": 35,
+    "size": 1544,
+    "vulnLines": [
+     23
+    ],
+    "loc": "how2heap/glibc_2.23/unsorted_bin_attack.c"
+   },
+   {
+    "path": "glibc_2.31/fastbin_dup.c",
+    "lines": 50,
+    "size": 1171,
+    "vulnLines": [],
+    "loc": "how2heap/glibc_2.31/fastbin_dup.c"
+   },
+   {
+    "path": "glibc_2.31/fastbin_dup_into_stack.c",
+    "lines": 74,
+    "size": 2371,
+    "vulnLines": [
+     63,
+     65
+    ],
+    "loc": "how2heap/glibc_2.31/fastbin_dup_into_stack.c"
+   },
+   {
+    "path": "glibc_2.31/tcache_poisoning.c",
+    "lines": 46,
+    "size": 1516,
+    "vulnLines": [],
+    "loc": "how2heap/glibc_2.31/tcache_poisoning.c"
+   },
+   {
+    "path": "glibc_2.31/tcache_house_of_spirit.c",
+    "lines": 44,
+    "size": 2183,
+    "vulnLines": [],
+    "loc": "how2heap/glibc_2.31/tcache_house_of_spirit.c"
+   },
+   {
+    "path": "glibc_2.31/house_of_botcake.c",
+    "lines": 86,
+    "size": 3073,
+    "vulnLines": [
+     59,
+     61
+    ],
+    "loc": "how2heap/glibc_2.31/house_of_botcake.c"
+   },
+   {
+    "path": "glibc_2.31/unsafe_unlink.c",
+    "lines": 64,
+    "size": 3415,
+    "vulnLines": [],
+    "loc": "how2heap/glibc_2.31/unsafe_unlink.c"
+   },
+   {
+    "path": "glibc_2.31/house_of_einherjar.c",
+    "lines": 138,
+    "size": 5907,
+    "vulnLines": [],
+    "loc": "how2heap/glibc_2.31/house_of_einherjar.c"
+   },
+   {
+    "path": "glibc_2.31/overlapping_chunks.c",
+    "lines": 82,
+    "size": 2969,
+    "vulnLines": [
+     44,
+     46
+    ],
+    "loc": "how2heap/glibc_2.31/overlapping_chunks.c"
+   },
+   {
+    "path": "glibc_2.31/large_bin_attack.c",
+    "lines": 94,
+    "size": 3353,
+    "vulnLines": [],
+    "loc": "how2heap/glibc_2.31/large_bin_attack.c"
+   },
+   {
+    "path": "glibc_2.31/tcache_stashing_unlink_attack.c",
+    "lines": 81,
+    "size": 3686,
+    "vulnLines": [
+     63,
+     65
+    ],
+    "loc": "how2heap/glibc_2.31/tcache_stashing_unlink_attack.c"
+   },
+   {
+    "path": "glibc_2.31/fastbin_reverse_into_tcache.c",
+    "lines": 134,
+    "size": 3860,
+    "vulnLines": [
+     75
+    ],
+    "loc": "how2heap/glibc_2.31/fastbin_reverse_into_tcache.c"
+   },
+   {
+    "path": "glibc_2.35/tcache_poisoning.c",
+    "lines": 63,
+    "size": 2135,
+    "vulnLines": [
+     48,
+     51
+    ],
+    "loc": "how2heap/glibc_2.35/tcache_poisoning.c"
+   },
+   {
+    "path": "glibc_2.35/decrypt_safe_linking.c",
+    "lines": 66,
+    "size": 2156,
+    "vulnLines": [],
+    "loc": "how2heap/glibc_2.35/decrypt_safe_linking.c"
+   },
+   {
+    "path": "glibc_2.35/house_of_water.c",
+    "lines": 317,
+    "size": 11209,
+    "vulnLines": [
+     270,
+     280
+    ],
+    "loc": "how2heap/glibc_2.35/house_of_water.c"
+   }
+  ]
+ },
+ "diffChecks": {
+  "protect_ptr_in_2_35": true,
+  "protect_ptr_in_2_31": false,
+  "free_hook_calls_in_2_35": 0,
+  "free_hook_refs_in_2_31": 2,
+  "tcache_key_is_uintptr_2_35": true,
+  "tcache_key_is_tcache_ptr_2_31": true
+ }
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="面向初次接触 Pwn 的交互式源码课程：x86-64 栈帧、Canary/ret2text/ret2libc/ROP、glibc 2.35 ptmalloc2 的 chunk/arena/tcache、fastbin/tcache poisoning/unsafe unlink 等利用原语，配 8 条主流动画、结构体与参数浏览器、可信度自检。">
+<title>Pwn 溢出课：栈溢出与堆溢出全景 · 源码之旅</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237a2e2e'/><path d='M7 10h18v3H7zm0 6h12v3H7zm0 6h8v3H7z' fill='%23ffe9d6'/></svg>">
+</head>
+<body>
+<a class="skip" href="#content">跳到正文</a>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="课程目录">
+  <div class="brand">
+    <a class="home" href="/">← COOLMSF</a>
+    <span class="series">SOURCE / PWN</span>
+    <h1>栈溢出与堆溢出全景</h1>
+    <p>glibc 2.35 · 2.31 对照 · how2heap 固定提交</p>
+  </div>
+  <nav id="nav" class="nav" aria-label="页面导航"></nav>
+  <div class="side-note">
+    <span class="status-dot"></span> 单页静态 · 无后端 · 可复现<br>
+    <a href="data/facts.json" download>下载扫描事实 JSON ↗</a><br>
+    <a href="data/course.json" download>下载装配后数据 JSON ↗</a>
+  </div>
+</aside>
+<main class="main" id="content">
+  <header class="topbar">
+    <button class="btn menu" id="menuBtn" aria-label="打开目录" aria-expanded="false">目录</button>
+    <span id="crumb" class="crumb">全景地图</span>
+    <span class="spacer"></span>
+    <a class="top-link" href="/post/pwn-overflow-course.html">导读文章</a>
+    <button class="btn" id="themeBtn" aria-label="切换深浅色">深色</button>
+  </header>
+  <div class="wrap">
+    <noscript><p class="noscript">本课程需要启用 JavaScript 才能渲染交互内容；源码数据已内嵌于 <code>assets/data.js</code>，可配合 <code>data/facts.json</code> 离线阅读。</p></noscript>
+    <section class="page" id="p0" aria-label="全景地图"></section>
+    <section class="page" id="m1" aria-label="模块 1 整体架构"></section>
+    <section class="page" id="m2" aria-label="模块 2 主流程"></section>
+    <section class="page" id="m3" aria-label="模块 3 堆账本与配置"></section>
+    <section class="page" id="m4" aria-label="模块 4 输入接口"></section>
+    <section class="page" id="m5" aria-label="模块 5 底层执行引擎"></section>
+    <section class="page" id="m6" aria-label="模块 6 高性能路径"></section>
+    <section class="page" id="m7" aria-label="模块 7 资源控制"></section>
+    <section class="page" id="m8" aria-label="模块 8 命令行与运维入口"></section>
+    <section class="page" id="m9" aria-label="模块 9 构建、测试与调试"></section>
+    <section class="page" id="p10" aria-label="结构体浏览器"></section>
+    <section class="page" id="p11" aria-label="参数手册"></section>
+    <section class="page" id="p12" aria-label="术语表"></section>
+    <section class="page" id="p13" aria-label="源码基线与自检"></section>
+    <footer class="footer">
+      <p>源码有版本，利用有边界。本站全部实验仅用于本地靶场与授权教学，请勿用于未授权目标。</p>
+      <p><a href="/post/pwn-overflow-course.html">阅读 Hexo 导读文章 →</a> · <a href="/">返回 COOLMSF</a></p>
+    </footer>
+  </div>
+</main>
+</div>
+<dialog id="sourceDialog" aria-label="源码锚点">
+  <div class="dialog-head">
+    <b id="sourceTitle">固定提交的源码锚点</b>
+    <button class="btn" id="closeDialog" aria-label="关闭源码弹窗">关闭</button>
+  </div>
+  <div id="sourceBody" class="dialog-body"></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
