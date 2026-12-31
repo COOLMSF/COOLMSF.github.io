@@ -1,0 +1,3223 @@
+{
+ "meta": {
+  "repo": "~/git/chibicc",
+  "commit": "90d1f7f",
+  "date": "2020-12-07",
+  "cFiles": 9,
+  "hFiles": 1,
+  "cLines": 8459,
+  "hLines": 457,
+  "totalLines": 8916,
+  "moduleLines": {
+   "codegen.c": 1595,
+   "hashmap.c": 165,
+   "main.c": 791,
+   "parse.c": 3368,
+   "preprocess.c": 1208,
+   "strings.c": 31,
+   "tokenize.c": 805,
+   "type.c": 307,
+   "unicode.c": 189,
+   "chibicc.h": 457
+  },
+  "testFiles": 41,
+  "symbolCount": 314,
+  "structCount": 20,
+  "structFieldCount": 164,
+  "cliCount": 51,
+  "ignoredCount": 12,
+  "keywordCount": 45,
+  "punctCount": 23,
+  "nodeKindCount": 48,
+  "typeKindCount": 16,
+  "tokenKindCount": 7,
+  "constCount": 5
+ },
+ "symbols": {
+  "main": "main.c:700",
+  "parse_args": "main.c:114",
+  "take_arg": "main.c:42",
+  "add_default_include_paths": "main.c:53",
+  "define": "main.c:68",
+  "parse_opt_x": "main.c:76",
+  "quote_makefile": "main.c:86",
+  "open_file": "main.c:350",
+  "endswith": "main.c:360",
+  "replace_extn": "main.c:367",
+  "cleanup": "main.c:375",
+  "create_tmpfile": "main.c:380",
+  "run_subprocess": "main.c:391",
+  "run_cc1": "main.c:414",
+  "print_tokens": "main.c:433",
+  "in_std_include_path": "main.c:448",
+  "print_dependencies": "main.c:461",
+  "must_tokenize_file": "main.c:497",
+  "append_tokens": "main.c:504",
+  "cc1": "main.c:515",
+  "assemble": "main.c:570",
+  "find_file": "main.c:575",
+  "file_exists": "main.c:586",
+  "find_libpath": "main.c:591",
+  "find_gcc_libpath": "main.c:599",
+  "run_linker": "main.c:615",
+  "get_file_type": "main.c:682",
+  "usage": "main.c:37",
+  "error": "tokenize.c:16",
+  "verror_at": "tokenize.c:28",
+  "error_at": "tokenize.c:52",
+  "error_tok": "tokenize.c:64",
+  "warn_tok": "tokenize.c:71",
+  "equal": "tokenize.c:79",
+  "skip": "tokenize.c:84",
+  "consume": "tokenize.c:90",
+  "new_token": "tokenize.c:100",
+  "startswith": "tokenize.c:114",
+  "read_ident": "tokenize.c:120",
+  "from_hex": "tokenize.c:135",
+  "read_punct": "tokenize.c:144",
+  "is_keyword": "tokenize.c:158",
+  "read_escaped_char": "tokenize.c:180",
+  "string_literal_end": "tokenize.c:234",
+  "read_string_literal": "tokenize.c:245",
+  "read_utf16_string_literal": "tokenize.c:270",
+  "read_utf32_string_literal": "tokenize.c:303",
+  "read_char_literal": "tokenize.c:321",
+  "convert_pp_int": "tokenize.c:342",
+  "convert_pp_number": "tokenize.c:427",
+  "convert_pp_tokens": "tokenize.c:455",
+  "add_line_numbers": "tokenize.c:465",
+  "tokenize_string_literal": "tokenize.c:479",
+  "tokenize": "tokenize.c:490",
+  "read_file": "tokenize.c:640",
+  "get_input_files": "tokenize.c:677",
+  "new_file": "tokenize.c:681",
+  "canonicalize_newline": "tokenize.c:691",
+  "remove_backslash_newline": "tokenize.c:710",
+  "read_universal_char": "tokenize.c:736",
+  "convert_universal_chars": "tokenize.c:747",
+  "tokenize_file": "tokenize.c:778",
+  "is_hash": "preprocess.c:76",
+  "skip_line": "preprocess.c:82",
+  "copy_token": "preprocess.c:91",
+  "new_eof": "preprocess.c:98",
+  "new_hideset": "preprocess.c:105",
+  "hideset_union": "preprocess.c:111",
+  "hideset_contains": "preprocess.c:121",
+  "hideset_intersection": "preprocess.c:128",
+  "add_hideset": "preprocess.c:138",
+  "append": "preprocess.c:151",
+  "skip_cond_incl2": "preprocess.c:164",
+  "skip_cond_incl": "preprocess.c:181",
+  "quote_string": "preprocess.c:200",
+  "new_str_token": "preprocess.c:221",
+  "copy_line": "preprocess.c:229",
+  "new_num_token": "preprocess.c:241",
+  "read_const_expr": "preprocess.c:246",
+  "eval_const_expr": "preprocess.c:280",
+  "push_cond_incl": "preprocess.c:310",
+  "find_macro": "preprocess.c:320",
+  "add_macro": "preprocess.c:326",
+  "read_macro_params": "preprocess.c:335",
+  "read_macro_definition": "preprocess.c:368",
+  "read_macro_arg_one": "preprocess.c:388",
+  "read_macro_args": "preprocess.c:420",
+  "find_arg": "preprocess.c:457",
+  "join_tokens": "preprocess.c:465",
+  "stringize": "preprocess.c:490",
+  "paste": "preprocess.c:499",
+  "has_varargs": "preprocess.c:510",
+  "subst": "preprocess.c:518",
+  "expand_macro": "preprocess.c:630",
+  "search_include_paths": "preprocess.c:685",
+  "search_include_next": "preprocess.c:706",
+  "read_include_filename": "preprocess.c:716",
+  "detect_include_guard": "preprocess.c:762",
+  "include_file": "preprocess.c:795",
+  "read_line_marker": "preprocess.c:820",
+  "preprocess2": "preprocess.c:839",
+  "define_macro": "preprocess.c:993",
+  "undef_macro": "preprocess.c:998",
+  "add_builtin": "preprocess.c:1002",
+  "file_macro": "preprocess.c:1008",
+  "line_macro": "preprocess.c:1014",
+  "counter_macro": "preprocess.c:1022",
+  "timestamp_macro": "preprocess.c:1030",
+  "base_file_macro": "preprocess.c:1041",
+  "format_date": "preprocess.c:1046",
+  "format_time": "preprocess.c:1056",
+  "init_macros": "preprocess.c:1060",
+  "getStringKind": "preprocess.c:1119",
+  "join_adjacent_string_literals": "preprocess.c:1134",
+  "preprocess": "preprocess.c:1198",
+  "align_down": "parse.c:159",
+  "enter_scope": "parse.c:163",
+  "leave_scope": "parse.c:169",
+  "find_var": "parse.c:174",
+  "find_tag": "parse.c:183",
+  "new_node": "parse.c:192",
+  "new_binary": "parse.c:199",
+  "new_unary": "parse.c:206",
+  "new_num": "parse.c:212",
+  "new_long": "parse.c:218",
+  "new_ulong": "parse.c:225",
+  "new_var_node": "parse.c:232",
+  "new_vla_ptr": "parse.c:238",
+  "new_cast": "parse.c:244",
+  "push_scope": "parse.c:255",
+  "new_initializer": "parse.c:261",
+  "new_var": "parse.c:301",
+  "new_lvar": "parse.c:310",
+  "new_gvar": "parse.c:318",
+  "new_unique_name": "parse.c:327",
+  "new_anon_gvar": "parse.c:332",
+  "new_string_literal": "parse.c:336",
+  "get_ident": "parse.c:342",
+  "find_typedef": "parse.c:348",
+  "push_tag_scope": "parse.c:357",
+  "declspec": "parse.c:381",
+  "func_params": "parse.c:584",
+  "array_dimensions": "parse.c:636",
+  "type_suffix": "parse.c:657",
+  "pointers": "parse.c:669",
+  "declarator": "parse.c:681",
+  "abstract_declarator": "parse.c:708",
+  "typename": "parse.c:724",
+  "is_end": "parse.c:729",
+  "consume_end": "parse.c:733",
+  "enum_specifier": "parse.c:751",
+  "typeof_specifier": "parse.c:797",
+  "compute_vla_size": "parse.c:813",
+  "new_alloca": "parse.c:834",
+  "declaration": "parse.c:844",
+  "skip_excess_element": "parse.c:911",
+  "string_initializer": "parse.c:922",
+  "array_designator": "parse.c:979",
+  "struct_designator": "parse.c:998",
+  "designation": "parse.c:1025",
+  "count_array_init_elements": "parse.c:1066",
+  "array_initializer1": "parse.c:1094",
+  "array_initializer2": "parse.c:1134",
+  "struct_initializer1": "parse.c:1156",
+  "struct_initializer2": "parse.c:1184",
+  "union_initializer": "parse.c:1204",
+  "initializer2": "parse.c:1230",
+  "copy_struct_type": "parse.c:1280",
+  "initializer": "parse.c:1295",
+  "init_desg_expr": "parse.c:1316",
+  "create_lvar_init": "parse.c:1331",
+  "lvar_initializer": "parse.c:1376",
+  "read_buf": "parse.c:1391",
+  "write_buf": "parse.c:1403",
+  "write_gvar_data": "parse.c:1417",
+  "gvar_initializer": "parse.c:1486",
+  "is_typename": "parse.c:1497",
+  "asm_stmt": "parse.c:1517",
+  "stmt": "parse.c:1547",
+  "compound_stmt": "parse.c:1763",
+  "expr_stmt": "parse.c:1805",
+  "expr": "parse.c:1818",
+  "eval": "parse.c:1828",
+  "eval2": "parse.c:1838",
+  "eval_rval": "parse.c:1933",
+  "is_const_expr": "parse.c:1949",
+  "const_expr": "parse.c:1987",
+  "eval_double": "parse.c:1992",
+  "to_assign": "parse.c:2033",
+  "assign": "parse.c:2145",
+  "conditional": "parse.c:2186",
+  "logor": "parse.c:2215",
+  "logand": "parse.c:2226",
+  "bitor": "parse.c:2237",
+  "bitxor": "parse.c:2248",
+  "bitand": "parse.c:2259",
+  "equality": "parse.c:2270",
+  "relational": "parse.c:2292",
+  "shift": "parse.c:2324",
+  "new_add": "parse.c:2350",
+  "new_sub": "parse.c:2380",
+  "add": "parse.c:2417",
+  "mul": "parse.c:2439",
+  "cast": "codegen.c:390",
+  "unary": "parse.c:2489",
+  "struct_members": "parse.c:2544",
+  "attribute_list": "parse.c:2599",
+  "struct_union_decl": "parse.c:2633",
+  "struct_decl": "parse.c:2678",
+  "union_decl": "parse.c:2717",
+  "get_struct_member": "parse.c:2738",
+  "struct_ref": "parse.c:2769",
+  "new_inc_dec": "parse.c:2790",
+  "postfix": "parse.c:2807",
+  "funcall": "parse.c:2875",
+  "generic_selection": "parse.c:2932",
+  "primary": "parse.c:2983",
+  "parse_typedef": "parse.c:3130",
+  "create_param_lvars": "parse.c:3146",
+  "resolve_goto_labels": "parse.c:3160",
+  "find_func": "parse.c:3176",
+  "mark_live": "parse.c:3187",
+  "function": "parse.c:3199",
+  "global_variable": "parse.c:3264",
+  "is_function": "parse.c:3293",
+  "scan_globals": "parse.c:3303",
+  "declare_builtin_functions": "parse.c:3329",
+  "parse": "parse.c:3337",
+  "new_type": "type.c:20",
+  "is_integer": "type.c:28",
+  "is_flonum": "type.c:34",
+  "is_numeric": "type.c:39",
+  "is_compatible": "type.c:43",
+  "copy_type": "type.c:90",
+  "pointer_to": "type.c:97",
+  "func_type": "type.c:104",
+  "array_of": "type.c:112",
+  "vla_of": "type.c:119",
+  "enum_type": "type.c:126",
+  "struct_type": "type.c:130",
+  "get_common_type": "type.c:134",
+  "usual_arith_conv": "type.c:170",
+  "add_type": "type.c:176",
+  "println": "codegen.c:18",
+  "count": "codegen.c:26",
+  "push": "codegen.c:31",
+  "pop": "codegen.c:36",
+  "pushf": "codegen.c:41",
+  "popf": "codegen.c:47",
+  "align_to": "codegen.c:55",
+  "reg_dx": "codegen.c:59",
+  "reg_ax": "codegen.c:69",
+  "gen_addr": "codegen.c:81",
+  "load": "codegen.c:186",
+  "store": "codegen.c:229",
+  "cmp_zero": "codegen.c:261",
+  "getTypeId": "codegen.c:286",
+  "has_flonum": "codegen.c:419",
+  "has_flonum1": "codegen.c:437",
+  "has_flonum2": "codegen.c:441",
+  "push_struct": "codegen.c:445",
+  "push_args2": "codegen.c:456",
+  "push_args": "codegen.c:504",
+  "copy_ret_buffer": "codegen.c:573",
+  "copy_struct_reg": "codegen.c:610",
+  "copy_struct_mem": "codegen.c:651",
+  "builtin_alloca": "codegen.c:663",
+  "gen_expr": "codegen.c:692",
+  "gen_stmt": "codegen.c:1188",
+  "assign_lvar_offsets": "codegen.c:1310",
+  "emit_data": "codegen.c:1378",
+  "store_fp": "codegen.c:1435",
+  "store_gp": "codegen.c:1447",
+  "emit_text": "codegen.c:1470",
+  "codegen": "codegen.c:1585",
+  "fnv_hash": "hashmap.c:17",
+  "rehash": "hashmap.c:28",
+  "match": "hashmap.c:55",
+  "get_entry": "hashmap.c:60",
+  "get_or_insert_entry": "hashmap.c:76",
+  "hashmap_get": "hashmap.c:108",
+  "hashmap_get2": "hashmap.c:112",
+  "hashmap_put": "hashmap.c:117",
+  "hashmap_put2": "hashmap.c:121",
+  "hashmap_delete": "hashmap.c:126",
+  "hashmap_delete2": "hashmap.c:130",
+  "hashmap_test": "hashmap.c:136",
+  "strarray_push": "strings.c:3",
+  "format": "strings.c:20",
+  "encode_utf8": "unicode.c:4",
+  "decode_utf8": "unicode.c:37",
+  "is_ident1": "unicode.c:87",
+  "is_ident2": "unicode.c:110",
+  "display_width": "unicode.c:181",
+  "struct_StringArray": "chibicc.h:38",
+  "struct_Token": "chibicc.h:74",
+  "struct_File": "chibicc.h:62",
+  "struct_Obj": "chibicc.h:127",
+  "struct_Relocation": "chibicc.h:168",
+  "struct_Node": "chibicc.h:228",
+  "struct_Type": "chibicc.h:320",
+  "struct_Member": "chibicc.h:362",
+  "struct_HashEntry": "chibicc.h:428",
+  "struct_HashMap": "chibicc.h:434",
+  "struct_Scope": "parse.c:32",
+  "struct_VarScope": "parse.c:23",
+  "struct_VarAttr": "parse.c:42",
+  "struct_Initializer": "parse.c:55",
+  "struct_InitDesg": "parse.c:76",
+  "struct_MacroParam": "preprocess.c:28",
+  "struct_MacroArg": "preprocess.c:34",
+  "struct_Macro": "preprocess.c:44",
+  "struct_CondIncl": "preprocess.c:55",
+  "struct_Hideset": "preprocess.c:63"
+ },
+ "structs": [
+  {
+   "name": "StringArray",
+   "path": "chibicc.h",
+   "line": 38,
+   "desc": "可增长字符串数组：driver 用它收集 include 路径、输入文件、临时文件与链接参数。",
+   "fields": [
+    {
+     "name": "data",
+     "type": "char **",
+     "note": "",
+     "line": 39
+    },
+    {
+     "name": "capacity",
+     "type": "int",
+     "note": "",
+     "line": 40
+    },
+    {
+     "name": "len",
+     "type": "int",
+     "note": "",
+     "line": 41
+    }
+   ]
+  },
+  {
+   "name": "Token",
+   "path": "chibicc.h",
+   "line": 74,
+   "desc": "词法单元：kind + 源文本切片（loc/len）+ 链指针 next；数值 token 额外带 val/fval/ty；宏展开过的 token 带 origin 与 hideset。",
+   "fields": [
+    {
+     "name": "kind",
+     "type": "TokenKind",
+     "note": "Token kind",
+     "line": 75
+    },
+    {
+     "name": "next",
+     "type": "Token *",
+     "note": "Next token",
+     "line": 76
+    },
+    {
+     "name": "val",
+     "type": "int64_t",
+     "note": "If kind is TK_NUM, its value",
+     "line": 77
+    },
+    {
+     "name": "fval",
+     "type": "long double",
+     "note": "If kind is TK_NUM, its value",
+     "line": 78
+    },
+    {
+     "name": "loc",
+     "type": "char *",
+     "note": "Token location",
+     "line": 79
+    },
+    {
+     "name": "len",
+     "type": "int",
+     "note": "Token length",
+     "line": 80
+    },
+    {
+     "name": "ty",
+     "type": "Type *",
+     "note": "Used if TK_NUM or TK_STR",
+     "line": 81
+    },
+    {
+     "name": "str",
+     "type": "char *",
+     "note": "String literal contents including terminating '\\0'",
+     "line": 82
+    },
+    {
+     "name": "file",
+     "type": "File *",
+     "note": "Source location",
+     "line": 84
+    },
+    {
+     "name": "filename",
+     "type": "char *",
+     "note": "Filename",
+     "line": 85
+    },
+    {
+     "name": "line_no",
+     "type": "int",
+     "note": "Line number",
+     "line": 86
+    },
+    {
+     "name": "line_delta",
+     "type": "int",
+     "note": "Line number",
+     "line": 87
+    },
+    {
+     "name": "at_bol",
+     "type": "bool",
+     "note": "True if this token is at beginning of line",
+     "line": 88
+    },
+    {
+     "name": "has_space",
+     "type": "bool",
+     "note": "True if this token follows a space character",
+     "line": 89
+    },
+    {
+     "name": "hideset",
+     "type": "Hideset *",
+     "note": "For macro expansion",
+     "line": 90
+    },
+    {
+     "name": "origin",
+     "type": "Token *",
+     "note": "If this is expanded from a macro, the original token",
+     "line": 91
+    }
+   ]
+  },
+  {
+   "name": "File",
+   "path": "chibicc.h",
+   "line": 62,
+   "desc": "一个输入文件：文件名、编号、全文内容、#line 覆写的 display_name 与行号偏移。",
+   "fields": [
+    {
+     "name": "name",
+     "type": "char *",
+     "note": "",
+     "line": 63
+    },
+    {
+     "name": "file_no",
+     "type": "int",
+     "note": "",
+     "line": 64
+    },
+    {
+     "name": "contents",
+     "type": "char *",
+     "note": "",
+     "line": 65
+    },
+    {
+     "name": "display_name",
+     "type": "char *",
+     "note": "",
+     "line": 68
+    },
+    {
+     "name": "line_delta",
+     "type": "int",
+     "note": "",
+     "line": 69
+    }
+   ]
+  },
+  {
+   "name": "Obj",
+   "path": "chibicc.h",
+   "line": 127,
+   "desc": "变量或函数（全局/局部统一表示）：类型、对齐、栈偏移 offset；函数带 params/body/locals/stack_size，全局带 init_data/rel。",
+   "fields": [
+    {
+     "name": "next",
+     "type": "Obj *",
+     "note": "",
+     "line": 128
+    },
+    {
+     "name": "name",
+     "type": "char *",
+     "note": "Variable name",
+     "line": 129
+    },
+    {
+     "name": "ty",
+     "type": "Type *",
+     "note": "Type",
+     "line": 130
+    },
+    {
+     "name": "tok",
+     "type": "Token *",
+     "note": "representative token",
+     "line": 131
+    },
+    {
+     "name": "is_local",
+     "type": "bool",
+     "note": "local or global/function",
+     "line": 132
+    },
+    {
+     "name": "align",
+     "type": "int",
+     "note": "alignment",
+     "line": 133
+    },
+    {
+     "name": "offset",
+     "type": "int",
+     "note": "",
+     "line": 136
+    },
+    {
+     "name": "is_function",
+     "type": "bool",
+     "note": "",
+     "line": 139
+    },
+    {
+     "name": "is_definition",
+     "type": "bool",
+     "note": "",
+     "line": 140
+    },
+    {
+     "name": "is_static",
+     "type": "bool",
+     "note": "",
+     "line": 141
+    },
+    {
+     "name": "is_tentative",
+     "type": "bool",
+     "note": "",
+     "line": 144
+    },
+    {
+     "name": "is_tls",
+     "type": "bool",
+     "note": "",
+     "line": 145
+    },
+    {
+     "name": "init_data",
+     "type": "char *",
+     "note": "",
+     "line": 146
+    },
+    {
+     "name": "rel",
+     "type": "Relocation *",
+     "note": "",
+     "line": 147
+    },
+    {
+     "name": "is_inline",
+     "type": "bool",
+     "note": "",
+     "line": 150
+    },
+    {
+     "name": "params",
+     "type": "Obj *",
+     "note": "",
+     "line": 151
+    },
+    {
+     "name": "body",
+     "type": "Node *",
+     "note": "",
+     "line": 152
+    },
+    {
+     "name": "locals",
+     "type": "Obj *",
+     "note": "",
+     "line": 153
+    },
+    {
+     "name": "va_area",
+     "type": "Obj *",
+     "note": "",
+     "line": 154
+    },
+    {
+     "name": "alloca_bottom",
+     "type": "Obj *",
+     "note": "",
+     "line": 155
+    },
+    {
+     "name": "stack_size",
+     "type": "int",
+     "note": "",
+     "line": 156
+    },
+    {
+     "name": "is_live",
+     "type": "bool",
+     "note": "",
+     "line": 159
+    },
+    {
+     "name": "is_root",
+     "type": "bool",
+     "note": "",
+     "line": 160
+    },
+    {
+     "name": "refs",
+     "type": "StringArray",
+     "note": "",
+     "line": 161
+    }
+   ]
+  },
+  {
+   "name": "Relocation",
+   "path": "chibicc.h",
+   "line": 168,
+   "desc": "全局变量初始化里指向另一个符号的那 8 个字节：写在 init_data 的哪个 offset、哪个符号名(+addend)。",
+   "fields": [
+    {
+     "name": "next",
+     "type": "Relocation *",
+     "note": "",
+     "line": 169
+    },
+    {
+     "name": "offset",
+     "type": "int",
+     "note": "",
+     "line": 170
+    },
+    {
+     "name": "label",
+     "type": "char **",
+     "note": "",
+     "line": 171
+    },
+    {
+     "name": "addend",
+     "type": "long",
+     "note": "",
+     "line": 172
+    }
+   ]
+  },
+  {
+   "name": "Node",
+   "path": "chibicc.h",
+   "line": 228,
+   "desc": "AST 节点：kind + ty + tok + 通用指针槽位（lhs/rhs/cond/then/els/body/args/member/var...），一种联合体式的「万能节点」。",
+   "fields": [
+    {
+     "name": "kind",
+     "type": "NodeKind",
+     "note": "Node kind",
+     "line": 229
+    },
+    {
+     "name": "next",
+     "type": "Node *",
+     "note": "Next node",
+     "line": 230
+    },
+    {
+     "name": "ty",
+     "type": "Type *",
+     "note": "Type, e.g. int or pointer to int",
+     "line": 231
+    },
+    {
+     "name": "tok",
+     "type": "Token *",
+     "note": "Representative token",
+     "line": 232
+    },
+    {
+     "name": "lhs",
+     "type": "Node *",
+     "note": "Left-hand side",
+     "line": 234
+    },
+    {
+     "name": "rhs",
+     "type": "Node *",
+     "note": "Right-hand side",
+     "line": 235
+    },
+    {
+     "name": "cond",
+     "type": "Node *",
+     "note": "",
+     "line": 238
+    },
+    {
+     "name": "then",
+     "type": "Node *",
+     "note": "",
+     "line": 239
+    },
+    {
+     "name": "els",
+     "type": "Node *",
+     "note": "",
+     "line": 240
+    },
+    {
+     "name": "init",
+     "type": "Node *",
+     "note": "",
+     "line": 241
+    },
+    {
+     "name": "inc",
+     "type": "Node *",
+     "note": "",
+     "line": 242
+    },
+    {
+     "name": "brk_label",
+     "type": "char *",
+     "note": "",
+     "line": 245
+    },
+    {
+     "name": "cont_label",
+     "type": "char *",
+     "note": "",
+     "line": 246
+    },
+    {
+     "name": "body",
+     "type": "Node *",
+     "note": "",
+     "line": 249
+    },
+    {
+     "name": "member",
+     "type": "Member *",
+     "note": "",
+     "line": 252
+    },
+    {
+     "name": "func_ty",
+     "type": "Type *",
+     "note": "",
+     "line": 255
+    },
+    {
+     "name": "args",
+     "type": "Node *",
+     "note": "",
+     "line": 256
+    },
+    {
+     "name": "pass_by_stack",
+     "type": "bool",
+     "note": "",
+     "line": 257
+    },
+    {
+     "name": "ret_buffer",
+     "type": "Obj *",
+     "note": "",
+     "line": 258
+    },
+    {
+     "name": "label",
+     "type": "char *",
+     "note": "",
+     "line": 261
+    },
+    {
+     "name": "unique_label",
+     "type": "char *",
+     "note": "",
+     "line": 262
+    },
+    {
+     "name": "goto_next",
+     "type": "Node *",
+     "note": "",
+     "line": 263
+    },
+    {
+     "name": "case_next",
+     "type": "Node *",
+     "note": "",
+     "line": 266
+    },
+    {
+     "name": "default_case",
+     "type": "Node *",
+     "note": "",
+     "line": 267
+    },
+    {
+     "name": "begin",
+     "type": "long",
+     "note": "",
+     "line": 270
+    },
+    {
+     "name": "end",
+     "type": "long",
+     "note": "",
+     "line": 271
+    },
+    {
+     "name": "asm_str",
+     "type": "char *",
+     "note": "",
+     "line": 274
+    },
+    {
+     "name": "cas_addr",
+     "type": "Node *",
+     "note": "",
+     "line": 277
+    },
+    {
+     "name": "cas_old",
+     "type": "Node *",
+     "note": "",
+     "line": 278
+    },
+    {
+     "name": "cas_new",
+     "type": "Node *",
+     "note": "",
+     "line": 279
+    },
+    {
+     "name": "atomic_addr",
+     "type": "Obj *",
+     "note": "",
+     "line": 282
+    },
+    {
+     "name": "atomic_expr",
+     "type": "Node *",
+     "note": "",
+     "line": 283
+    },
+    {
+     "name": "var",
+     "type": "Obj *",
+     "note": "",
+     "line": 286
+    },
+    {
+     "name": "val",
+     "type": "int64_t",
+     "note": "",
+     "line": 289
+    },
+    {
+     "name": "fval",
+     "type": "long double",
+     "note": "",
+     "line": 290
+    }
+   ]
+  },
+  {
+   "name": "Type",
+   "path": "chibicc.h",
+   "line": 320,
+   "desc": "类型：kind/size/align/is_unsigned；指针与数组共用 base；函数类型带 return_ty/params/is_variadic；结构体带 members。",
+   "fields": [
+    {
+     "name": "kind",
+     "type": "TypeKind",
+     "note": "",
+     "line": 321
+    },
+    {
+     "name": "size",
+     "type": "int",
+     "note": "sizeof() value",
+     "line": 322
+    },
+    {
+     "name": "align",
+     "type": "int",
+     "note": "alignment",
+     "line": 323
+    },
+    {
+     "name": "is_unsigned",
+     "type": "bool",
+     "note": "unsigned or signed",
+     "line": 324
+    },
+    {
+     "name": "is_atomic",
+     "type": "bool",
+     "note": "true if _Atomic",
+     "line": 325
+    },
+    {
+     "name": "origin",
+     "type": "Type *",
+     "note": "for type compatibility check",
+     "line": 326
+    },
+    {
+     "name": "base",
+     "type": "Type *",
+     "note": "",
+     "line": 336
+    },
+    {
+     "name": "name",
+     "type": "Token *",
+     "note": "",
+     "line": 339
+    },
+    {
+     "name": "name_pos",
+     "type": "Token *",
+     "note": "",
+     "line": 340
+    },
+    {
+     "name": "array_len",
+     "type": "int",
+     "note": "",
+     "line": 343
+    },
+    {
+     "name": "vla_len",
+     "type": "Node *",
+     "note": "# of elements",
+     "line": 346
+    },
+    {
+     "name": "vla_size",
+     "type": "Obj *",
+     "note": "sizeof() value",
+     "line": 347
+    },
+    {
+     "name": "members",
+     "type": "Member *",
+     "note": "",
+     "line": 350
+    },
+    {
+     "name": "is_flexible",
+     "type": "bool",
+     "note": "",
+     "line": 351
+    },
+    {
+     "name": "is_packed",
+     "type": "bool",
+     "note": "",
+     "line": 352
+    },
+    {
+     "name": "return_ty",
+     "type": "Type *",
+     "note": "",
+     "line": 355
+    },
+    {
+     "name": "params",
+     "type": "Type *",
+     "note": "",
+     "line": 356
+    },
+    {
+     "name": "is_variadic",
+     "type": "bool",
+     "note": "",
+     "line": 357
+    },
+    {
+     "name": "next",
+     "type": "Type *",
+     "note": "",
+     "line": 358
+    }
+   ]
+  },
+  {
+   "name": "Member",
+   "path": "chibicc.h",
+   "line": 362,
+   "desc": "结构体/联合体的一个成员：偏移 offset、位域 bit_offset/bit_width、下标 idx。",
+   "fields": [
+    {
+     "name": "next",
+     "type": "Member *",
+     "note": "",
+     "line": 363
+    },
+    {
+     "name": "ty",
+     "type": "Type *",
+     "note": "",
+     "line": 364
+    },
+    {
+     "name": "tok",
+     "type": "Token *",
+     "note": "for error message",
+     "line": 365
+    },
+    {
+     "name": "name",
+     "type": "Token *",
+     "note": "",
+     "line": 366
+    },
+    {
+     "name": "idx",
+     "type": "int",
+     "note": "",
+     "line": 367
+    },
+    {
+     "name": "align",
+     "type": "int",
+     "note": "",
+     "line": 368
+    },
+    {
+     "name": "offset",
+     "type": "int",
+     "note": "",
+     "line": 369
+    },
+    {
+     "name": "is_bitfield",
+     "type": "bool",
+     "note": "",
+     "line": 372
+    },
+    {
+     "name": "bit_offset",
+     "type": "int",
+     "note": "",
+     "line": 373
+    },
+    {
+     "name": "bit_width",
+     "type": "int",
+     "note": "",
+     "line": 374
+    }
+   ]
+  },
+  {
+   "name": "HashEntry",
+   "path": "chibicc.h",
+   "line": 428,
+   "desc": "哈希表桶：key 指针 + keylen + val（删除时 key 置 TOMBSTONE）。",
+   "fields": [
+    {
+     "name": "key",
+     "type": "char *",
+     "note": "",
+     "line": 429
+    },
+    {
+     "name": "keylen",
+     "type": "int",
+     "note": "",
+     "line": 430
+    },
+    {
+     "name": "val",
+     "type": "void *",
+     "note": "",
+     "line": 431
+    }
+   ]
+  },
+  {
+   "name": "HashMap",
+   "path": "chibicc.h",
+   "line": 434,
+   "desc": "开放寻址线性探测哈希表：桶数组 + 容量 + 已用计数（used 区分与 tombstone）。",
+   "fields": [
+    {
+     "name": "buckets",
+     "type": "HashEntry *",
+     "note": "",
+     "line": 435
+    },
+    {
+     "name": "capacity",
+     "type": "int",
+     "note": "",
+     "line": 436
+    },
+    {
+     "name": "used",
+     "type": "int",
+     "note": "",
+     "line": 437
+    }
+   ]
+  },
+  {
+   "name": "Scope",
+   "path": "parse.c",
+   "line": 32,
+   "desc": "块作用域：两个 HashMap（vars 装变量/typedef/枚举常量，tags 装 struct/union/enum 标签）。",
+   "fields": [
+    {
+     "name": "next",
+     "type": "Scope *",
+     "note": "",
+     "line": 33
+    },
+    {
+     "name": "vars",
+     "type": "HashMap",
+     "note": "",
+     "line": 37
+    },
+    {
+     "name": "tags",
+     "type": "HashMap",
+     "note": "",
+     "line": 38
+    }
+   ]
+  },
+  {
+   "name": "VarScope",
+   "path": "parse.c",
+   "line": 23,
+   "desc": "作用域里一个名字绑定的三种可能：变量对象 / typedef 类型 / 枚举类型+枚举值。",
+   "fields": [
+    {
+     "name": "var",
+     "type": "Obj *",
+     "note": "",
+     "line": 24
+    },
+    {
+     "name": "type_def",
+     "type": "Type *",
+     "note": "",
+     "line": 25
+    },
+    {
+     "name": "enum_ty",
+     "type": "Type *",
+     "note": "",
+     "line": 26
+    },
+    {
+     "name": "enum_val",
+     "type": "int",
+     "note": "",
+     "line": 27
+    }
+   ]
+  },
+  {
+   "name": "VarAttr",
+   "path": "parse.c",
+   "line": 42,
+   "desc": "声明属性（存储类）：typedef/static/extern/inline/tls 与 _Alignas 对齐。",
+   "fields": [
+    {
+     "name": "is_typedef",
+     "type": "bool",
+     "note": "",
+     "line": 43
+    },
+    {
+     "name": "is_static",
+     "type": "bool",
+     "note": "",
+     "line": 44
+    },
+    {
+     "name": "is_extern",
+     "type": "bool",
+     "note": "",
+     "line": 45
+    },
+    {
+     "name": "is_inline",
+     "type": "bool",
+     "note": "",
+     "line": 46
+    },
+    {
+     "name": "is_tls",
+     "type": "bool",
+     "note": "",
+     "line": 47
+    },
+    {
+     "name": "align",
+     "type": "int",
+     "note": "",
+     "line": 48
+    }
+   ]
+  },
+  {
+   "name": "Initializer",
+   "path": "parse.c",
+   "line": 55,
+   "desc": "初始化器树：聚合类型（数组/结构体/联合）有 children[]，标量有 expr；is_flexible 表示长度待定的柔性数组。",
+   "fields": [
+    {
+     "name": "next",
+     "type": "Initializer *",
+     "note": "",
+     "line": 56
+    },
+    {
+     "name": "ty",
+     "type": "Type *",
+     "note": "",
+     "line": 57
+    },
+    {
+     "name": "tok",
+     "type": "Token *",
+     "note": "",
+     "line": 58
+    },
+    {
+     "name": "is_flexible",
+     "type": "bool",
+     "note": "",
+     "line": 59
+    },
+    {
+     "name": "expr",
+     "type": "Node *",
+     "note": "",
+     "line": 63
+    },
+    {
+     "name": "children",
+     "type": "Initializer **",
+     "note": "",
+     "line": 67
+    },
+    {
+     "name": "mem",
+     "type": "Member *",
+     "note": "",
+     "line": 71
+    }
+   ]
+  },
+  {
+   "name": "InitDesg",
+   "path": "parse.c",
+   "line": 76,
+   "desc": "局部变量初始化器的「设计位置」链：第几个下标 idx → 哪个成员 member → 哪个变量 var。",
+   "fields": [
+    {
+     "name": "next",
+     "type": "InitDesg *",
+     "note": "",
+     "line": 77
+    },
+    {
+     "name": "idx",
+     "type": "int",
+     "note": "",
+     "line": 78
+    },
+    {
+     "name": "member",
+     "type": "Member *",
+     "note": "",
+     "line": 79
+    },
+    {
+     "name": "var",
+     "type": "Obj *",
+     "note": "",
+     "line": 80
+    }
+   ]
+  },
+  {
+   "name": "MacroParam",
+   "path": "preprocess.c",
+   "line": 28,
+   "desc": "宏形参名链表。",
+   "fields": [
+    {
+     "name": "next",
+     "type": "MacroParam *",
+     "note": "",
+     "line": 29
+    },
+    {
+     "name": "name",
+     "type": "char *",
+     "note": "",
+     "line": 30
+    }
+   ]
+  },
+  {
+   "name": "MacroArg",
+   "path": "preprocess.c",
+   "line": 34,
+   "desc": "宏实参：名字 + 展开前的 token 列表（is_va_args 标记 ... 收集的可变参数）。",
+   "fields": [
+    {
+     "name": "next",
+     "type": "MacroArg *",
+     "note": "",
+     "line": 35
+    },
+    {
+     "name": "name",
+     "type": "char *",
+     "note": "",
+     "line": 36
+    },
+    {
+     "name": "is_va_args",
+     "type": "bool",
+     "note": "",
+     "line": 37
+    },
+    {
+     "name": "tok",
+     "type": "Token *",
+     "note": "",
+     "line": 38
+    }
+   ]
+  },
+  {
+   "name": "Macro",
+   "path": "preprocess.c",
+   "line": 44,
+   "desc": "一个宏定义：名字、对象式/函数式、形参表、宏体 token 链表；handler 非空表示 __LINE__ 这类内建动态宏。",
+   "fields": [
+    {
+     "name": "name",
+     "type": "char *",
+     "note": "",
+     "line": 45
+    },
+    {
+     "name": "is_objlike",
+     "type": "bool",
+     "note": "Object-like or function-like",
+     "line": 46
+    },
+    {
+     "name": "params",
+     "type": "MacroParam *",
+     "note": "",
+     "line": 47
+    },
+    {
+     "name": "va_args_name",
+     "type": "char *",
+     "note": "",
+     "line": 48
+    },
+    {
+     "name": "body",
+     "type": "Token *",
+     "note": "",
+     "line": 49
+    },
+    {
+     "name": "handler",
+     "type": "macro_handler_fn *",
+     "note": "",
+     "line": 50
+    }
+   ]
+  },
+  {
+   "name": "CondIncl",
+   "path": "preprocess.c",
+   "line": 55,
+   "desc": "#if/#elif/#else 嵌套栈的一帧：当前在哪个分支、对应 token、这一层是否被包含。",
+   "fields": [
+    {
+     "name": "next",
+     "type": "CondIncl *",
+     "note": "",
+     "line": 56
+    },
+    {
+     "name": "ctx",
+     "type": "enum { IN_THEN, IN_ELIF, IN_ELSE }",
+     "note": "",
+     "line": 57
+    },
+    {
+     "name": "tok",
+     "type": "Token *",
+     "note": "",
+     "line": 58
+    },
+    {
+     "name": "included",
+     "type": "bool",
+     "note": "",
+     "line": 59
+    }
+   ]
+  },
+  {
+   "name": "Hideset",
+   "path": "preprocess.c",
+   "line": 63,
+   "desc": "宏展开的「已用过集合」：挂在 token 上的名字链表，防止递归宏无限展开。",
+   "fields": [
+    {
+     "name": "next",
+     "type": "Hideset *",
+     "note": "",
+     "line": 64
+    },
+    {
+     "name": "name",
+     "type": "char *",
+     "note": "",
+     "line": 65
+    }
+   ]
+  }
+ ],
+ "tokenKinds": [
+  {
+   "name": "TK_IDENT",
+   "note": "Identifiers",
+   "line": 53
+  },
+  {
+   "name": "TK_PUNCT",
+   "note": "Punctuators",
+   "line": 54
+  },
+  {
+   "name": "TK_KEYWORD",
+   "note": "Keywords",
+   "line": 55
+  },
+  {
+   "name": "TK_STR",
+   "note": "String literals",
+   "line": 56
+  },
+  {
+   "name": "TK_NUM",
+   "note": "Numeric literals",
+   "line": 57
+  },
+  {
+   "name": "TK_PP_NUM",
+   "note": "Preprocessing numbers",
+   "line": 58
+  },
+  {
+   "name": "TK_EOF",
+   "note": "End-of-file markers",
+   "line": 59
+  }
+ ],
+ "nodeKinds": [
+  {
+   "name": "ND_NULL_EXPR",
+   "note": "Do nothing",
+   "line": 177
+  },
+  {
+   "name": "ND_ADD",
+   "note": "+",
+   "line": 178
+  },
+  {
+   "name": "ND_SUB",
+   "note": "-",
+   "line": 179
+  },
+  {
+   "name": "ND_MUL",
+   "note": "*",
+   "line": 180
+  },
+  {
+   "name": "ND_DIV",
+   "note": "/",
+   "line": 181
+  },
+  {
+   "name": "ND_NEG",
+   "note": "unary -",
+   "line": 182
+  },
+  {
+   "name": "ND_MOD",
+   "note": "%",
+   "line": 183
+  },
+  {
+   "name": "ND_BITAND",
+   "note": "&",
+   "line": 184
+  },
+  {
+   "name": "ND_BITOR",
+   "note": "|",
+   "line": 185
+  },
+  {
+   "name": "ND_BITXOR",
+   "note": "^",
+   "line": 186
+  },
+  {
+   "name": "ND_SHL",
+   "note": "<<",
+   "line": 187
+  },
+  {
+   "name": "ND_SHR",
+   "note": ">>",
+   "line": 188
+  },
+  {
+   "name": "ND_EQ",
+   "note": "==",
+   "line": 189
+  },
+  {
+   "name": "ND_NE",
+   "note": "!=",
+   "line": 190
+  },
+  {
+   "name": "ND_LT",
+   "note": "<",
+   "line": 191
+  },
+  {
+   "name": "ND_LE",
+   "note": "<=",
+   "line": 192
+  },
+  {
+   "name": "ND_ASSIGN",
+   "note": "=",
+   "line": 193
+  },
+  {
+   "name": "ND_COND",
+   "note": "?:",
+   "line": 194
+  },
+  {
+   "name": "ND_COMMA",
+   "note": ",",
+   "line": 195
+  },
+  {
+   "name": "ND_MEMBER",
+   "note": ". (struct member access)",
+   "line": 196
+  },
+  {
+   "name": "ND_ADDR",
+   "note": "unary &",
+   "line": 197
+  },
+  {
+   "name": "ND_DEREF",
+   "note": "unary *",
+   "line": 198
+  },
+  {
+   "name": "ND_NOT",
+   "note": "!",
+   "line": 199
+  },
+  {
+   "name": "ND_BITNOT",
+   "note": "~",
+   "line": 200
+  },
+  {
+   "name": "ND_LOGAND",
+   "note": "&&",
+   "line": 201
+  },
+  {
+   "name": "ND_LOGOR",
+   "note": "||",
+   "line": 202
+  },
+  {
+   "name": "ND_RETURN",
+   "note": "\"return\"",
+   "line": 203
+  },
+  {
+   "name": "ND_IF",
+   "note": "\"if\"",
+   "line": 204
+  },
+  {
+   "name": "ND_FOR",
+   "note": "\"for\" or \"while\"",
+   "line": 205
+  },
+  {
+   "name": "ND_DO",
+   "note": "\"do\"",
+   "line": 206
+  },
+  {
+   "name": "ND_SWITCH",
+   "note": "\"switch\"",
+   "line": 207
+  },
+  {
+   "name": "ND_CASE",
+   "note": "\"case\"",
+   "line": 208
+  },
+  {
+   "name": "ND_BLOCK",
+   "note": "{ ... }",
+   "line": 209
+  },
+  {
+   "name": "ND_GOTO",
+   "note": "\"goto\"",
+   "line": 210
+  },
+  {
+   "name": "ND_GOTO_EXPR",
+   "note": "\"goto\" labels-as-values",
+   "line": 211
+  },
+  {
+   "name": "ND_LABEL",
+   "note": "Labeled statement",
+   "line": 212
+  },
+  {
+   "name": "ND_LABEL_VAL",
+   "note": "[GNU] Labels-as-values",
+   "line": 213
+  },
+  {
+   "name": "ND_FUNCALL",
+   "note": "Function call",
+   "line": 214
+  },
+  {
+   "name": "ND_EXPR_STMT",
+   "note": "Expression statement",
+   "line": 215
+  },
+  {
+   "name": "ND_STMT_EXPR",
+   "note": "Statement expression",
+   "line": 216
+  },
+  {
+   "name": "ND_VAR",
+   "note": "Variable",
+   "line": 217
+  },
+  {
+   "name": "ND_VLA_PTR",
+   "note": "VLA designator",
+   "line": 218
+  },
+  {
+   "name": "ND_NUM",
+   "note": "Integer",
+   "line": 219
+  },
+  {
+   "name": "ND_CAST",
+   "note": "Type cast",
+   "line": 220
+  },
+  {
+   "name": "ND_MEMZERO",
+   "note": "Zero-clear a stack variable",
+   "line": 221
+  },
+  {
+   "name": "ND_ASM",
+   "note": "\"asm\"",
+   "line": 222
+  },
+  {
+   "name": "ND_CAS",
+   "note": "Atomic compare-and-swap",
+   "line": 223
+  },
+  {
+   "name": "ND_EXCH",
+   "note": "Atomic exchange",
+   "line": 224
+  }
+ ],
+ "typeKinds": [
+  {
+   "name": "TY_VOID",
+   "note": "",
+   "line": 302
+  },
+  {
+   "name": "TY_BOOL",
+   "note": "",
+   "line": 303
+  },
+  {
+   "name": "TY_CHAR",
+   "note": "",
+   "line": 304
+  },
+  {
+   "name": "TY_SHORT",
+   "note": "",
+   "line": 305
+  },
+  {
+   "name": "TY_INT",
+   "note": "",
+   "line": 306
+  },
+  {
+   "name": "TY_LONG",
+   "note": "",
+   "line": 307
+  },
+  {
+   "name": "TY_FLOAT",
+   "note": "",
+   "line": 308
+  },
+  {
+   "name": "TY_DOUBLE",
+   "note": "",
+   "line": 309
+  },
+  {
+   "name": "TY_LDOUBLE",
+   "note": "",
+   "line": 310
+  },
+  {
+   "name": "TY_ENUM",
+   "note": "",
+   "line": 311
+  },
+  {
+   "name": "TY_PTR",
+   "note": "",
+   "line": 312
+  },
+  {
+   "name": "TY_FUNC",
+   "note": "",
+   "line": 313
+  },
+  {
+   "name": "TY_ARRAY",
+   "note": "",
+   "line": 314
+  },
+  {
+   "name": "TY_VLA",
+   "note": "variable-length array",
+   "line": 315
+  },
+  {
+   "name": "TY_STRUCT",
+   "note": "",
+   "line": 316
+  },
+  {
+   "name": "TY_UNION",
+   "note": "",
+   "line": 317
+  }
+ ],
+ "keywords": [
+  {
+   "name": "return",
+   "line": 163
+  },
+  {
+   "name": "if",
+   "line": 163
+  },
+  {
+   "name": "else",
+   "line": 163
+  },
+  {
+   "name": "for",
+   "line": 163
+  },
+  {
+   "name": "while",
+   "line": 163
+  },
+  {
+   "name": "int",
+   "line": 163
+  },
+  {
+   "name": "sizeof",
+   "line": 163
+  },
+  {
+   "name": "char",
+   "line": 163
+  },
+  {
+   "name": "struct",
+   "line": 164
+  },
+  {
+   "name": "union",
+   "line": 164
+  },
+  {
+   "name": "short",
+   "line": 164
+  },
+  {
+   "name": "long",
+   "line": 164
+  },
+  {
+   "name": "void",
+   "line": 164
+  },
+  {
+   "name": "typedef",
+   "line": 164
+  },
+  {
+   "name": "_Bool",
+   "line": 164
+  },
+  {
+   "name": "enum",
+   "line": 165
+  },
+  {
+   "name": "static",
+   "line": 165
+  },
+  {
+   "name": "goto",
+   "line": 165
+  },
+  {
+   "name": "break",
+   "line": 165
+  },
+  {
+   "name": "continue",
+   "line": 165
+  },
+  {
+   "name": "switch",
+   "line": 165
+  },
+  {
+   "name": "case",
+   "line": 165
+  },
+  {
+   "name": "default",
+   "line": 166
+  },
+  {
+   "name": "extern",
+   "line": 166
+  },
+  {
+   "name": "_Alignof",
+   "line": 166
+  },
+  {
+   "name": "_Alignas",
+   "line": 166
+  },
+  {
+   "name": "do",
+   "line": 166
+  },
+  {
+   "name": "signed",
+   "line": 166
+  },
+  {
+   "name": "unsigned",
+   "line": 167
+  },
+  {
+   "name": "const",
+   "line": 167
+  },
+  {
+   "name": "volatile",
+   "line": 167
+  },
+  {
+   "name": "auto",
+   "line": 167
+  },
+  {
+   "name": "register",
+   "line": 167
+  },
+  {
+   "name": "restrict",
+   "line": 167
+  },
+  {
+   "name": "__restrict",
+   "line": 168
+  },
+  {
+   "name": "__restrict__",
+   "line": 168
+  },
+  {
+   "name": "_Noreturn",
+   "line": 168
+  },
+  {
+   "name": "float",
+   "line": 168
+  },
+  {
+   "name": "double",
+   "line": 168
+  },
+  {
+   "name": "typeof",
+   "line": 169
+  },
+  {
+   "name": "asm",
+   "line": 169
+  },
+  {
+   "name": "_Thread_local",
+   "line": 169
+  },
+  {
+   "name": "__thread",
+   "line": 169
+  },
+  {
+   "name": "_Atomic",
+   "line": 169
+  },
+  {
+   "name": "__attribute__",
+   "line": 170
+  }
+ ],
+ "puncts": [
+  {
+   "name": "<<=",
+   "line": 146
+  },
+  {
+   "name": ">>=",
+   "line": 146
+  },
+  {
+   "name": "...",
+   "line": 146
+  },
+  {
+   "name": "==",
+   "line": 146
+  },
+  {
+   "name": "!=",
+   "line": 146
+  },
+  {
+   "name": "<=",
+   "line": 146
+  },
+  {
+   "name": ">=",
+   "line": 146
+  },
+  {
+   "name": "->",
+   "line": 146
+  },
+  {
+   "name": "+=",
+   "line": 146
+  },
+  {
+   "name": "-=",
+   "line": 147
+  },
+  {
+   "name": "*=",
+   "line": 147
+  },
+  {
+   "name": "/=",
+   "line": 147
+  },
+  {
+   "name": "++",
+   "line": 147
+  },
+  {
+   "name": "--",
+   "line": 147
+  },
+  {
+   "name": "%=",
+   "line": 147
+  },
+  {
+   "name": "&=",
+   "line": 147
+  },
+  {
+   "name": "|=",
+   "line": 147
+  },
+  {
+   "name": "^=",
+   "line": 147
+  },
+  {
+   "name": "&&",
+   "line": 147
+  },
+  {
+   "name": "||",
+   "line": 148
+  },
+  {
+   "name": "<<",
+   "line": 148
+  },
+  {
+   "name": ">>",
+   "line": 148
+  },
+  {
+   "name": "##",
+   "line": 148
+  }
+ ],
+ "cliOptions": [
+  {
+   "flag": "-###",
+   "line": 125,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "诊断与内部",
+   "note": "把将执行的子命令命令行打到 stderr；打印后仍照常 fork/exec，并非 dry-run（run_subprocess 开头判 opt_hash_hash_hash）"
+  },
+  {
+   "flag": "-cc1",
+   "line": 130,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "诊断与内部",
+   "note": "内部标志：本进程只做 预处理→解析→代码生成，产出汇编文本"
+  },
+  {
+   "flag": "--help",
+   "line": 135,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "输出与阶段",
+   "note": "打印 usage 到 stderr 后 exit(0)；usage 只印一行 \"chibicc [ -o <path> ] <file>\""
+  },
+  {
+   "flag": "-o",
+   "line": 138,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": true,
+   "ignored": false,
+   "cat": "输出与阶段",
+   "note": "输出文件名；-o path 与 -opath 两种写法（!strncmp(argv[i], \"-o\", 2)）"
+  },
+  {
+   "flag": "-o",
+   "line": 143,
+   "match": "prefix",
+   "prefix": 2,
+   "takesArg": true,
+   "ignored": false,
+   "cat": "输出与阶段",
+   "note": "输出文件名；-o path 与 -opath 两种写法（!strncmp(argv[i], \"-o\", 2)）"
+  },
+  {
+   "flag": "-S",
+   "line": 148,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "输出与阶段",
+   "note": "只编译到汇编 .s（run_cc1 直接写 output，不调 as）"
+  },
+  {
+   "flag": "-fcommon",
+   "line": 153,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "输出与阶段",
+   "note": "默认就是 true：暂定定义输出为 .comm 公共符号（GCC 10 前的旧默认）"
+  },
+  {
+   "flag": "-fno-common",
+   "line": 158,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "输出与阶段",
+   "note": "关掉 -fcommon：暂定定义进 .bss，不再合并重复定义"
+  },
+  {
+   "flag": "-c",
+   "line": 163,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "输出与阶段",
+   "note": "编译 + 汇编出 .o，不链接（.c → tmp.s → 你的.o）"
+  },
+  {
+   "flag": "-E",
+   "line": 168,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "输出与阶段",
+   "note": "只跑预处理，把 token 还原成文本打印并 return（parse 之前就返回）；隐含 -x c"
+  },
+  {
+   "flag": "-I",
+   "line": 173,
+   "match": "prefix",
+   "prefix": 2,
+   "takesArg": true,
+   "ignored": false,
+   "cat": "预处理",
+   "note": "追加头文件搜索目录（-I dir 与 -Idir 都认；-I 在 -idirafter 之前生效）"
+  },
+  {
+   "flag": "-D",
+   "line": 178,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "预处理",
+   "note": "-D name 定义成 1；-D name=val 带替换体（取第一个 '=' 切分）"
+  },
+  {
+   "flag": "-D",
+   "line": 183,
+   "match": "prefix",
+   "prefix": 2,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "预处理",
+   "note": "-D name 定义成 1；-D name=val 带替换体（取第一个 '=' 切分）"
+  },
+  {
+   "flag": "-U",
+   "line": 188,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "预处理",
+   "note": "undef_macro：从宏表里删掉"
+  },
+  {
+   "flag": "-U",
+   "line": 193,
+   "match": "prefix",
+   "prefix": 2,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "预处理",
+   "note": "undef_macro：从宏表里删掉"
+  },
+  {
+   "flag": "-include",
+   "line": 198,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": true,
+   "ignored": false,
+   "cat": "预处理",
+   "note": "先把指定文件 tokenize 并插到主文件 token 前面（opt_include 列表）"
+  },
+  {
+   "flag": "-x",
+   "line": 203,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": true,
+   "ignored": false,
+   "cat": "预处理",
+   "note": "指定输入语言：c / assembler / none（parse_opt_x）"
+  },
+  {
+   "flag": "-x",
+   "line": 208,
+   "match": "prefix",
+   "prefix": 2,
+   "takesArg": true,
+   "ignored": false,
+   "cat": "预处理",
+   "note": "指定输入语言：c / assembler / none（parse_opt_x）"
+  },
+  {
+   "flag": "-l",
+   "line": 213,
+   "match": "prefix",
+   "prefix": 2,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "链接",
+   "note": "不以 .o 结尾的 -lfoo 直接进 input_paths，之后转 ld_args 透传"
+  },
+  {
+   "flag": "-Wl,",
+   "line": 213,
+   "match": "prefix",
+   "prefix": 4,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "链接",
+   "note": "逗号切分后逐个透传给 ld"
+  },
+  {
+   "flag": "-Xlinker",
+   "line": 218,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": true,
+   "ignored": false,
+   "cat": "链接",
+   "note": "把下一个参数原样追加到 ld_extra_args"
+  },
+  {
+   "flag": "-s",
+   "line": 223,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "链接",
+   "note": "透传 -s 给 ld（去符号表；注意！：这是链接选项不是 -S 汇编）"
+  },
+  {
+   "flag": "-M",
+   "line": 228,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "依赖生成",
+   "note": "只打印 make 依赖规则（print_dependencies 后 return，不编译）"
+  },
+  {
+   "flag": "-MF",
+   "line": 233,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": true,
+   "ignored": false,
+   "cat": "依赖生成",
+   "note": "依赖列表写进指定文件（否则按 -MD/-o 推导 .d）"
+  },
+  {
+   "flag": "-MP",
+   "line": 238,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "依赖生成",
+   "note": "给每个依赖头文件补一条空规则，防 make 因删掉的头文件报错"
+  },
+  {
+   "flag": "-MT",
+   "line": 243,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": true,
+   "ignored": false,
+   "cat": "依赖生成",
+   "note": "指定依赖规则的目标名；多次 -MT 用空格拼接"
+  },
+  {
+   "flag": "-MD",
+   "line": 251,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "依赖生成",
+   "note": "编译的同时写 .d 依赖文件"
+  },
+  {
+   "flag": "-MQ",
+   "line": 256,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "依赖生成",
+   "note": "同 -MT，但对 make 元字符（$、#、空格）做转义"
+  },
+  {
+   "flag": "-MMD",
+   "line": 264,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "依赖生成",
+   "note": "同 -MD，但 -MMD 额外把系统头目录（std_include_paths）下的依赖过滤掉"
+  },
+  {
+   "flag": "-fpic",
+   "line": 269,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "输出与阶段",
+   "note": "开 PIC：全局/函数地址用 @GOTPCREL(%rip)，TLS 用 data16 lea @tlsgd + __tls_get_addr@PLT"
+  },
+  {
+   "flag": "-fPIC",
+   "line": 269,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "输出与阶段",
+   "note": "与 -fpic 同一个判等分支（!strcmp(a,\"-fpic\") || !strcmp(a,\"-fPIC\")）"
+  },
+  {
+   "flag": "-cc1-input",
+   "line": 274,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "诊断与内部",
+   "note": "cc1 阶段输入文件名 → base_file"
+  },
+  {
+   "flag": "-cc1-output",
+   "line": 279,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "诊断与内部",
+   "note": "cc1 阶段汇编输出文件名 → output_file"
+  },
+  {
+   "flag": "-idirafter",
+   "line": 284,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": true,
+   "ignored": false,
+   "cat": "预处理",
+   "note": "本意是追加到搜索顺序最后的头文件目录（解析完所有 -I 之后才入 include_paths）；但本 commit 的 main.c:285 写成 argv[i++] 把字面量压入、目录参数被跳过（疑似实现疏漏）"
+  },
+  {
+   "flag": "-static",
+   "line": 289,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "链接",
+   "note": "透传 -static 给 ld，并在链接行加 --start-group -lgcc -lgcc_eh -lc --end-group"
+  },
+  {
+   "flag": "-shared",
+   "line": 295,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "链接",
+   "note": "透传 -shared；crt 文件换成 crti.o + crtbeginS.o / crtendS.o"
+  },
+  {
+   "flag": "-L",
+   "line": 301,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "链接",
+   "note": "-L dir 与 -Ldir 都认，压成 -L 和 dir 两个参数进 ld_extra_args"
+  },
+  {
+   "flag": "-L",
+   "line": 307,
+   "match": "prefix",
+   "prefix": 2,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "链接",
+   "note": "-L dir 与 -Ldir 都认，压成 -L 和 dir 两个参数进 ld_extra_args"
+  },
+  {
+   "flag": "-hashmap-test",
+   "line": 313,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": false,
+   "cat": "诊断与内部",
+   "note": "跑内置 HashMap 自测（5000 次 insert/delete）后 exit(0)"
+  },
+  {
+   "flag": "-O",
+   "line": 319,
+   "match": "prefix",
+   "prefix": 2,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "-O/-O0/-O2... 一律被吞掉：chibicc 没有任何优化器"
+  },
+  {
+   "flag": "-W",
+   "line": 320,
+   "match": "prefix",
+   "prefix": 2,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "-W 系警告开关被吞掉；它自己的警告（warn_tok）目前只在 uncommon 场景用"
+  },
+  {
+   "flag": "-g",
+   "line": 321,
+   "match": "prefix",
+   "prefix": 2,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "-g 调试信息开关被吞掉；但代码生成里始终发射 .loc（汇编级别行号）"
+  },
+  {
+   "flag": "-std=",
+   "line": 322,
+   "match": "prefix",
+   "prefix": 5,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "-std=c11 等被吞掉：只支持 C11 子集 + GNU 扩展，无法切换方言"
+  },
+  {
+   "flag": "-ffreestanding",
+   "line": 323,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "被吞掉；chibicc 的 include/ 本身就是 freestanding 头"
+  },
+  {
+   "flag": "-fno-builtin",
+   "line": 324,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "被吞掉，无内建函数优化"
+  },
+  {
+   "flag": "-fno-omit-frame-pointer",
+   "line": 325,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "被吞掉：chibicc 永远保留 %rbp 帧指针（prologue 固定 push %rbp; mov %rsp,%rbp）"
+  },
+  {
+   "flag": "-fno-stack-protector",
+   "line": 326,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "被吞掉：本来就不插栈保护"
+  },
+  {
+   "flag": "-fno-strict-aliasing",
+   "line": 327,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "被吞掉：没有类型别名优化"
+  },
+  {
+   "flag": "-m64",
+   "line": 328,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "被吞掉：只生成 x86-64 代码"
+  },
+  {
+   "flag": "-mno-red-zone",
+   "line": 329,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "被吞掉：chibicc 不利用 red zone，调用栈永远按 16 字节对齐"
+  },
+  {
+   "flag": "-w",
+   "line": 330,
+   "match": "exact",
+   "prefix": 0,
+   "takesArg": false,
+   "ignored": true,
+   "cat": "兼容/被忽略",
+   "note": "被吞掉：没有警告等级概念"
+  }
+ ],
+ "takeArg": [
+  {
+   "flag": "-o",
+   "line": 44
+  },
+  {
+   "flag": "-I",
+   "line": 44
+  },
+  {
+   "flag": "-idirafter",
+   "line": 44
+  },
+  {
+   "flag": "-include",
+   "line": 44
+  },
+  {
+   "flag": "-x",
+   "line": 44
+  },
+  {
+   "flag": "-MF",
+   "line": 44
+  },
+  {
+   "flag": "-MT",
+   "line": 44
+  },
+  {
+   "flag": "-Xlinker",
+   "line": 44
+  }
+ ],
+ "defaults": [
+  {
+   "name": "opt_fcommon",
+   "type": "bool",
+   "value": "true",
+   "line": 8
+  },
+  {
+   "name": "opt_fpic",
+   "type": "bool",
+   "value": "false",
+   "line": 9
+  },
+  {
+   "name": "opt_x",
+   "type": "FileType",
+   "value": "FILE_NONE(0)",
+   "line": 11
+  },
+  {
+   "name": "opt_include",
+   "type": "StringArray",
+   "value": "{}（空数组）",
+   "line": 12
+  },
+  {
+   "name": "opt_E",
+   "type": "bool",
+   "value": "false",
+   "line": 13
+  },
+  {
+   "name": "opt_M",
+   "type": "bool",
+   "value": "false",
+   "line": 14
+  },
+  {
+   "name": "opt_MD",
+   "type": "bool",
+   "value": "false",
+   "line": 15
+  },
+  {
+   "name": "opt_MMD",
+   "type": "bool",
+   "value": "false",
+   "line": 16
+  },
+  {
+   "name": "opt_MP",
+   "type": "bool",
+   "value": "false",
+   "line": 17
+  },
+  {
+   "name": "opt_S",
+   "type": "bool",
+   "value": "false",
+   "line": 18
+  },
+  {
+   "name": "opt_c",
+   "type": "bool",
+   "value": "false",
+   "line": 19
+  },
+  {
+   "name": "opt_cc1",
+   "type": "bool",
+   "value": "false",
+   "line": 20
+  },
+  {
+   "name": "opt_hash_hash_hash",
+   "type": "bool",
+   "value": "false",
+   "line": 21
+  },
+  {
+   "name": "opt_static",
+   "type": "bool",
+   "value": "false",
+   "line": 22
+  },
+  {
+   "name": "opt_shared",
+   "type": "bool",
+   "value": "false",
+   "line": 23
+  }
+ ],
+ "constants": [
+  {
+   "name": "GP_MAX",
+   "value": "6",
+   "path": "codegen.c",
+   "line": 3,
+   "note": "整数参数寄存器上限（rdi/rsi/rdx/rcx/r8/r9）"
+  },
+  {
+   "name": "FP_MAX",
+   "value": "8",
+   "path": "codegen.c",
+   "line": 4,
+   "note": "浮点参数寄存器上限（xmm0-xmm7）"
+  },
+  {
+   "name": "INIT_SIZE",
+   "value": "16",
+   "path": "hashmap.c",
+   "line": 6,
+   "note": "HashMap 初始桶数（2^4）"
+  },
+  {
+   "name": "HIGH_WATERMARK",
+   "value": "70",
+   "path": "hashmap.c",
+   "line": 9,
+   "note": "used*100/capacity >= 70 触发 rehash"
+  },
+  {
+   "name": "LOW_WATERMARK",
+   "value": "50",
+   "path": "hashmap.c",
+   "line": 12,
+   "note": "rehash 后保持 used*100/capacity < 50（装填率 < 50%）"
+  }
+ ],
+ "exprChain": [
+  {
+   "fn": "expr",
+   "grammar": "expr = assign (\",\" expr)?",
+   "line": 1818
+  },
+  {
+   "fn": "assign",
+   "grammar": "assign    = conditional (assign-op assign)? assign-op = \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\"           | \"<<=\" | \">>=\"",
+   "line": 2145
+  },
+  {
+   "fn": "conditional",
+   "grammar": "conditional = logor (\"?\" expr? \":\" conditional)?",
+   "line": 2186
+  },
+  {
+   "fn": "logor",
+   "grammar": "logor = logand (\"||\" logand)*",
+   "line": 2215
+  },
+  {
+   "fn": "logand",
+   "grammar": "logand = bitor (\"&&\" bitor)*",
+   "line": 2226
+  },
+  {
+   "fn": "bitor",
+   "grammar": "bitor = bitxor (\"|\" bitxor)*",
+   "line": 2237
+  },
+  {
+   "fn": "bitxor",
+   "grammar": "bitxor = bitand (\"^\" bitand)*",
+   "line": 2248
+  },
+  {
+   "fn": "bitand",
+   "grammar": "bitand = equality (\"&\" equality)*",
+   "line": 2259
+  },
+  {
+   "fn": "equality",
+   "grammar": "equality = relational (\"==\" relational | \"!=\" relational)*",
+   "line": 2270
+  },
+  {
+   "fn": "relational",
+   "grammar": "relational = shift (\"<\" shift | \"<=\" shift | \">\" shift | \">=\" shift)*",
+   "line": 2292
+  },
+  {
+   "fn": "shift",
+   "grammar": "shift = add (\"<<\" add | \">>\" add)*",
+   "line": 2324
+  },
+  {
+   "fn": "add",
+   "grammar": "add = mul (\"+\" mul | \"-\" mul)*",
+   "line": 2417
+  },
+  {
+   "fn": "mul",
+   "grammar": "mul = cast (\"*\" cast | \"/\" cast | \"%\" cast)*",
+   "line": 2439
+  },
+  {
+   "fn": "cast",
+   "grammar": "cast = \"(\" type-name \")\" cast | unary",
+   "line": 2466
+  },
+  {
+   "fn": "unary",
+   "grammar": "unary = (\"+\" | \"-\" | \"*\" | \"&\" | \"!\" | \"~\") cast       | (\"++\" | \"--\") unary       | \"&&\" ident       | postfix",
+   "line": 2489
+  },
+  {
+   "fn": "postfix",
+   "grammar": "postfix = \"(\" type-name \")\" \"{\" initializer-list \"}\"         = ident \"(\" func-args \")\" postfix-tail*         | primary postfix-tail*  postfix-tail = \"[\" expr \"]\"              | \"(\" func-args \")\"              | \".\" ident              | \"->\" ident              | \"++\"              | \"--\"",
+   "line": 2807
+  },
+  {
+   "fn": "primary",
+   "grammar": "（无语法注释：见函数体）",
+   "line": 2983
+  }
+ ],
+ "testFiles": [
+  {
+   "name": "alignof.c",
+   "lines": 49
+  },
+  {
+   "name": "alloca.c",
+   "lines": 28
+  },
+  {
+   "name": "arith.c",
+   "lines": 144
+  },
+  {
+   "name": "asm.c",
+   "lines": 23
+  },
+  {
+   "name": "atomic.c",
+   "lines": 63
+  },
+  {
+   "name": "attribute.c",
+   "lines": 39
+  },
+  {
+   "name": "bitfield.c",
+   "lines": 57
+  },
+  {
+   "name": "builtin.c",
+   "lines": 33
+  },
+  {
+   "name": "cast.c",
+   "lines": 59
+  },
+  {
+   "name": "common",
+   "lines": 119
+  },
+  {
+   "name": "commonsym.c",
+   "lines": 19
+  },
+  {
+   "name": "compat.c",
+   "lines": 19
+  },
+  {
+   "name": "complit.c",
+   "lines": 33
+  },
+  {
+   "name": "const.c",
+   "lines": 14
+  },
+  {
+   "name": "constexpr.c",
+   "lines": 55
+  },
+  {
+   "name": "control.c",
+   "lines": 100
+  },
+  {
+   "name": "decl.c",
+   "lines": 22
+  },
+  {
+   "name": "driver.sh",
+   "lines": 312
+  },
+  {
+   "name": "enum.c",
+   "lines": 18
+  },
+  {
+   "name": "extern.c",
+   "lines": 25
+  },
+  {
+   "name": "float.c",
+   "lines": 93
+  },
+  {
+   "name": "function.c",
+   "lines": 394
+  },
+  {
+   "name": "generic.c",
+   "lines": 12
+  },
+  {
+   "name": "initializer.c",
+   "lines": 267
+  },
+  {
+   "name": "line.c",
+   "lines": 21
+  },
+  {
+   "name": "literal.c",
+   "lines": 103
+  },
+  {
+   "name": "macro.c",
+   "lines": 414
+  },
+  {
+   "name": "offsetof.c",
+   "lines": 19
+  },
+  {
+   "name": "pointer.c",
+   "lines": 44
+  },
+  {
+   "name": "pragma-once.c",
+   "lines": 10
+  },
+  {
+   "name": "sizeof.c",
+   "lines": 105
+  },
+  {
+   "name": "stdhdr.c",
+   "lines": 12
+  },
+  {
+   "name": "string.c",
+   "lines": 72
+  },
+  {
+   "name": "struct.c",
+   "lines": 66
+  },
+  {
+   "name": "tls.c",
+   "lines": 41
+  },
+  {
+   "name": "typedef.c",
+   "lines": 17
+  },
+  {
+   "name": "typeof.c",
+   "lines": 13
+  },
+  {
+   "name": "unicode.c",
+   "lines": 104
+  },
+  {
+   "name": "union.c",
+   "lines": 23
+  },
+  {
+   "name": "usualconv.c",
+   "lines": 32
+  },
+  {
+   "name": "varargs.c",
+   "lines": 51
+  },
+  {
+   "name": "variable.c",
+   "lines": 72
+  },
+  {
+   "name": "vla.c",
+   "lines": 26
+  }
+ ],
+ "argregs": {
+  "8": {
+   "regs": [
+    "%dil",
+    "%sil",
+    "%dl",
+    "%cl",
+    "%r8b",
+    "%r9b"
+   ],
+   "line": 8
+  },
+  "16": {
+   "regs": [
+    "%di",
+    "%si",
+    "%dx",
+    "%cx",
+    "%r8w",
+    "%r9w"
+   ],
+   "line": 9
+  },
+  "32": {
+   "regs": [
+    "%edi",
+    "%esi",
+    "%edx",
+    "%ecx",
+    "%r8d",
+    "%r9d"
+   ],
+   "line": 10
+  },
+  "64": {
+   "regs": [
+    "%rdi",
+    "%rsi",
+    "%rdx",
+    "%rcx",
+    "%r8",
+    "%r9"
+   ],
+   "line": 11
+  }
+ },
+ "builtinTypes": [
+  {
+   "name": "ty_void",
+   "kind": "TY_VOID",
+   "size": 1,
+   "align": 1,
+   "unsigned": false,
+   "line": 3
+  },
+  {
+   "name": "ty_bool",
+   "kind": "TY_BOOL",
+   "size": 1,
+   "align": 1,
+   "unsigned": false,
+   "line": 4
+  },
+  {
+   "name": "ty_char",
+   "kind": "TY_CHAR",
+   "size": 1,
+   "align": 1,
+   "unsigned": false,
+   "line": 6
+  },
+  {
+   "name": "ty_short",
+   "kind": "TY_SHORT",
+   "size": 2,
+   "align": 2,
+   "unsigned": false,
+   "line": 7
+  },
+  {
+   "name": "ty_int",
+   "kind": "TY_INT",
+   "size": 4,
+   "align": 4,
+   "unsigned": false,
+   "line": 8
+  },
+  {
+   "name": "ty_long",
+   "kind": "TY_LONG",
+   "size": 8,
+   "align": 8,
+   "unsigned": false,
+   "line": 9
+  },
+  {
+   "name": "ty_uchar",
+   "kind": "TY_CHAR",
+   "size": 1,
+   "align": 1,
+   "unsigned": true,
+   "line": 11
+  },
+  {
+   "name": "ty_ushort",
+   "kind": "TY_SHORT",
+   "size": 2,
+   "align": 2,
+   "unsigned": true,
+   "line": 12
+  },
+  {
+   "name": "ty_uint",
+   "kind": "TY_INT",
+   "size": 4,
+   "align": 4,
+   "unsigned": true,
+   "line": 13
+  },
+  {
+   "name": "ty_ulong",
+   "kind": "TY_LONG",
+   "size": 8,
+   "align": 8,
+   "unsigned": true,
+   "line": 14
+  },
+  {
+   "name": "ty_float",
+   "kind": "TY_FLOAT",
+   "size": 4,
+   "align": 4,
+   "unsigned": false,
+   "line": 16
+  },
+  {
+   "name": "ty_double",
+   "kind": "TY_DOUBLE",
+   "size": 8,
+   "align": 8,
+   "unsigned": false,
+   "line": 17
+  },
+  {
+   "name": "ty_ldouble",
+   "kind": "TY_LDOUBLE",
+   "size": 16,
+   "align": 16,
+   "unsigned": false,
+   "line": 18
+  }
+ ]
+}

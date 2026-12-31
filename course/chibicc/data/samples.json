@@ -1,0 +1,69 @@
+{
+ "t1": {
+  "src": "int main() {\n  return 42;\n}\n",
+  "mode": "-S",
+  "out": "  .file 1 \"/work/t1.c\"\n  .local .L..1\n  .data\n  .type .L..1, @object\n  .size .L..1, 5\n  .align 1\n.L..1:\n  .byte 109\n  .byte 97\n  .byte 105\n  .byte 110\n  .byte 0\n  .local .L..0\n  .data\n  .type .L..0, @object\n  .size .L..0, 5\n  .align 1\n.L..0:\n  .byte 109\n  .byte 97\n  .byte 105\n  .byte 110\n  .byte 0\n  .globl main\n  .text\n  .type main, @function\nmain:\n  push %rbp\n  mov %rsp, %rbp\n  sub $144, %rsp\n  mov %rsp, -8(%rbp)\n  movl $0, -144(%rbp)\n  movl $48, -140(%rbp)\n  movq %rbp, -136(%rbp)\n  addq $16, -136(%rbp)\n  movq %rbp, -128(%rbp)\n  addq $-120, -128(%rbp)\n  movq %rdi, -120(%rbp)\n  movq %rsi, -112(%rbp)\n  movq %rdx, -104(%rbp)\n  movq %rcx, -96(%rbp)\n  movq %r8, -88(%rbp)\n  movq %r9, -80(%rbp)\n  movsd %xmm0, -72(%rbp)\n  movsd %xmm1, -64(%rbp)\n  movsd %xmm2, -56(%rbp)\n  movsd %xmm3, -48(%rbp)\n  movsd %xmm4, -40(%rbp)\n  movsd %xmm5, -32(%rbp)\n  movsd %xmm6, -24(%rbp)\n  movsd %xmm7, -16(%rbp)\n  .loc 1 2\n  .loc 1 2\n  .loc 1 2\n  .loc 1 2\n  mov $42, %rax\n  jmp .L.return.main\n  mov $0, %rax\n.L.return.main:\n  mov %rbp, %rsp\n  pop %rbp\n  ret\n",
+  "note": "空括号 main()：被当作可变参数函数，多了 __va_area__ 与 14 条寄存器保存指令",
+  "lines": 62
+ },
+ "t4": {
+  "src": "int main(void) {\n  return 42;\n}\n",
+  "mode": "-S",
+  "out": "  .file 1 \"/work/t4.c\"\n  .local .L..1\n  .data\n  .type .L..1, @object\n  .size .L..1, 5\n  .align 1\n.L..1:\n  .byte 109\n  .byte 97\n  .byte 105\n  .byte 110\n  .byte 0\n  .local .L..0\n  .data\n  .type .L..0, @object\n  .size .L..0, 5\n  .align 1\n.L..0:\n  .byte 109\n  .byte 97\n  .byte 105\n  .byte 110\n  .byte 0\n  .globl main\n  .text\n  .type main, @function\nmain:\n  push %rbp\n  mov %rsp, %rbp\n  sub $16, %rsp\n  mov %rsp, -8(%rbp)\n  .loc 1 2\n  .loc 1 2\n  .loc 1 2\n  .loc 1 2\n  mov $42, %rax\n  jmp .L.return.main\n  mov $0, %rax\n.L.return.main:\n  mov %rbp, %rsp\n  pop %rbp\n  ret\n",
+  "note": "写成 main(void)：不是可变参数，栈帧从 144 字节缩到 16",
+  "lines": 42
+ },
+ "t2": {
+  "src": "int g = 7;\nint add(int a, int b) {\n  return a + b;\n}\nint main() {\n  return add(2, 3);\n}\n",
+  "mode": "-S",
+  "out": "  .file 1 \"/work/t2.c\"\n  .local .L..3\n  .data\n  .type .L..3, @object\n  .size .L..3, 5\n  .align 1\n.L..3:\n  .byte 109\n  .byte 97\n  .byte 105\n  .byte 110\n  .byte 0\n  .local .L..2\n  .data\n  .type .L..2, @object\n  .size .L..2, 5\n  .align 1\n.L..2:\n  .byte 109\n  .byte 97\n  .byte 105\n  .byte 110\n  .byte 0\n  .local .L..1\n  .data\n  .type .L..1, @object\n  .size .L..1, 4\n  .align 1\n.L..1:\n  .byte 97\n  .byte 100\n  .byte 100\n  .byte 0\n  .local .L..0\n  .data\n  .type .L..0, @object\n  .size .L..0, 4\n  .align 1\n.L..0:\n  .byte 97\n  .byte 100\n  .byte 100\n  .byte 0\n  .globl g\n  .data\n  .type g, @object\n  .size g, 4\n  .align 4\ng:\n  .byte 7\n  .byte 0\n  .byte 0\n  .byte 0\n  .globl main\n  .text\n  .type main, @function\nmain:\n  push %rbp\n  mov %rsp, %rbp\n  sub $144, %rsp\n  mov %rsp, -8(%rbp)\n  movl $0, -144(%rbp)\n  movl $48, -140(%rbp)\n  movq %rbp, -136(%rbp)\n  addq $16, -136(%rbp)\n  movq %rbp, -128(%rbp)\n  addq $-120, -128(%rbp)\n  movq %rdi, -120(%rbp)\n  movq %rsi, -112(%rbp)\n  movq %rdx, -104(%rbp)\n  movq %rcx, -96(%rbp)\n  movq %r8, -88(%rbp)\n  movq %r9, -80(%rbp)\n  movsd %xmm0, -72(%rbp)\n  movsd %xmm1, -64(%rbp)\n  movsd %xmm2, -56(%rbp)\n  movsd %xmm3, -48(%rbp)\n  movsd %xmm4, -40(%rbp)\n  movsd %xmm5, -32(%rbp)\n  movsd %xmm6, -24(%rbp)\n  movsd %xmm7, -16(%rbp)\n  .loc 1 6\n  .loc 1 6\n  .loc 1 6\n  .loc 1 6\n  .loc 1 6\n  .loc 1 6\n  mov $3, %rax\n  push %rax\n  .loc 1 6\n  .loc 1 6\n  mov $2, %rax\n  push %rax\n  .loc 1 6\n  lea add(%rip), %rax\n  pop %rdi\n  pop %rsi\n  mov %rax, %r10\n  mov $0, %rax\n  call *%r10\n  add $0, %rsp\n  jmp .L.return.main\n  mov $0, %rax\n.L.return.main:\n  mov %rbp, %rsp\n  pop %rbp\n  ret\n  .globl add\n  .text\n  .type add, @function\nadd:\n  push %rbp\n  mov %rsp, %rbp\n  sub $16, %rsp\n  mov %rsp, -8(%rbp)\n  mov %edi, -12(%rbp)\n  mov %esi, -16(%rbp)\n  .loc 1 3\n  .loc 1 3\n  .loc 1 3\n  .loc 1 3\n  .loc 1 3\n  .loc 1 3\n  lea -16(%rbp), %rax\n  movsxd (%rax), %rax\n  push %rax\n  .loc 1 3\n  .loc 1 3\n  lea -12(%rbp), %rax\n  movsxd (%rax), %rax\n  pop %rdi\n  add %edi, %eax\n  jmp .L.return.add\n.L.return.add:\n  mov %rbp, %rsp\n  pop %rbp\n  ret\n",
+  "note": "全局变量 + 函数调用：实参从右往左算并压栈，再弹进 rdi/rsi",
+  "lines": 137
+ },
+ "t3": {
+  "src": "#define SQ(x) ((x)*(x))\nint v = SQ(3);\n",
+  "mode": "-E",
+  "out": "int v = ((3)*(3));\n",
+  "note": "预处理展开：宏替换后的 token 被原样还原成文本",
+  "lines": 1
+ },
+ "hash3": {
+  "src": "",
+  "mode": "-###",
+  "out": "/work/chibicc -### -c -o t1.o /work/t1.c -cc1 -cc1-input /work/t1.c -cc1-output /tmp/chibicc-747Lqs\nas -c /tmp/chibicc-747Lqs -o t1.o",
+  "rc": 1,
+  "note": "打印 cc1 与 as 两条将执行的命令行；但 -### 打印后并不提前返回，后面照常 fork/exec（本机 macOS 的 as 不认 ELF 伪指令，故退出码非 0）",
+  "lines": 2
+ },
+ "help": {
+  "src": "",
+  "mode": "--help",
+  "out": "chibicc [ -o <path> ] <file>",
+  "rc": 0,
+  "note": "usage 只有一行",
+  "lines": 1
+ },
+ "optO": {
+  "src": "int main() {\n  return 42;\n}\n",
+  "mode": "-S 对比 -S -O2",
+  "out": "逐字节相同",
+  "same": true,
+  "note": "-O* 在 parse_args 的忽略清单里：加 -O2 后生成的汇编与不加完全一致",
+  "lines": 0
+ },
+ "fold": {
+  "src": "int main(void) {\n  return 2*3+4;\n}\n",
+  "mode": "-S",
+  "out": "  .file 1 \"/work/fold.c\"\n  .local .L..1\n  .data\n  .type .L..1, @object\n  .size .L..1, 5\n  .align 1\n.L..1:\n  .byte 109\n  .byte 97\n  .byte 105\n  .byte 110\n  .byte 0\n  .local .L..0\n  .data\n  .type .L..0, @object\n  .size .L..0, 5\n  .align 1\n.L..0:\n  .byte 109\n  .byte 97\n  .byte 105\n  .byte 110\n  .byte 0\n  .globl main\n  .text\n  .type main, @function\nmain:\n  push %rbp\n  mov %rsp, %rbp\n  sub $16, %rsp\n  mov %rsp, -8(%rbp)\n  .loc 1 2\n  .loc 1 2\n  .loc 1 2\n  .loc 1 2\n  .loc 1 2\n  .loc 1 2\n  mov $4, %rax\n  push %rax\n  .loc 1 2\n  .loc 1 2\n  .loc 1 2\n  .loc 1 2\n  mov $3, %rax\n  push %rax\n  .loc 1 2\n  .loc 1 2\n  mov $2, %rax\n  pop %rdi\n  imul %edi, %eax\n  pop %rdi\n  add %edi, %eax\n  jmp .L.return.main\n  mov $0, %rax\n.L.return.main:\n  mov %rbp, %rsp\n  pop %rbp\n  ret\n",
+  "note": "不做常量折叠：2*3+4 仍生成 mov $4 压栈、mov $3 压栈、mov $2、imul、add 五段指令",
+  "lines": 58
+ },
+ "idirafter": {
+  "src": "#include \"zz.h\"\n",
+  "mode": "-idirafter <dir> -E",
+  "out": "              ^ zz.h: cannot open file: No such file or directory",
+  "rc": 1,
+  "note": "单独给 -idirafter <dir> 找不到 dir 里的头文件：main.c 把 argv[i++]（也就是 -idirafter 这个字面量）压进列表，目录参数被吃掉了",
+  "lines": 1
+ }
+}
