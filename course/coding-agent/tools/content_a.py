@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""内容片段 A：m1 整体架构与进程/线程模型 + 三框架主流程动画步骤。"""
+from refs import R, T, P, S
+from common import P_, UL, note, f, pit, mp, cp, step, module
+
+m1 = module(
+    "m1", "ARCH · 三框架全景",
+    "整体架构与进程/线程模型：把 LLM 接到文件系统的三种姿势",
+    "三个项目解决同一个问题——让模型读代码、改文件、跑命令——但形态完全不同："
+    "OpenHands SDK 是可嵌入的会话内核，可选独立 Agent Server 进程，可选 Docker 工作区；"
+    "SWE-agent 是主进程里的单步循环，真正动手的是远端 SWE-ReX 容器；"
+    "Aider 是单机单进程的终端 REPL，没有工具沙箱，靠 git 快照做安全网。"
+    "先把边界、进程、线程和状态归属分清，后面八个模块才不会串线。",
+    "三家修车铺：OpenHands 像连锁 4S 店——前台接待（Conversation）、车间主任（Agent）、"
+    "配件库（Workspace/工具）、工单系统（事件日志）分得很清，客户还能坐在休息区远程看监控；"
+    "SWE-agent 像遥控机械臂——你在外面发出指令，真正干活的手在另一个集装箱（容器）里；"
+    "Aider 像老师傅拎着工具箱上门——就在你的终端里，边聊边改，改完顺手用 git 拍张快照，改坏了能反悔。",
+    "OpenHands 的 <b>software-agent-sdk</b> 仓库包含四个 Python 包："
+    "<code>openhands-sdk</code>（会话、Agent、事件、LLM、安全分析、上下文压缩）、"
+    "<code>openhands-tools</code>（file_editor / terminal / grep / glob / apply_patch 等工具实现）、"
+    "<code>openhands-workspace</code>（Docker / Apptainer / remote_api / agent_sandbox / cloud 工作区）、"
+    "<code>openhands-agent-server</code>（FastAPI + WebSocket 服务，把会话暴露成 REST 资源）。"
+    "<b>SWE-agent</b> 的 <code>sweagent/</code> 分 agent、tools、environment、run 四层，"
+    "命令通过 SWE-ReX 的 deployment.runtime 在容器里执行。"
+    "<b>Aider</b> 的 <code>aider/</code> 以 <code>coders/</code> 为核心：每种编辑格式是一个 Coder 子类，"
+    "配 repomap、io、repo、linter、commands 等支撑模块。",
+    purpose=[
+        P_("三者的<b>状态都放在事件/消息历史里</b>，但“谁是唯一事实来源”不同：OpenHands 把事件日志做成不可变、可分支的树，"
+           "会话状态 <code>ConversationState</code> 聚合日志、执行状态、确认策略与安全分析器；"
+           "SWE-agent 以 <code>messages</code>（历史）+ <code>trajectory</code>（轨迹）两份列表为中心，每步落盘；"
+           "Aider 以 <code>done_messages / cur_messages</code> 两组对话消息加磁盘上的文件为中心，仓库本身由 git 兜底。"),
+        note("src", "OpenHands 的入口是工厂类 <b>Conversation</b>：<code>__new__</code> 根据 workspace 类型返回 "
+                    "<code>LocalConversation</code>（同进程）或 <code>RemoteConversation</code>（连 Agent Server）。"
+                    "也就是说“要不要独立进程”由你选的工作区类型决定，不是框架强制。",
+             R("sdk/conversation/conversation.py:Conversation.__new__")),
+        note("src", "本地会话的主循环在 <code>LocalConversation._run()</code>：每轮先检查暂停/卡死/停止 hook，"
+                    "再调用 <code>_run_one_step()</code>（内部先 <code>condense_if_needed</code> 做上下文压缩，再 "
+                    "<code>agent.step()</code>）。异步版本 <code>arun()</code> 在等待 LLM 网络返回时释放状态锁，"
+                    "这样 <code>send_message()</code> 和状态快照不会被整个响应过程阻塞。",
+             R("sdk/conversation/impl/local_conversation.py:LocalConversation._run")),
+        note("src", "Agent Server 是独立的 FastAPI 应用：<code>_add_api_routes()</code> 把 conversation / event / file / bash / "
+                    "git / skills 等 router 挂到同一个 <code>/api</code> 前缀下，并另有 WebSocket 订阅端点。"
+                    "只有走 <code>RemoteConversation</code> 或直接用 HTTP 调用时，它才在进程拓扑里。",
+             R("server/api.py:_add_api_routes")),
+        UL([
+            "<b>OpenHands 本地模式</b>：1 个进程（你的 Python 程序），Agent 与工具同进程；<code>run()</code> 是同步阻塞循环，"
+            "<code>arun()</code> 才把 LLM I/O 变成可等待的，工具仍可按线程池并行（并发度由 <code>tool_concurrency_limit</code> 控制，默认 1，即顺序执行）。",
+            "<b>OpenHands 远程模式</b>：客户端（SDK/前端）→ HTTP/WebSocket → Agent Server 进程；Server 里每个会话一个 "
+            "<code>LocalConversation</code>，工具可以在 Server 的本地目录，也可以在 <code>DockerWorkspace</code> 启动的容器里。",
+            "<b>SWE-agent</b>：1 个 Python 主进程负责 LLM 与循环；命令经 <code>SWEEnv.communicate()</code> 交给 "
+            "<code>deployment.runtime.run_in_session()</code>，默认部署到 Docker 容器（默认镜像 <code>python:3.11</code>）。",
+            "<b>Aider</b>：1 个进程，直接读写当前 git 仓库；没有容器、没有权限沙箱，靠用户确认、<code>--dry-run</code> 与 git 提交/撤销做保护。",
+        ]),
+        note("comment", "Aider 在 <code>Coder</code> 类文档里把“编辑格式”定义成模型输出协议的一部分："
+                        "系统提示里会写入当前 edit_format 对应的示例与规则，模型按这个格式输出，Coder 子类负责解析并落盘；"
+                        "<code>Coder.create()</code> 遍历 <code>coders.__all__</code>，找到 <code>edit_format</code> 匹配的类实例化。",
+             R("aider/coders/base_coder.py:Coder.create")),
+    ],
+    files=[
+        f(R("sdk/conversation/conversation.py:Conversation"), "OpenHands 会话工厂：按 workspace 类型选 Local 或 Remote 实现"),
+        f(R("sdk/conversation/impl/local_conversation.py:LocalConversation"), "本地会话实现：run/arun 主循环、事件编写、暂停/确认/关闭"),
+        f(R("sdk/agent/agent.py:Agent"), "OpenHands 主 Agent：step/_step、_ActionBatch 批次执行与安全确认"),
+        f(R("sdk/event/base.py:Event"), "所有事件的基类（frozen、带 parent_id 的树形事件日志节点）"),
+        f(R("server/api.py:_add_api_routes"), "Agent Server 路由装配点：REST + WebSocket 的服务边界"),
+        f(R("swe/agent/agents.py:DefaultAgent"), "SWE-agent 主 Agent：forward / forward_with_handling / step / run"),
+        f(R("swe/environment/swe_env.py:SWEEnv"), "SWE-agent 环境抽象：communicate() 把命令送进 SWE-ReX 运行时"),
+        f(R("aider/coders/base_coder.py:Coder"), "Aider 所有编辑格式的基类：REPL、消息分块、应用编辑、自动提交与 lint"),
+        f(R("tools/terminal/terminal/factory.py:create_terminal_session"), "OpenHands 本地终端后端选择：tmux / subprocess / PowerShell"),
+    ],
+    params=[
+        cp("oh.agent.tool_concurrency_limit", "同一 Agent 步内并发执行的工具调用上限；1=顺序（默认）",
+           "大于 1 时多个工具共享同一 conversation、文件系统与工作目录，源码注释明确提醒对共享状态的修改可能竞争；想稳定复现就先保持 1。",
+           3, 2, True),
+        cp("oh.llm.stream", "LLM 是否以流式返回（默认 False）",
+           "流式只影响 token 回调与 <code>StreamContext</code> 的增量事件；<code>astep</code> 路径的网络等待与是否流式无关。",
+           2, 3, True),
+        cp("aider.model.edit_format_default", "模型未显式指定 edit_format 时的默认值（whole，整文件重写）",
+           "很多模型在模型设置里被改成 diff/udiff 等；它决定实例化哪个 Coder 子类，也决定提示词里的输出格式示例。",
+           3, 3, True),
+        cp("swe.env.default_image", "SWE-agent 未指定部署配置时使用的默认 Docker 镜像（python:3.11）",
+           "这是 <code>EnvironmentConfig</code> 里默认工厂的镜像字符串，真实评测通常由数据集配置指定镜像；它决定“手”所在的环境。",
+           2, 3, False),
+        cp("oh.config.worktree", "是否为会话在 git 仓库上创建独立 worktree（默认 False）",
+           "开启后多个会话可以各自修改同一仓库的不同分支目录，避免互相踩文件；这只影响工作目录隔离，不是安全沙箱。",
+           3, 2, True),
+        cp("oh.config.initial_message", "创建会话时可选的首条用户消息（默认 None）",
+           "服务端创建会话后可以直接带首条消息并自动运行；手动调用 SDK 时通常在创建后 <code>send_message()</code> + <code>run()</code>。",
+           1, 2, False),
+    ],
+    flow=[
+        step(1, "启动", "调用方", "构造会话：Conversation(agent, workspace=…)",
+             "输入：Agent（LLM + 工具列表 + 系统提示配置）与 workspace；输出：LocalConversation 或 RemoteConversation",
+             "workspace 传字符串/本地路径得到 LocalConversation；传 RemoteWorkspace（如 DockerWorkspace）得到 RemoteConversation。",
+             R("sdk/conversation/conversation.py:Conversation.__new__")),
+        step(2, "启动", "调用方", "send_message + run：写用户消息事件并进入主循环",
+             "输入：用户文本；输出：MessageEvent(source=user) 追加到事件日志，run() 开始 while 循环",
+             "run() 会先确保 Agent 就绪、等待晚到的 MCP 工具，再把状态从 IDLE/PAUSED/ERROR/STUCK 迁到 RUNNING。",
+             R("sdk/conversation/impl/local_conversation.py:LocalConversation.send_message")),
+        step(3, "启动", "RunSingle", "SWE-agent：env.start() → agent.run()",
+             "输入：RunSingleConfig（问题描述、Agent 配置、环境配置）；输出：AgentRunResult 并保存 predictions",
+             "单实例入口把“起环境、跑 Agent、收尾保存、关环境”串成一条顺序流程。",
+             R("swe/run/run_single.py:RunSingle.run")),
+        step(4, "启动", "main", "Aider：解析参数 → 选模型与编辑格式 → 进入 REPL",
+             "输入：CLI 参数与 git 仓库；输出：一个 Coder 子类实例；随后 Coder.run() 循环 get_input → run_one",
+             "main() 读模型设置、仓库根目录、lint 配置，再通过 <code>Coder.create()</code> 按 edit_format 选类。",
+             R("aider/main.py:main")),
+        step(5, "运行", "LocalConversation", "OpenHands：同进程循环，每轮一步 Agent",
+             "输入：事件日志的当前分支；输出：<code>_run_one_step</code> 推进一个 LLM 回合，直到结束条件",
+             "循环控制条件写在 _run 里：PAUSED/STUCK 退出、WAITING_FOR_CONFIRMATION 退出、预算/最大迭代触发 ERROR 并写 ConversationErrorEvent。",
+             R("sdk/conversation/impl/local_conversation.py:LocalConversation._run")),
+        step(6, "运行", "SWEEnv", "SWE-agent：命令经 SWE-ReX 在容器中执行",
+             "输入：命令字符串与超时；输出：容器输出字符串（可选校验 exit_code）",
+             "Agent 进程从不直接执行模型给的命令，<code>communicate()</code> 把 <code>BashAction</code> 交给 deployment.runtime。",
+             R("swe/environment/swe_env.py:SWEEnv.communicate")),
+        step(7, "运行", "Aider", "Aider：单进程直接改本地文件",
+             "输入：编辑格式文本；输出：本地文件变更 + 可选 git 提交",
+             "没有独立执行服务，<code>io.write_text</code> 直接落盘，<code>GitRepo.commit</code> 直接调用 git。",
+             R("aider/coders/base_coder.py:Coder.apply_updates")),
+    ],
+    why=[
+        {"t": "为什么 OpenHands 用“不可变事件日志 + 可分支树”，而不是一个可变的 messages 列表？",
+         "x": "事件一经写入就不可变（frozen），每条事件带 <code>parent_id</code>；<code>EventLog</code> 既支持按 id 查索引、也支持 "
+              "<code>path_to_root</code> 回溯。这样同一份日志可以派生多个分支（fork / navigate_to），回放、审计、确认决策都能作为事件留存，"
+              "而“喂给 LLM 的消息”只是事件日志上的一层只读投影（View）。",
+         "loc": R("sdk/conversation/event_store.py:EventLog.append")},
+        {"t": "为什么 OpenHands 要把工具执行拆成“同步主循环 + 线程池执行器”，而不是每个工具一个协程？",
+         "x": "很多工具（文件 IO、进程、libtmux）本身是阻塞的。同步路径用 <code>ParallelToolExecutor.execute_batch</code> 直接跑线程池；"
+              "异步路径 <code>aexecute_batch</code> 用 <code>loop.run_in_executor</code> 把每个工具丢进线程、再用 <code>asyncio.gather</code> 汇总，"
+              "从而保证事件循环不被阻塞，同时仍能保证“事件按动作顺序发出”。",
+         "loc": R("sdk/agent/parallel_executor.py:ParallelToolExecutor.aexecute_batch")},
+        {"t": "为什么 SWE-agent 把执行放到远端容器，而不是像 Aider 一样直接操作本地仓库？",
+         "x": "SWE-agent 的设计目标是批量评测同构实例：相同的基础镜像、预装好的依赖、隔离的文件系统，才能让不同模型的结果可比、可重放。"
+              "环境配置里的 <code>DockerDeploymentConfig(image=\"python:3.11\")</code> 是这一取舍的直接体现；代价是每条命令都要跨运行时往返。",
+         "loc": R("swe/environment/swe_env.py:EnvironmentConfig")},
+        {"t": "为什么 Aider 愿意“没有沙箱”，只靠编辑格式 + git？",
+         "x": "Aider 的用户就在自己的终端里、看着自己的仓库，交互式确认（<code>InputOutput.confirm_ask</code>）与自动提交/撤销（<code>/undo</code>）"
+              "承担了保护职责；换来的好处是零基础设施：不需要容器、不需要服务端，启动即用。",
+         "loc": R("aider/commands.py:Commands.cmd_undo")},
+    ],
+    pitfalls=[
+        pit("OpenHands SDK 是 OpenHands 主仓库里的一个目录。",
+            "本课分析的 OpenHands 全部来自 <code>OpenHands/software-agent-sdk</code> 仓库：会话、Agent、工具、工作区、Agent Server 都在这里；"
+            "主仓库 OpenHands/OpenHands 当前是名为 Agent Canvas 的前端，通过 HTTP/WebSocket 连接 Agent Server。",
+            R("sdk/conversation/conversation.py:Conversation")),
+        pit("三个框架都在容器里跑命令，所以都不怕模型乱来。",
+            "只有 SWE-agent 默认在远端容器里执行；OpenHands 本地模式下 terminal 直接在你的机器上开 tmux/子进程，只有选了 DockerWorkspace 才有容器隔离；"
+            "Aider 完全没有隔离。安全边界取决于你选的执行后端，而不是框架名字。",
+            R("tools/terminal/terminal/factory.py:create_terminal_session")),
+        pit("Aider 的 edit_format（diff / udiff / whole / patch…）是模型自带的输出能力。",
+            "edit_format 是 Aider 这边的<b>协议选择</b>：<code>Coder.create()</code> 按它挑选 Coder 子类，每个子类有各自系统提示与解析/应用函数；"
+            "同一个模型换 edit_format 会得到完全不同的输出形状与成功率。",
+            R("aider/coders/base_coder.py:Coder.create")),
+        pit("SWE-agent 的 DefaultAgent 每步直接 subprocess 执行模型给的 bash。",
+            "执行发生在 <code>SWEEnv.communicate()</code> 背后：它把命令封装成 <code>BashAction</code> 交给 SWE-ReX deployment 的 "
+            "<code>run_in_session</code>，Agent 进程只负责采样、解析与发命令；此外 <code>ToolHandler.should_block_action</code> 会先拦掉 vim/nohup 等交命令。",
+            R("swe/environment/swe_env.py:SWEEnv.communicate")),
+        pit("OpenHands 的 run() 和 arun() 只是同一个函数的同步/异步写法，行为完全一致。",
+            "两者共享状态锁与执行结果，但关键差异在 I/O：<code>arun()</code> 在等待 LLM 时释放状态锁、用 <code>agent.astep</code> 异步调用，"
+            "因此 <code>interrupt()</code> 才能取消正在等待的 LLM 请求；同步 <code>run()</code> 期间 <code>interrupt()</code> 会退化成 pause，等当前步跑完才停。",
+            R("sdk/conversation/impl/local_conversation.py:LocalConversation.interrupt")),
+    ],
+)
+
+# ---------------------------------------------------------------- 主流程动画（三框架合并 + 快路径筛选）
+STEPS = [
+    # ---------------- OpenHands
+    step(1, "任务进入", "调用方 → LocalConversation", "send_message：把用户消息写成 MessageEvent",
+         "输入：str 或 Message；输出：MessageEvent(source=user) 追加到事件日志",
+         "若当前正有一步持有状态锁，消息先入 inbox，等这一步结束后由 _drain_inbox 再写入；FINISHED/STUCK 状态下新消息会把状态重置为 IDLE。",
+         R("sdk/conversation/impl/local_conversation.py:LocalConversation.send_message"),
+         modes=["oh"], base=True),
+    step(2, "任务进入", "LocalConversation", "run()/arun()：进入 _run 主循环，状态迁到 RUNNING",
+         "输入：事件日志当前分支；输出：每轮调用 _run_one_step，直到 FINISHED / PAUSED / STUCK / ERROR / 等确认 / 上限",
+         "循环里依次检查暂停请求、FINISHED 后的 stop hook、卡死检测、预算上限与 max_iteration_per_run（默认 500）。",
+         R("sdk/conversation/impl/local_conversation.py:LocalConversation._run"),
+         modes=["oh"], base=True),
+    step(3, "上下文装配", "LocalConversation", "condense_if_needed → agent.step / astep",
+         "输入：当前 ConversationState；输出：若触发压缩先发 Condensation 事件并跳过本轮；否则进入 Agent 的一步",
+         "压缩发生在“步与步之间”：它不删事件，而是写一条 Condensation（记录了被遗忘的事件 id 与摘要），LLM 看到的是 View 的投影。",
+         R("sdk/conversation/impl/local_conversation.py:LocalConversation._run_one_step"),
+         modes=["oh"], base=True),
+    step(4, "上下文装配", "Agent._step / _astep", "组装消息并调用 LLM.generate / agenerate",
+         "输入：agent_view 事件经 prepare_llm_messages 转成的消息 + tools_map；输出：LLMResponse",
+         "若最后一条是用户消息但被 UserPromptSubmit hook 拦过，直接置 FINISHED；非多模态模型收到图片会走降级分支或直接给出提示。",
+         R("sdk/agent/agent.py:Agent._step"),
+         modes=["oh"], base=True),
+    step(5, "动作解析", "classify_response → ResponseDispatchMixin", "按响应类型分流：TOOL_CALLS / CONTENT / REASONING_ONLY / EMPTY",
+         "输入：LLMResponse.message；输出：走 _handle_tool_calls 或文本回复/纠偏分支",
+         "函数调用解析失败会生成一条 user 消息让模型重写；内容策略拦截也类似处理，而不是直接终止会话。",
+         R("sdk/agent/response_dispatch.py:classify_response"),
+         modes=["oh"], base=True),
+    step(6, "动作解析", "Agent._get_action_event", "把每个 tool_call 变成 ActionEvent 并校验参数",
+         "输入：MessageToolCall；输出：ActionEvent（action 已反序列化，含 security_risk 与 summary）或 AgentErrorEvent",
+         "工具不存在、参数校验失败会立刻写入 AgentErrorEvent（带 validation_errors），模型在下一步能看到错误并自纠。",
+         R("sdk/agent/agent.py:Agent._get_action_event"),
+         modes=["oh"], base=True),
+    step(7, "护栏与确认", "ResponseDispatchMixin._handle_tool_calls", "看确认策略：需要确认就停在 WAITING_FOR_CONFIRMATION",
+         "输入：ActionEvent 批次 + confirmation_policy + security_analyzer；输出：要么直接执行，要么发 SecurityAnalysisEvent 并等待",
+         "单个 Finish/Think 或只读且 ends_turn 的工具调用免确认；NeverConfirm 默认策略下不询问，ConfirmRisky 则按风险等级判断。",
+         R("sdk/agent/response_dispatch.py:ResponseDispatchMixin._handle_tool_calls"),
+         modes=["oh"], base=True, fastNote="NeverConfirm（默认）且无 analyzer 时不会进入等待，直接落到执行批次。"),
+    step(8, "护栏与确认", "Agent._analyze_for_confirmation", "SecurityAnalyzer 给每个动作打风险等级",
+         "输入：待执行的 ActionEvent 列表；输出：SecurityAnalysisEvent（每个 action 的 risk 与 details）",
+         "没有 security_analyzer 时所有动作视为 UNKNOWN；ConfirmRisky 默认阈值 HIGH、confirm_unknown=True，所以“未配置分析器 + 确认策略”实际会让人确认 UNKNOWN。",
+         R("sdk/agent/agent.py:Agent._analyze_for_confirmation"),
+         modes=["oh", "confirm"], fastNote="快路径不经过这一层：默认 NeverConfirm 时根本不做确认判断。"),
+    step(9, "护栏与确认", "调用方 → LocalConversation", "respond_to_confirmation：批准则继续运行，拒绝则写 UserRejectObservation",
+         "输入：accept=True/False；输出：同意时 run() 执行挂起的 ActionEvent，拒绝时每个动作得到 UserRejectObservation + ConfirmationDecisionEvent",
+         "处于 WAITING_FOR_CONFIRMATION 时 run() 会直接返回；用户答复后再次进入循环，step 开头会先执行“未匹配的 action”。",
+         R("sdk/conversation/impl/local_conversation.py:LocalConversation.respond_to_confirmation"),
+         modes=["oh", "confirm"], fastNote="快路径不需要人工这一步。"),
+    step(10, "工具执行", "_ActionBatch.prepare", "整批执行：截断 finish 之后的调用、隔开 blocked 动作、并发/顺序调用工具",
+         "输入：ActionEvent 列表；输出：results_by_id（每个 action 对应的 ObservationEvent / AgentErrorEvent 列表）",
+         "同一响应里只让第一个 ends_turn 工具生效；同一批里对同一条消息的第二次编辑会被拒绝，因为两次都基于同一份旧文本。",
+         R("sdk/agent/agent.py:_ActionBatch.prepare"),
+         modes=["oh"], base=True, fast=True),
+    step(11, "工具执行", "Agent._execute_action_event", "调用工具 executor：tool(action, conversation) → Observation",
+         "输入：单个 ActionEvent；输出：ObservationEvent（外加 follow_up_events）或 AgentErrorEvent",
+         "工具抛 ValueError 会被转为 AgentErrorEvent；工具本身可读写 conversation（例如切换 LLM），线程安全由工具自己负责。",
+         R("sdk/agent/agent.py:Agent._execute_action_event"),
+         modes=["oh"], base=True, fast=True),
+    step(12, "回填与收尾", "_ActionBatch.emit / finalize", "按序发出事件并判定结束：FinishTool 成功则置 FINISHED",
+         "输入：results_by_id；输出：事件按动作顺序 emit；ends_turn 决定本轮是否结束，Finish 会让会话 finished",
+         "finalize 里还会检查 iterative refinement（如编辑类工具要求继续改）并调用 _mark_conversation_finished。",
+         R("sdk/agent/agent.py:_ActionBatch.finalize"),
+         modes=["oh"], base=True),
+    # ---------------- SWE-agent
+    step(13, "任务进入", "RunSingle.run", "起环境 → 跑 Agent → 保存预测 → 关环境",
+         "输入：问题描述 + Agent/环境配置；输出：AgentRunResult，并写出 predictions 文件",
+         "SWE-agent 把“实例级生命周期”放在 RunSingle：单条调试、批量评测、轨迹回放都复用同一套 Agent 与 SWEEnv。",
+         R("swe/run/run_single.py:RunSingle.run"),
+         modes=["swe"], base=True),
+    step(14, "上下文装配", "DefaultAgent.setup", "渲染系统提示 / 实例模板 / 演示，初始化 messages 与 trajectory",
+         "输入：problem_statement、env、output_dir；输出：历史消息列表与轨迹目录，绑定 _problem_statement",
+         "历史全部由模板渲染：系统提示、任务描述（instance_template）、few-shot 演示都在这里进 messages。",
+         R("swe/agent/agents.py:DefaultAgent.setup"),
+         modes=["swe"], base=True),
+    step(15, "上下文装配", "DefaultAgent.step", "step：forward_with_handling → 更新历史 → 写轨迹",
+         "输入：当前消息历史；输出：StepOutput（thought / action / observation / exit_status …）",
+         "每步结束都会 save_trajectory；轨迹里既有 action/observation，也保留当次 query 与 state（cwd 等），用于回放与审计。",
+         R("swe/agent/agents.py:DefaultAgent.step"),
+         modes=["swe"], base=True),
+    step(16, "LLM 采样", "DefaultAgent.forward", "model.query(history) → parse_actions → handle_action",
+         "输入：历史消息；输出：StepOutput；若配置了 action_sampler，会先采多个候选并选出最佳",
+         "模型调用之后立刻解析：<code>self.tools.parse_actions(output)</code> 把响应变成 (thought, action 命令字符串)。",
+         R("swe/agent/agents.py:DefaultAgent.forward"),
+         modes=["swe"], base=True),
+    step(17, "护栏与确认", "ToolHandler", "should_block_action：命令黑名单与多行输入保护",
+         "输入：待执行命令；输出：命中 blocklist 抛 _BlockedActionError（可重问），否则放行",
+         "默认拦截 vim/nano/nohup/less/tail -f/python -m venv 等交互或常驻命令；多行命令用 end_name 结束标记包成 heredoc。",
+         R("swe/tools/tools.py:ToolHandler.should_block_action"),
+         modes=["swe"], base=True, fast=True,
+         fastNote="SWE-agent 没有人工确认环节：护栏是“黑名单 + 重问”，所以任何命令都会直接送到环境。"),
+    step(18, "工具执行", "SWEEnv.communicate", "把命令送到 SWE-ReX 运行时并取回输出",
+         "输入：命令字符串 + timeout；输出：output 字符串（check='raise' 时非零退出码会抛错）",
+         "内部调用 deployment.runtime.run_in_session(BashAction(...))；模型看不到“进程边界”，只看到输出文本。",
+         R("swe/environment/swe_env.py:SWEEnv.communicate"),
+         modes=["swe"], base=True, fast=True),
+    step(19, "回填与收尾", "DefaultAgent.handle_action", "处理输出：超时、重试令牌、submit",
+         "输入：StepOutput；输出：带 observation 的 StepOutput；遇到特殊令牌会抛 _RetryWithOutput / _RetryWithoutOutput / _ExitForfeit",
+         "连续超时次数达到 max_consecutive_execution_timeouts（默认 3）会直接退出；提交命令走 handle_submission 提取 diff 作为 patch。",
+         R("swe/agent/agents.py:DefaultAgent.handle_action"),
+         modes=["swe"], base=True),
+    step(20, "回填与收尾", "DefaultAgent.forward_with_handling", "错误分类：格式/黑名单/语法错→重问；成本/超时/上下文→自动提交退出",
+         "输入：异常类型；输出：最多 max_requeries（默认 3）次重问，或 attempt_autosubmission_after_error 后结束",
+         "这层把可修复错误（FormatError、BlockedAction、BashIncorrectSyntax）与必须终止的资源错误（成本、上下文、连续超时）区分开。",
+         R("swe/agent/agents.py:DefaultAgent.forward_with_handling"),
+         modes=["swe"], base=True),
+    step(21, "回填与收尾", "DefaultAgent.add_step_to_history → history_processors", "把本轮 action/observation 写回消息历史，准备下一轮",
+         "输入：StepOutput；输出：history 追加带 message_type 的条目，下一次 query 前经 history_processors 裁剪",
+         "LastNObservations 只保留最近 n 条 observation；用 polling 每隔若干步才更新，减少对 prompt 缓存的破坏。",
+         R("swe/agent/agents.py:DefaultAgent.add_step_to_history"),
+         modes=["swe"], base=True),
+    # ---------------- Aider
+    step(22, "任务进入", "main", "解析参数 → 注册模型 → Coder.create 选编辑格式 → 进入 REPL",
+         "输入：CLI 参数、git 仓库、模型设置；输出：一个 Coder 子类实例（edit_format 匹配者）",
+         "edit_format 既可以从 --edit-format 指定，也可以取模型设置里的默认值；找不到匹配类会抛 UnknownEditFormat。",
+         R("aider/main.py:main"),
+         modes=["aider"], base=True),
+    step(23, "任务进入", "Coder.run_one", "预处理输入：斜杠命令 / @文件提及 / URL → send_message",
+         "输入：用户一行输入；输出：一轮 LLM 交互；若产生 reflected_message 则带着反馈重试，最多 max_reflections=3 次",
+         "preproc_user_input 里先看是不是命令（Commands.run 就地执行，不进模型），再处理文件提及与 URL。",
+         R("aider/coders/base_coder.py:Coder.run_one"),
+         modes=["aider"], base=True),
+    step(24, "上下文装配", "Coder.send_message → format_chat_chunks", "拼装分块消息：system / examples / done / repo / readonly / chat / cur",
+         "输入：cur_messages、chat 文件、repo map 与只读文件；输出：发给 LLM 的 messages 列表（流式时经 mdstream 增量渲染）",
+         "无 chat 文件时 repo map 的 token 目标会乘以 map_mul_no_files（默认 2），上下文预算由 check_tokens 先行把关。",
+         R("aider/coders/base_coder.py:Coder.format_chat_chunks"),
+         modes=["aider"], base=True),
+    step(25, "LLM 采样", "Coder.send", "调用模型（可流式），处理重试与中断",
+         "输入：messages + functions；输出：assistant 文本；上下文超长时 exhausted，键盘中断则记录 ^C 并结束本轮",
+         "重试延迟从 0.125s 指数增长，超过 RETRY_TIMEOUT（60s）就不再重试。",
+         R("aider/coders/base_coder.py:Coder.send"),
+         modes=["aider"], base=True),
+    step(26, "动作解析", "Coder.apply_updates", "apply_updates：get_edits → dry_run → prepare_to_edit → apply_edits",
+         "输入：模型输出文本；输出：被编辑的文件集合；格式不符时把错误写入 reflected_message 而不是落盘",
+         "不同 Coder 子类实现各自的 get_edits/apply_edits；parse 出错会被当作反馈让模型重来，而不是崩溃。",
+         R("aider/coders/base_coder.py:Coder.apply_updates"),
+         modes=["aider"], base=True),
+    step(27, "工具执行", "EditBlockCoder.apply_edits → do_replace", "把 SEARCH/REPLACE 块应用到文件",
+         "输入：模型文本里的 &lt;&lt;&lt;&lt;&lt;&lt;&lt; SEARCH / ======= / &gt;&gt;&gt;&gt;&gt;&gt;&gt; REPLACE 块；输出：新的文件内容并写盘",
+         "匹配顺序是“精确→空白容忍→省略号→编辑距离”；仍有歧义或找不到就返回错误文本，交给模型下一轮修正。",
+         R("aider/coders/editblock_coder.py:EditBlockCoder.apply_edits"),
+         modes=["aider"], base=True, fast=True,
+         fastNote="Aider 的“快路径”是：只要解析成功就直接写盘，随后靠 git 提交把这次改动做成可撤销的快照。"),
+    step(28, "回填与收尾", "Coder.auto_commit / GitRepo.commit", "自动提交：生成提交信息并提交（aider 生成）",
+         "输入：edited 文件 + 对话上下文；输出：commit hash 与 message，写回 cur_messages",
+         "auto_commits、dirty_commits 默认都为 True；dry_run 模式不会真的提交；提交信息由单独一次 LLM 调用生成。",
+         R("aider/repo.py:GitRepo.commit"),
+         modes=["aider"], base=True),
+    step(29, "回填与收尾", "Coder.lint_edited", "对改动文件跑 linter；可选跑测试；把错误喂回模型",
+         "输入：edited 文件；输出：lint 错误文本写入 reflected_message，并询问是否尝试修复",
+         "auto_lint 默认 True，auto_test 默认 False（且需要配置 test_cmd）；错误文本会带上函数上下文（tree_context）帮助模型定位。",
+         R("aider/coders/base_coder.py:Coder.lint_edited"),
+         modes=["aider"], base=True),
+]

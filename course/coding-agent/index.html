@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding Agent 架构 · 交互式源码课</title>
+<meta name="description" content="面向初学者的 Coding Agent 架构源码导读：把 OpenHands SDK、SWE-agent、Aider 三个项目放在一起对照——整体架构与进程模型、29 步三框架主流程动画与快路径、事件日志与持久化、HTTP/WS 与模型协议栈、工具执行引擎、流式并行与缓存、资源控制与卡死检测、CLI 运维入口、构建测试与调试，以及结构体浏览器、参数手册、三框架对照表与可信度自检。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/extra.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='24'>C</text></svg>">
+</head>
+<body>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <a class="home" href="/" title="返回站点首页">← COOLMSF</a>
+      <div class="kicker">course / coding-agent</div>
+      <h1>Coding Agent<br>架构：三家对照</h1>
+      <div class="ver" id="ver"></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn menu-btn" id="menuBtn" aria-label="打开目录">☰</button>
+      <div class="crumb" id="crumb"><b>全景与读法</b></div>
+      <button class="btn" id="themeBtn" title="切换深浅色">◐ 深色</button>
+    </div>
+    <div class="wrap">
+      <section class="page active" id="p0"></section>
+      <section class="page" id="pA"></section>
+      <section class="page" id="m1"></section>
+      <section class="page" id="m2"></section>
+      <section class="page" id="m3"></section>
+      <section class="page" id="m4"></section>
+      <section class="page" id="m5"></section>
+      <section class="page" id="m6"></section>
+      <section class="page" id="m7"></section>
+      <section class="page" id="m8"></section>
+      <section class="page" id="m9"></section>
+      <section class="page" id="pS"></section>
+      <section class="page" id="pP"></section>
+      <section class="page" id="pR"></section>
+      <section class="page" id="pG"></section>
+      <section class="page" id="pC"></section>
+    </div>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

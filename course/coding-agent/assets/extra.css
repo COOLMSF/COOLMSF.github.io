@@ -1,0 +1,164 @@
+/* ============================================================
+   Coding Agent 架构课程 · 在通用 style.css 之上的补充样式
+   ============================================================ */
+
+/* 首屏 hero */
+.hero .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.hero .badges .pill{
+  font-size:11px;font-family:var(--mono);padding:2px 8px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line);color:var(--ink-2)
+}
+.hero h1{letter-spacing:-.02em}
+.hero p{margin:10px 0 0}
+
+/* “读法”步骤条 */
+.reading-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0 22px}
+.reading-steps .rs{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.reading-steps .rs .no{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700}
+.reading-steps .rs b{display:block;font-size:13.4px;margin:3px 0 4px}
+.reading-steps .rs span{font-size:12.4px;color:var(--ink-2);line-height:1.6}
+
+/* 模块头部 */
+.mod-head{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}
+.mod-head .tagline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.mod-head .tagline .pill{
+  font-size:10px;letter-spacing:.1em;font-family:var(--mono);font-weight:700;
+  padding:2px 7px;border-radius:5px;background:var(--accent-soft);color:var(--accent-ink)
+}
+.mod-head .tagline .pill.num{background:var(--bg-soft);color:var(--ink-3)}
+
+/* 六件事小标题 */
+h3.sec .hint{font-size:11px;color:var(--ink-3);font-weight:400;letter-spacing:0;margin-left:2px}
+
+/* 流程（中英对照） */
+.flow-list{display:flex;flex-direction:column;gap:8px;margin:12px 0 18px}
+.flow-item{
+  background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 14px;
+  display:grid;grid-template-columns:86px 1fr;gap:4px 12px
+}
+.flow-item .p{
+  font-size:10.5px;font-family:var(--mono);letter-spacing:.04em;color:var(--accent-ink);
+  background:var(--accent-soft);border-radius:5px;padding:2px 6px;align-self:start;text-align:center;white-space:nowrap
+}
+.flow-item .ttl{font-size:13.4px;font-weight:650;color:var(--ink)}
+.flow-item .ttl .actor{font-family:var(--mono);font-size:11px;color:var(--ink-3);font-weight:400;margin-left:6px}
+.flow-item .io{grid-column:2;font-family:var(--mono);font-size:12.2px;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:6px 8px;margin-top:2px;overflow-x:auto}
+.flow-item .wy{grid-column:2;font-size:12.8px;color:var(--ink-2)}
+.flow-item .rf{grid-column:2;font-size:11px;margin-top:2px}
+.flow-item.txt{grid-template-columns:1fr;font-size:13.4px;color:var(--ink-2);line-height:1.66}
+.flow-item.txt b{color:var(--ink)}
+
+/* 设计动机里的问答（对象形式 why） */
+.qa{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:12px 14px;margin-bottom:9px}
+.qa .q{font-size:13.6px;font-weight:650;color:var(--ink);margin-bottom:5px}
+.qa .a{font-size:13.3px;color:var(--ink-2);line-height:1.68}
+.qa .rf{font-size:11px;margin-top:6px}
+
+/* 参数手册 */
+.pfilter-stats{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.pfilter-stats .st{font-size:12px;color:var(--ink-3);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.pfilter-stats .st b{color:var(--ink);font-family:var(--mono)}
+table.tbl tr.prow{cursor:pointer}
+table.tbl tr.prow:hover td{background:var(--bg-soft)}
+table.tbl tr.detail td{background:var(--panel-2);font-size:13px;color:var(--ink-2);padding:12px 14px}
+table.tbl tr.detail .lnk{font-size:11.5px;color:var(--ink-3);margin-right:6px}
+table.tbl td.mono,table.tbl th.mono{font-family:var(--mono);font-size:12.2px}
+table.tbl td.nw{white-space:nowrap}
+table.tbl td .auto{font-size:10px;color:var(--ink-3);border:1px dashed var(--line-2);border-radius:4px;padding:0 4px;margin-left:5px}
+table.tbl td.small{font-size:12.2px;color:var(--ink-2)}
+
+/* 结构体详情 */
+.st-detail{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px 16px}
+.st-detail h4{margin:0 0 2px;font-size:15px;font-family:var(--mono)}
+.st-detail .kind{font-size:11px;color:var(--ink-3);font-family:var(--mono)}
+.st-detail .doc{font-size:13.2px;color:var(--ink-2);margin:8px 0 4px;line-height:1.65}
+.st-detail .doc em{color:var(--ink-3);font-style:normal}
+.st-detail .note{font-size:13px;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:8px 0 4px}
+.st-detail .fieldtable{margin-top:10px}
+.st-detail .fieldtable table.tbl{min-width:560px}
+.st-detail .fieldtable table.tbl td.doc{color:var(--ink-3);font-size:12.2px;max-width:340px}
+.list-search{display:flex;flex-direction:column;gap:8px}
+.list-search input[type=search]{width:100%;font:inherit;font-size:12.6px;padding:6px 9px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--ink);outline:none}
+.list-search input[type=search]:focus{border-color:var(--accent)}
+
+/* 三框架对照表 */
+.cmp-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin:14px 0 18px}
+table.cmp{border-collapse:collapse;font-size:12.6px;width:100%;min-width:860px;table-layout:fixed}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.6}
+table.cmp th{background:var(--panel-2);font-size:11px;letter-spacing:.05em;color:var(--ink-3);position:sticky;top:0}
+table.cmp td.dim{font-weight:650;color:var(--ink);width:14%;line-height:1.5}
+table.cmp th.oh,table.cmp td.oh{border-left:2px solid var(--accent)}
+table.cmp th.swe,table.cmp td.swe{border-left:2px solid var(--infer)}
+table.cmp th.aider,table.cmp td.aider{border-left:2px solid var(--ok)}
+table.cmp code{font-size:11.6px;word-break:break-word}
+
+/* 编辑格式矩阵 / 工具目录 */
+.mx-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:12px 0 18px}
+.mx-card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.mx-card .fmt{font-family:var(--mono);font-size:12.6px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mx-card .fmt .tag{font-size:9.6px;letter-spacing:.08em;font-family:var(--mono);background:var(--accent-soft);color:var(--accent-ink);border-radius:4px;padding:1px 5px;font-weight:700}
+.mx-card .cls{font-family:var(--mono);font-size:11.4px;color:var(--ink-2);margin-top:4px}
+.mx-card .base{font-size:11px;color:var(--ink-3);margin-top:2px}
+.mx-card .rf{font-size:10.6px;margin-top:6px;display:block}
+.mx-card .names{font-family:var(--mono);font-size:11px;color:var(--ink-2);word-break:break-all;margin-top:5px;line-height:1.55}
+.mx-sec{font-size:13px;font-weight:650;margin:20px 0 2px;color:var(--ink)}
+.mx-sec small{font-weight:400;color:var(--ink-3);font-size:11.5px;margin-left:6px}
+
+/* 清单 */
+.cklist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ck{display:grid;grid-template-columns:92px 1fr;gap:4px 12px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 13px}
+.ck .badge{justify-self:start}
+.ck .k{font-size:13.3px;font-weight:600;color:var(--ink);line-height:1.55}
+.ck .d{grid-column:2;font-size:12.6px;color:var(--ink-2);line-height:1.62}
+.ck .d .rf{font-size:11px;margin-left:2px}
+.ck.st-src{border-left:3px solid var(--ok)}
+.ck.st-comment{border-left:3px solid var(--accent)}
+.ck.st-infer{border-left:3px solid var(--infer)}
+.ck.st-unknown{border-left:3px solid var(--warn)}
+
+/* 术语表卡片 */
+.gcard .rf{font-size:10.5px;margin-top:6px;display:block}
+.gcard{display:flex;flex-direction:column}
+
+/* 基线元信息 */
+.baseline{margin:14px 0 4px}
+.baseline table.tbl{min-width:620px}
+.baseline code{font-size:11.6px}
+
+/* 全景色块（SVG 里的可点击节点） */
+.arch .node .nlab{font-family:var(--mono);font-size:9px;fill:var(--ink-3)}
+.arch-note{font-size:12px;color:var(--ink-3);margin:2px 0 22px}
+.arch-note b{color:var(--ink-2)}
+
+/* 动画页：场景控件说明 */
+.anim-help{font-size:12.2px;color:var(--ink-2);margin:6px 0 0;line-height:1.66}
+.anim-help code{font-size:11.6px}
+
+/* 小屏 */
+@media (max-width:760px){
+  .flow-item{grid-template-columns:1fr}
+  .flow-item .p{justify-self:start}
+  .flow-item .io,.flow-item .wy,.flow-item .rf{grid-column:1}
+  .split{grid-template-columns:1fr}
+  .ck{grid-template-columns:1fr}
+  .ck .d{grid-column:1}
+}
+
+/* 结构体列表：单行省略，避免长路径溢出 */
+.tlist button{overflow:hidden}
+.tlist button small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.2px;color:var(--ink-3);font-family:var(--mono);margin-top:2px}
+.st-detail .fieldtable table.tbl td.doc{max-width:none;white-space:normal;line-height:1.55}
+.st-detail .fieldtable table.tbl td{vertical-align:top}
+/* 结构体详情：fixed 列宽 + 断行，避免把 .split 网格撑破 */
+.split>*{min-width:0}
+.st-detail{min-width:0}
+.st-detail .fieldtable{margin-top:10px;max-width:100%}
+.st-detail .fieldtable table.tbl.stbl{min-width:0;width:100%;table-layout:fixed}
+.st-detail .fieldtable table.tbl.stbl td,.st-detail .fieldtable table.tbl.stbl th{word-break:break-word;overflow-wrap:anywhere;line-height:1.55}
+.st-detail .fieldtable table.tbl.stbl td:first-child{color:var(--ink);font-weight:600}
+.st-detail .fieldtable table.tbl.stbl .ref{max-width:100%}
+/* 三框架对照表：长 token 必须能断行，否则在 fixed 列宽下压到相邻列 */
+table.cmp td,table.cmp th{overflow-wrap:anywhere;word-break:break-word}
+@media (max-width:760px){
+  .st-detail .fieldtable table.tbl.stbl{min-width:640px}
+}
